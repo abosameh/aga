@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول تفريغ وجبات الكلى و الوحدات</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: "Segoe UI", Tahoma, "Arial", sans-serif;
+  font-size: 13px;
+  background: #fff; color: #1f1f1f;
+  overflow: auto;
+  direction: rtl;
+}
+.app { padding: 20px; max-width: 100%; }
+.title { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 12px; color: #222; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.btn { padding: 6px 12px; border: 1px solid #c4c7c5; background: #f5f5f5; color: #1f1f1f; cursor: pointer; font-size: 13px; border-radius: 3px; }
+.btn:hover { background: #e8e8e8; }
+.btn.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.btn.primary:hover { background: #1557b0; }
+.grid-container { overflow-x: auto; overflow-y: auto; max-height: 70vh; border: 1px solid #c4c7c5; display: inline-block; }
+table.waffle { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 0; min-width: 100%; }
+table.waffle th, table.waffle td { border: 1px solid #c4c7c5; border-width: 0 1px 1px 0; vertical-align: bottom; padding: 0 2px; overflow: hidden; }
+table.waffle th { font-weight: 400; background: transparent; text-align: center; vertical-align: middle; font-size: 7pt; color: #1f1f1f; height: 18px; }
+table.waffle td { font-size: 9pt; font-family: Arial; vertical-align: bottom; background: #fff; line-height: inherit; }
+table.waffle td[contenteditable="true"]:focus { outline: 2px solid #1a73e8; background: #e8f0fe; }
+table.waffle tr.total-row td { background: #d9e2f3; font-weight: bold; }
+table.waffle tr.total-row th { background: #b4c6e7; font-weight: bold; }
+th.th-col { font-weight: 700; background: #e8f0fe; color: #1a73e8; font-size: 10pt; border-bottom: 2px solid #1a73e8; }
+th.th-dept { background: #0d47a1; color: #fff; font-weight: bold; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 12pt; text-align: center; vertical-align: middle; white-space: normal; word-wrap: break-word; border-bottom: 2px solid #1565c0; border-left: 1px solid #72787e; }
+th.th-rowhead { background: #efeded; text-align: center; vertical-align: middle; font-size: 8pt; color: #1f1f1f; line-height: inherit; overflow: hidden; border-width: 0 1px 1px 0; }
+tr.row-head { height: 22px; }
+tr.row-head th > div { line-height: 22px; }
+tr.header-row { height: 28px; }
+tr.header-row th > div { line-height: 28px; }
+.status { margin-top: 8px; font-size: 12px; color: #555; text-align: center; }
+.hint { margin-top: 6px; font-size: 12px; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="title">جدول تفريغ وجبات الكلى و الوحدات</div>
+  <div class="toolbar">
+    <button class="btn primary" onclick="app.save()">حفظ محلياً</button>
+    <button class="btn" onclick="app.load()">تحميل المحفوظ</button>
+    <button class="btn" onclick="app.clear()">مسح البيانات</button>
+    <button class="btn" onclick="app.printSheet()">طباعة</button>
+    <div id="datePickerGroup" style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;">
+      <select id="monthPicker" style="padding:6px 8px;font-size:13px;border:1px solid #c4c7c5;border-radius:3px;background:#fff;"></select>
+      <span style="color:#666;font-size:12px;">/</span>
+      <select id="yearPicker" style="padding:6px 8px;font-size:13px;border:1px solid #c4c7c5;border-radius:3px;background:#fff;"></select>
+    </div>
+    <button class="btn" onclick="app.applyPeriod(1)" style="margin-left:4px;padding:6px 8px;">من ١ إلى ١٥</button>
+    <button class="btn" onclick="app.applyPeriod(2)" style="margin-left:4px;padding:6px 8px;">من ١٦ إلى نهاية الشهر</button>
+    <span class="status" id="status">جاهز</span>
+  </div>
+  <div class="grid-container" id="grid"></div>
+  <div class="hint" id="hint">انقر مرتين على أي خلية لتعديلها</div>
+</div>
+<script>
+const COLS = "ABCDEFGHIJKLMNOPQRSTUV";
+const ROWS = 17;
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+function setStatus(msg){ status.textContent = msg; }
+
+// Department headers from 1.xlsx (merged spans)
+const DEPT_GROUPS = [
+  { label: "كلى نفقة", span: 3 },
+  { label: "كلى تامين", span: 3 },
+  { label: "بلهارسيا", span: 1, rowspan: 2 },
+  { label: "ناقلات", span: 1, rowspan: 2 },
+  { label: "ملاريا", span: 1, rowspan: 2 },
+  { label: "وحدات", span: 1, rowspan: 2 },
+  { label: "أشعة", span: 1, rowspan: 2 },
+  { label: "لبن تعقيم", span: 1, rowspan: 2 }
+];
+
+const INITIAL = {};
+
+function buildTable(){
+  const table = document.createElement("table");
+  table.className = "waffle";
+
+  const cg = document.createElement("colgroup");
+  const dateCol = document.createElement("col");
+  dateCol.style.width = "80px";
+  cg.appendChild(dateCol);
+  for(let i=0;i<12;i++){
+    const c = document.createElement("col");
+    c.style.width = "50px";
+    cg.appendChild(c);
+  }
+  table.appendChild(cg);
+
+  const thead = document.createElement("thead");
+
+  // Corner + merged dept header row
+  const trCorner = document.createElement("tr");
+  trCorner.className = "header-row";
+  const thEmpty = document.createElement("th");
+  thEmpty.className = "th-empty";
+  thEmpty.textContent = "";
+  trCorner.appendChild(thEmpty);
+  let ci = 0;
+  DEPT_GROUPS.forEach(g=>{
+    const th = document.createElement("th");
+    th.className = "th-dept";
+    th.colSpan = g.span;
+    if(g.rowspan) th.rowSpan = g.rowspan;
+    th.textContent = g.label;
+    th.style.fontSize = g.span === 1 ? "10pt" : "12pt";
+    th.style.background = g.span === 1 ? "#1565c0" : "#e65100";
+    th.style.color = "#ffffff";
+    trCorner.appendChild(th);
+    ci += g.span;
+  });
+  thead.appendChild(trCorner);
+
+  // Column letters row (only for non-rowspan cols below merged header)
+  const trLetters = document.createElement("tr");
+  trLetters.className = "header-row";
+  const thL = document.createElement("th");
+  thL.className = "th-rowhead";
+  thL.textContent = "";
+  trLetters.appendChild(thL);
+  // Columns G-L are rowspan 2 so no letter row cells under them
+  const letterCols = [0,1,2,3,4,5]; // A-F under the first two dept groups
+  let lci = 0;
+  DEPT_GROUPS.forEach((g, gi)=>{
+    for(let s=0;s<g.span;s++){
+      if(!g.rowspan){
+        const th = document.createElement("th");
+        th.id = "0C"+lci;
+        th.className = "th-col";
+        if(lci === 0 || lci === 3){
+          th.textContent = "شفت اول";
+          th.style.fontSize = "10pt";
+        } else if(lci === 1 || lci === 4){
+          th.textContent = "شفت تانى";
+          th.style.fontSize = "10pt";
+        } else if(lci === 2 || lci === 5){
+          th.textContent = "شفت ثالث";
+          th.style.fontSize = "10pt";
+        } else {
+          th.textContent = COLS[lci];
+        }
+        trLetters.appendChild(th);
+      } else {
+        // placeholder empty cell to keep alignment under rowspan header
+        const ph = document.createElement("th");
+        ph.style.display = "none";
+        trLetters.appendChild(ph);
+      }
+      lci++;
+    }
+  });
+  thead.appendChild(trLetters);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for(let r=1; r<=ROWS; r++){
+    const isTotal = (r === ROWS);
+    const tr = document.createElement("tr");
+    tr.className = isTotal ? "row-head total-row" : "row-head";
+    tr.style.height = "22px";
+    const tdDate = document.createElement("td");
+    tdDate.contentEditable = !isTotal;
+    tdDate.className = isTotal ? "s1 total-row" : "s1";
+    tdDate.spellcheck = false;
+    tdDate.style.textAlign = "center";
+    if(isTotal){
+      tdDate.textContent = "الإجمالي";
+      tdDate.style.fontWeight = "bold";
+      tdDate.style.background = "#b4c6e7";
+    } else {
+      tdDate.textContent = "";
+      tdDate.addEventListener("input", (e)=>{
+        const v = e.target.textContent.replace(/\D/g,"");
+        let formatted = "";
+        if(v.length>=2) formatted += v.slice(0,2)+"/";
+        if(v.length>=4) formatted += v.slice(2,4)+"/";
+        if(v.length>=6) formatted += v.slice(4,6);
+        e.target.textContent = formatted;
+        setStatus("تم التعديل - لم يتم الحفظ بعد");
+        calculateTotals();
+      });
+    }
+    tr.appendChild(tdDate);
+    for(let c=0; c<12; c++){
+      const td = document.createElement("td");
+      td.contentEditable = !isTotal;
+      td.className = "s1";
+      td.spellcheck = false;
+      const addr = COLS[c]+(r);
+      if(INITIAL[addr] !== undefined) td.textContent = String(INITIAL[addr]);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  grid.innerHTML = "";
+  grid.appendChild(table);
+
+  table.querySelectorAll("td[contenteditable]").forEach(td=>{
+    td.addEventListener("dblclick", ()=>{
+      td.focus();
+      const sel = window.getSelection();
+      sel.selectAllChildren(td);
+    });
+    td.addEventListener("input", ()=>{
+      setStatus("تم التعديل - لم يتم الحفظ بعد");
+      calculateTotals();
+    });
+  });
+
+  calculateTotals();
+}
+
+function toNum(v){ const n = parseFloat(String(v).replace(/[^0-9.-]/g,"")); return isNaN(n)?0:n; }
+
+function calculateTotals(){
+  const rows = grid.querySelectorAll("tbody tr");
+  const totalRow = rows[ROWS-1];
+  if(!totalRow) return;
+  const tds = totalRow.querySelectorAll("td");
+  tds.forEach((td, ci)=>{
+    if(ci === 0) return;
+    let sum = 0;
+    for(let r=0; r<ROWS-1; r++){
+      const cell = rows[r].children[ci];
+      if(cell) sum += toNum(cell.textContent);
+    }
+    td.textContent = sum;
+  });
+}
+
+function serialize(){
+  const data = {};
+  const rows = grid.querySelectorAll("tbody tr");
+  rows.forEach((tr, ri)=>{
+    if(ri === ROWS-1) return;
+    const rowNum = ri+1;
+    const cells = tr.querySelectorAll("td");
+    cells.forEach((td, ci)=>{
+      const col = ci === 0 ? "date" : COLS[ci-1];
+      const v = td.textContent.trim();
+      if(v !== "") data[`${col}${rowNum}`] = v;
+    });
+  });
+  return data;
+}
+
+function applyData(data){
+  grid.querySelectorAll("tbody tr").forEach((tr, ri)=>{
+    const row = ri+1;
+    const tds = tr.querySelectorAll("td");
+    tds.forEach((td, ci)=>{
+      const col = ci === 0 ? "date" : COLS[ci-1];
+      const target = data[`${col}${row}`];
+      if(target !== undefined) td.textContent = target;
+    });
+  });
+}
+
+function initDatePickers(){
+  const monthSel = document.getElementById("monthPicker");
+  const yearSel = document.getElementById("yearPicker");
+  if(!monthSel || !yearSel) return;
+  const months = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+  months.forEach(m=>{
+    const o = document.createElement("option");
+    o.value = m; o.textContent = m;
+    monthSel.appendChild(o);
+  });
+  const now = new Date();
+  const curYear = now.getFullYear();
+  for(let y = curYear - 5; y <= curYear + 5; y++){
+    const o = document.createElement("option");
+    o.value = String(y); o.textContent = String(y);
+    if(y === curYear) o.selected = true;
+    yearSel.appendChild(o);
+  }
+  monthSel.value = String(now.getMonth()+1).padStart(2,"0");
+}
+
+const app = {
+  buildTable,
+  save(){
+    const data = serialize();
+    try{
+      localStorage.setItem("sheet1_data", JSON.stringify(data));
+      setStatus("تم الحفظ محلياً: "+Object.keys(data).length+" خلية");
+    }catch(e){ setStatus("فشل الحفظ: "+e.message); }
+  },
+  load(){
+    try{
+      const raw = localStorage.getItem("sheet1_data");
+      if(!raw){ setStatus("لا توجد بيانات محفوظة"); return; }
+      const data = JSON.parse(raw);
+      applyData(data);
+      setStatus("تم التحميل: "+Object.keys(data).length+" خلية");
+    }catch(e){ setStatus("فشل التحميل: "+e.message); }
+  },
+  clear(){
+    if(!confirm("هل تريد مسح جميع البيانات؟")) return;
+    grid.querySelectorAll("td").forEach(td=> td.textContent = "");
+    localStorage.removeItem("sheet1_data");
+    setStatus("تم المسح");
+  },
+  applyPeriod(period){
+    const monthSel = document.getElementById("monthPicker");
+    const yearSel = document.getElementById("yearPicker");
+    if(!monthSel || !yearSel || !monthSel.value || !yearSel.value){
+      setStatus("يرجى اختيار الشهر والسنة أولاً");
+      return;
+    }
+    const yy = String(yearSel.value).slice(-2);
+    const mm = String(monthSel.value).padStart(2,"0");
+    const rows = grid.querySelectorAll("tbody tr");
+    let count = 0;
+    let startDay = (period === 1) ? 1 : 16;
+    rows.forEach((tr, ri)=>{
+      if(ri === ROWS-1) return;
+      const td = tr.children[0];
+      if(!td) return;
+      const day = startDay + ri;
+      if(period === 1 && day > 15){ td.textContent = ""; } else {
+        const dd = String(day).padStart(2,"0");
+        td.textContent = `${yy}/${mm}/${dd}`;
+        count++;
+      }
+    });
+    setStatus("تم تطبيق التاريخ على "+count+" صف");
+    calculateTotals();
+  },
+  printSheet(){
+    const w = window.open("", "_blank");
+    w.document.write("<html><head><meta charset='utf-8'><style>body{font-family:Arial;direction:rtl;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;text-align:center}th.dept{background:#1565c0;color:#fff}</style></head><body>");
+    w.document.write("<h2 style='text-align:center'>جدول تفريغ وجبات الكلى و الوحدات</h2>");
+    w.document.write("<table>");
+    w.document.write("<colgroup><col style='width:80px'>"+Array(12).fill("<col style='width:50px'>").join("")+"</colgroup>");
+    w.document.write("<thead><tr><th>التاريخ</th>");
+    DEPT_GROUPS.forEach(g=> w.document.write(`<th class='dept' colspan='${g.span}'>${g.label}</th>`));
+    w.document.write("</tr><tr><th></th>");
+    for(let i=0;i<12;i++) w.document.write(`<th>${COLS[i]}</th>`);
+    w.document.write("</tr></thead><tbody>");
+    for(let r=1;r<=ROWS;r++){
+      const rowLabel = (r===ROWS) ? "الإجمالي" : "";
+      w.document.write("<tr><th>"+rowLabel+"</th>");
+      const tr = grid.querySelectorAll("tbody tr")[r-1];
+      for(let c=0;c<12;c++){
+        const v = tr ? (tr.children[c+1].textContent||"") : "";
+        w.document.write("<td>"+v+"</td>");
+      }
+      w.document.write("</tr>");
+    }
+    w.document.write("</tbody></table></body></html>");
+    w.document.close();
+    w.print();
+  }
+};
+
+buildTable();
+initDatePickers();
+</script>
+</body>
+</html>
