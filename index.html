@@ -1,158 +1,1485 @@
 <!DOCTYPE html>
-
-
-
 <html lang="ar" dir="rtl">
-
-
 <head>
-
-
-  <meta charset="utf-8">
-
-
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-
-  <title>الجداول التشغيلية</title>
-
-
-  <style>
-
-
-    * { box-sizing: border-box; }
-
-
-    body {
-
-
-      margin: 0;
-
-
-      min-height: 100vh;
-
-
-      display: grid;
-
-
-      place-items: center;
-
-
-      padding: 24px;
-
-
-      background: #f3f6fb;
-
-
-      color: #1f2937;
-
-
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-
-
-    }
-
-
-    main {
-
-
-      width: min(100%, 620px);
-
-
-      padding: 32px;
-
-
-      background: #fff;
-
-
-      border: 1px solid #dbe3ee;
-
-
-      border-radius: 14px;
-
-
-      box-shadow: 0 8px 28px #1f293714;
-
-
-    }
-
-
-    h1 { margin: 0 0 10px; text-align: center; font-size: 1.7rem; }
-
-
-    p { margin: 0 0 24px; color: #5b6573; text-align: center; line-height: 1.8; }
-
-
-    nav { display: grid; gap: 12px; }
-
-
-    a {
-
-
-      display: block;
-
-
-      padding: 16px 18px;
-
-
-      border: 1px solid #d4dfed;
-
-
-      border-radius: 9px;
-
-
-      color: #1557b0;
-
-
-      background: #f8fbff;
-
-
-      font-weight: 700;
-
-
-      text-decoration: none;
-
-
-    }
-
-
-    a:hover, a:focus-visible { background: #e8f0fe; border-color: #1a73e8; }
-
-
-  </style>
-
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AGA Hospital Supply — المورد المعتمد للتغذية السريرية، تركيبات التغذية الأنبوبية، والمكملات الغذائية العلاجية للمستشفيات ودور الرعاية والمراكز الطبية.">
+<meta name="theme-color" content="#062a4a">
+<title>AGA Hospital Supply | التغذية السريرية والمكملات العلاجية للمستشفيات</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root{
+  --navy:#062a4a;
+  --navy-2:#0a3d66;
+  --navy-3:#104b7d;
+  --teal:#0e8f8f;
+  --teal-2:#13b8a6;
+  --teal-soft:#e6f6f4;
+  --amber:#e8a33d;
+  --text:#17252f;
+  --muted:#5c6e7b;
+  --line:#e1ebf1;
+  --bg:#f5f9fb;
+  --white:#ffffff;
+  --shadow-sm:0 2px 10px rgba(6,42,74,.06);
+  --shadow:0 16px 44px rgba(6,42,74,.10);
+  --shadow-lg:0 26px 60px rgba(6,42,74,.16);
+  --radius:18px;
+  --radius-sm:12px;
+  --container:1180px;
+  --header-h:72px;
+}
+
+/* ============================================================
+   2. RESET & BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px;
+  line-height:1.75;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.35;font-weight:800;color:var(--navy)}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+section{scroll-margin-top:calc(var(--header-h) + 18px)}
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:22px}
+
+/* ============================================================
+   3. SHARED COMPONENTS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;border:1.5px solid transparent;
+  font-size:15px;font-weight:700;cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--teal),var(--teal-2));
+  color:#fff;box-shadow:0 10px 24px rgba(14,143,143,.28);
+}
+.btn-primary:hover{box-shadow:0 16px 32px rgba(14,143,143,.36);transform:translateY(-2px)}
+.btn-ghost{
+  background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.45);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.18);transform:translateY(-2px)}
+.btn-outline{
+  background:#fff;color:var(--navy);border-color:var(--line);box-shadow:var(--shadow-sm);
+}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px)}
+.btn-sm{padding:9px 16px;font-size:13.5px;border-radius:10px}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--teal-soft);color:var(--teal);
+  font-size:13px;font-weight:700;
+  padding:7px 15px;border-radius:999px;margin-bottom:18px;
+}
+.eyebrow::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--teal-2);box-shadow:0 0 0 4px rgba(19,184,166,.18);
+}
+
+.section{padding:84px 0}
+.section-head{max-width:720px;margin:0 auto 48px;text-align:center}
+.section-head h2{font-size:clamp(24px,3.3vw,36px);margin-bottom:14px;letter-spacing:-.3px}
+.section-head p{color:var(--muted);font-size:16.5px}
+.section-head.light h2{color:#fff}
+.section-head.light p{color:rgba(255,255,255,.78)}
+
+/* Reveal on scroll */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.3,1),transform .65s cubic-bezier(.2,.7,.3,1)}
+.reveal.is-visible{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+
+/* ============================================================
+   4. HEADER
+   ============================================================ */
+.site-header{
+  position:sticky;top:0;z-index:80;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{display:flex;align-items:center;gap:18px;height:var(--header-h)}
+
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.brand-mark{
+  width:42px;height:42px;border-radius:13px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal),var(--teal-2));
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 18px rgba(14,143,143,.30);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text b{font-size:16px;font-weight:800;color:var(--navy)}
+.brand-text small{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.6px}
+
+.main-nav{display:flex;gap:2px;margin-inline-start:14px}
+.main-nav a{
+  padding:9px 14px;border-radius:10px;
+  font-size:14.5px;font-weight:600;color:var(--navy);
+  transition:background .18s, color .18s;white-space:nowrap;
+}
+.main-nav a:hover{background:#f0f6f9;color:var(--teal)}
+.main-nav a.active{background:var(--teal-soft);color:var(--teal)}
+
+.header-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.header-phone{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13.5px;font-weight:700;color:var(--navy);
+  padding:8px 12px;border-radius:10px;transition:background .18s;
+}
+.header-phone:hover{background:#f0f6f9}
+.header-phone svg{color:var(--teal)}
+
+.nav-toggle{
+  display:none;width:44px;height:44px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;cursor:pointer;
+  align-items:center;justify-content:center;color:var(--navy);
+}
+.nav-toggle span{
+  display:block;width:20px;height:2px;background:currentColor;border-radius:2px;
+  position:relative;transition:.25s;
+}
+.nav-toggle span::before,.nav-toggle span::after{
+  content:"";position:absolute;left:0;width:20px;height:2px;background:currentColor;border-radius:2px;transition:.25s;
+}
+.nav-toggle span::before{top:-6px}
+.nav-toggle span::after{top:6px}
+.nav-toggle[aria-expanded="true"] span{background:transparent}
+.nav-toggle[aria-expanded="true"] span::before{top:0;transform:rotate(45deg)}
+.nav-toggle[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
+
+/* ============================================================
+   5. HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 88% -10%, rgba(19,184,166,.28), transparent 62%),
+    radial-gradient(700px 460px at 6% 110%, rgba(14,143,143,.24), transparent 60%),
+    linear-gradient(160deg,#05243f 0%, #062a4a 45%, #0a3d66 100%);
+  color:#fff;
+  padding:78px 0 92px;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 40%, #000 12%, transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 40%, #000 12%, transparent 78%);
+}
+.hero-inner{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;
+}
+.hero .eyebrow{background:rgba(19,184,166,.16);color:#7ef0e0}
+.hero .eyebrow::before{background:#7ef0e0;box-shadow:0 0 0 4px rgba(126,240,224,.18)}
+.hero h1{
+  color:#fff;font-size:clamp(29px,4.2vw,50px);font-weight:900;
+  letter-spacing:-.8px;line-height:1.25;margin-bottom:20px;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(120deg,#7ef0e0,#38d9c0);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-lead{
+  font-size:17px;color:rgba(255,255,255,.80);max-width:56ch;margin-bottom:32px;
+}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:38px}
+
+.hero-badges{display:flex;flex-wrap:wrap;gap:10px}
+.hero-badges li{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;color:rgba(255,255,255,.86);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  padding:8px 14px;border-radius:999px;
+}
+.hero-badges svg{color:#4ee0c9;flex-shrink:0}
+
+/* Hero product panel */
+.hero-panel{
+  background:rgba(255,255,255,.97);
+  border-radius:22px;
+  padding:26px;
+  color:var(--text);
+  box-shadow:0 30px 70px rgba(0,0,0,.32);
+  border:1px solid rgba(255,255,255,.6);
+  position:relative;
+}
+.hero-panel::before{
+  content:"";position:absolute;inset-inline-start:0;top:26px;bottom:26px;width:4px;
+  border-radius:4px;background:linear-gradient(180deg,var(--teal-2),var(--teal));
+}
+.hp-top{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px dashed var(--line);margin-bottom:16px}
+.hp-icon{
+  width:52px;height:52px;border-radius:15px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal-soft),#d6f2ee);
+  display:grid;place-items:center;color:var(--teal);
+}
+.hp-top h3{font-size:17px;margin-bottom:2px}
+.hp-top p{font-size:12.5px;color:var(--muted)}
+
+.hp-specs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:20px}
+.hp-specs li{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:#f7fafc;border-radius:10px;padding:9px 12px;font-size:12.5px;
+}
+.hp-specs span{color:var(--muted)}
+.hp-specs b{color:var(--navy);font-size:12.5px}
+
+.hp-bars{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.hp-bar-row{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+.hp-bar-row span:first-child{width:56px;flex-shrink:0}
+.hp-bar{flex:1;height:7px;border-radius:99px;background:#e9f1f5;overflow:hidden}
+.hp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal-2))}
+
+.hp-foot{
+  display:flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:700;color:var(--teal);
+  background:var(--teal-soft);padding:11px 14px;border-radius:11px;
+}
+.hp-foot .pulse{
+  width:9px;height:9px;border-radius:50%;background:var(--teal-2);
+  box-shadow:0 0 0 0 rgba(19,184,166,.6);animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(19,184,166,.55)}
+  70%{box-shadow:0 0 0 10px rgba(19,184,166,0)}
+  100%{box-shadow:0 0 0 0 rgba(19,184,166,0)}
+}
+
+/* ============================================================
+   6. STATS STRIP
+   ============================================================ */
+.stats{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:0;
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  divide-x:1px;
+}
+.stat{
+  padding:34px 18px;text-align:center;position:relative;
+}
+.stat + .stat::before{
+  content:"";position:absolute;inset-inline-start:0;top:26%;height:48%;
+  width:1px;background:var(--line);
+}
+.stat b{
+  display:block;font-size:clamp(26px,3.2vw,38px);font-weight:900;color:var(--navy);
+  letter-spacing:-1px;line-height:1.1;margin-bottom:6px;
+}
+.stat b .suffix{color:var(--teal)}
+.stat span{font-size:13.5px;color:var(--muted);font-weight:600}
+
+/* ============================================================
+   7. PRODUCTS
+   ============================================================ */
+.products-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:22px;
+}
+.product-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 26px;position:relative;overflow:hidden;
+  transition:transform .28s cubic-bezier(.2,.7,.3,1), box-shadow .28s, border-color .28s;
+  display:flex;flex-direction:column;
+}
+.product-card::before{
+  content:"";position:absolute;inset-inline:0;top:0;height:4px;
+  background:linear-gradient(90deg,var(--teal),var(--teal-2));
+  transform:scaleX(0);transform-origin:inline-start;transition:transform .35s ease;
+}
+.product-card:hover{
+  transform:translateY(-6px);
+  box-shadow:var(--shadow);
+  border-color:#cfe6ec;
+}
+.product-card:hover::before{transform:scaleX(1)}
+.pc-icon{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,var(--teal-soft),#dcf3ef);
+  display:grid;place-items:center;color:var(--teal);
+  margin-bottom:20px;transition:transform .3s;
+}
+.product-card:hover .pc-icon{transform:scale(1.06) rotate(-4deg)}
+.product-card h3{font-size:18px;margin-bottom:10px}
+.product-card p{font-size:14.2px;color:var(--muted);flex:1;margin-bottom:18px}
+.pc-tags{display:flex;flex-wrap:wrap;gap:7px}
+.pc-tags li{
+  font-size:11.5px;font-weight:700;color:var(--navy-3);
+  background:#f1f6f9;padding:5px 11px;border-radius:999px;
+}
+
+/* ============================================================
+   8. OPERATIONS TOOLS (embedded sheets)
+   ============================================================ */
+.tools{
+  background:linear-gradient(180deg,#f0f6f9 0%, #f5f9fb 100%);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.tools-shell{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.tools-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fbfdfe,#f5fafc);
+}
+.tool-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tool-tab{
+  padding:10px 18px;border-radius:11px;border:1px solid var(--line);
+  background:#fff;color:var(--navy);font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;
+}
+.tool-tab:hover{border-color:#bfdfe4;color:var(--teal)}
+.tool-tab[aria-selected="true"]{
+  background:linear-gradient(135deg,var(--teal),var(--teal-2));
+  color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px rgba(14,143,143,.26);
+}
+.tools-bar-right{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.tools-note{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;color:var(--muted);font-weight:600;
+}
+.tools-note svg{color:var(--teal)}
+
+.tool-pane{display:none}
+.tool-pane.is-active{display:block}
+.tool-frame{
+  width:100%;
+  height:min(74vh,700px);
+  min-height:520px;
+  border:0;display:block;background:#fff;
+}
+.tools-footer{
+  padding:12px 20px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:#fbfdfe;
+}
+
+/* ============================================================
+   9. WHY US
+   ============================================================ */
+.why{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.why::before{
+  content:"";position:absolute;width:640px;height:640px;border-radius:50%;
+  background:radial-gradient(circle, rgba(19,184,166,.20), transparent 68%);
+  top:-260px;inset-inline-start:-180px;pointer-events:none;
+}
+.why .container{position:relative;z-index:1}
+.why-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;
+}
+.why-card{
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:var(--radius);padding:28px 26px;
+  transition:background .25s, transform .25s, border-color .25s;
+}
+.why-card:hover{background:rgba(255,255,255,.10);transform:translateY(-5px);border-color:rgba(78,224,201,.4)}
+.why-icon{
+  width:50px;height:50px;border-radius:14px;
+  background:rgba(19,184,166,.18);color:#4ee0c9;
+  display:grid;place-items:center;margin-bottom:18px;
+}
+.why-card h3{color:#fff;font-size:17px;margin-bottom:9px}
+.why-card p{font-size:14px;color:rgba(255,255,255,.72)}
+
+/* ============================================================
+   10. PROCESS
+   ============================================================ */
+.process-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step;
+}
+.step{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 24px 26px;position:relative;
+  transition:transform .25s, box-shadow .25s;
+}
+.step:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.step-num{
+  width:44px;height:44px;border-radius:13px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-3));
+  color:#fff;font-weight:900;font-size:16px;
+  display:grid;place-items:center;margin-bottom:18px;
+}
+.step h3{font-size:16.5px;margin-bottom:8px}
+.step p{font-size:13.8px;color:var(--muted)}
+
+/* ============================================================
+   11. ABOUT
+   ============================================================ */
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;
+}
+.about-media{
+  position:relative;border-radius:22px;overflow:hidden;
+  background:linear-gradient(150deg,var(--navy),var(--navy-3));
+  padding:40px;color:#fff;min-height:400px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:var(--shadow-lg);
+}
+.about-media::after{
+  content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background:radial-gradient(420px 320px at 85% 12%, rgba(19,184,166,.42), transparent 70%);
+}
+.about-media > *{position:relative;z-index:1}
+.am-quote{font-size:19px;font-weight:700;line-height:1.7;color:#eaf6f5}
+.am-quote span{color:#7ef0e0}
+.am-list{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+.am-list li{display:flex;align-items:center;gap:11px;font-size:14px;color:rgba(255,255,255,.86)}
+.am-list svg{color:#4ee0c9;flex-shrink:0}
+
+.about-copy h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:18px;letter-spacing:-.4px}
+.about-copy p{color:var(--muted);font-size:15.5px;margin-bottom:16px}
+.about-facts{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px;
+}
+.fact{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+}
+.fact b{display:block;font-size:15px;color:var(--navy);margin-bottom:2px}
+.fact span{font-size:12.8px;color:var(--muted)}
+
+/* ============================================================
+   12. TESTIMONIALS
+   ============================================================ */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.testi{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 28px;display:flex;flex-direction:column;
+  transition:transform .25s, box-shadow .25s;
+}
+.testi:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.testi-stars{display:flex;gap:3px;color:var(--amber);margin-bottom:16px}
+.testi p{font-size:14.8px;color:#33454f;line-height:1.85;flex:1;margin-bottom:22px}
+.testi-author{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.avatar{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal),var(--teal-2));
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;
+}
+.testi-author b{display:block;font-size:14px;color:var(--navy)}
+.testi-author span{font-size:12.5px;color:var(--muted)}
+
+/* ============================================================
+   13. CONTACT
+   ============================================================ */
+.contact{background:#fff;border-top:1px solid var(--line)}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;align-items:start}
+
+.contact-info{
+  background:linear-gradient(160deg,var(--navy) 0%, var(--navy-3) 100%);
+  border-radius:22px;padding:38px 32px;color:#fff;
+  box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+}
+.contact-info::after{
+  content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle, rgba(19,184,166,.30), transparent 70%);
+  bottom:-160px;inset-inline-start:-120px;pointer-events:none;
+}
+.contact-info > *{position:relative;z-index:1}
+.contact-info h3{color:#fff;font-size:21px;margin-bottom:10px}
+.contact-info > p{font-size:14px;color:rgba(255,255,255,.74);margin-bottom:28px}
+.ci-list{display:flex;flex-direction:column;gap:18px}
+.ci-list li{display:flex;gap:14px;align-items:flex-start}
+.ci-icon{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  background:rgba(19,184,166,.18);color:#4ee0c9;display:grid;place-items:center;
+}
+.ci-list b{display:block;font-size:12.5px;color:rgba(255,255,255,.60);font-weight:600;margin-bottom:1px}
+.ci-list a,.ci-list span{font-size:14.5px;color:#fff;font-weight:700;transition:color .2s}
+.ci-list a:hover{color:#7ef0e0}
+
+.contact-form{
+  background:#fff;border:1px solid var(--line);border-radius:22px;
+  padding:38px 34px;box-shadow:var(--shadow-sm);
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:7px}
+.field label .req{color:#d64545}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 15px;border-radius:11px;
+  border:1.5px solid var(--line);background:#fbfdfe;
+  font-family:inherit;font-size:14.5px;color:var(--text);
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+.field textarea{resize:vertical;min-height:118px}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--teal);background:#fff;
+  box-shadow:0 0 0 4px rgba(19,184,166,.14);
+}
+.field input::placeholder,.field textarea::placeholder{color:#a3b3bd}
+.form-note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+.form-alert{
+  display:none;margin-top:16px;padding:14px 16px;border-radius:12px;
+  font-size:14px;font-weight:700;align-items:center;gap:10px;
+}
+.form-alert.show{display:flex}
+.form-alert.ok{background:var(--teal-soft);color:#0a6b6b;border:1px solid #b7e6df}
+.form-alert.err{background:#fdecec;color:#b03434;border:1px solid #f5c9c9}
+
+/* ============================================================
+   14. FOOTER
+   ============================================================ */
+.site-footer{
+  background:#041f36;color:rgba(255,255,255,.66);
+  padding:64px 0 0;font-size:14px;
+}
+.footer-grid{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:40px;
+  padding-bottom:46px;
+}
+.footer-brand .brand-text b{color:#fff}
+.footer-brand .brand-text small{color:rgba(255,255,255,.50)}
+.footer-brand p{margin-top:18px;font-size:13.5px;line-height:1.9;max-width:34ch}
+.footer-col h4{color:#fff;font-size:14.5px;margin-bottom:16px;font-weight:800}
+.footer-col ul{display:flex;flex-direction:column;gap:10px}
+.footer-col a{font-size:13.5px;transition:color .2s}
+.footer-col a:hover{color:#4ee0c9}
+.footer-col li{display:flex;align-items:center;gap:8px}
+.footer-col svg{color:#4ee0c9;flex-shrink:0}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.10);
+  padding:22px 0;display:flex;flex-wrap:wrap;gap:12px;
+  align-items:center;justify-content:space-between;font-size:12.8px;
+}
+.footer-bottom .dot{color:rgba(255,255,255,.30);margin-inline:10px}
+
+/* ============================================================
+   15. FLOATING WHATSAPP
+   ============================================================ */
+.fab{
+  position:fixed;inset-inline-start:22px;bottom:22px;z-index:70;
+  width:56px;height:56px;border-radius:50%;
+  background:#25d366;color:#fff;display:grid;place-items:center;
+  box-shadow:0 12px 30px rgba(37,211,102,.42);
+  transition:transform .22s, box-shadow .22s;
+}
+.fab:hover{transform:scale(1.08) translateY(-2px);box-shadow:0 18px 38px rgba(37,211,102,.5)}
+.fab::after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(37,211,102,.5);animation:ring 2.4s infinite;
+}
+@keyframes ring{
+  0%{transform:scale(1);opacity:.8}
+  100%{transform:scale(1.55);opacity:0}
+}
+
+/* ============================================================
+   16. RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .hero-inner{grid-template-columns:1fr;gap:44px}
+  .hero-panel{max-width:460px}
+  .about-grid{grid-template-columns:1fr;gap:36px}
+  .process-grid{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .contact-grid{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:900px){
+  .main-nav{
+    position:absolute;top:var(--header-h);inset-inline:0;
+    background:#fff;flex-direction:column;gap:2px;
+    padding:12px 18px 20px;border-bottom:1px solid var(--line);
+    box-shadow:0 20px 40px rgba(6,42,74,.10);
+    display:none;
+  }
+  .main-nav.open{display:flex}
+  .main-nav a{padding:12px 14px;font-size:15px}
+  .nav-toggle{display:inline-flex;order:3}
+  .header-phone{display:none}
+  .header-actions{gap:8px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3)::before{display:none}
+  .stat{padding:26px 12px}
+  .section{padding:64px 0}
+  .hero{padding:56px 0 70px}
+}
+@media (max-width:680px){
+  .form-row{grid-template-columns:1fr}
+  .process-grid{grid-template-columns:1fr}
+  .hp-specs{grid-template-columns:1fr}
+  .about-facts{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:30px}
+  .contact-form{padding:26px 20px}
+  .contact-info{padding:30px 22px}
+  .tools-bar{padding:14px}
+  .tool-frame{height:70vh;min-height:440px}
+  .hero-badges li{font-size:12px}
+  .brand-text small{display:none}
+}
+
+/* ============================================================
+   17. PRINT
+   ============================================================ */
+@media print{
+  .site-header,.hero-cta,.fab,.tools,.site-footer,.nav-toggle{display:none !important}
+  body{background:#fff}
+  .section{padding:20px 0}
+}
+</style>
 </head>
-
 
 <body>
 
+<!-- ===================== HEADER ===================== -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#home" aria-label="AGA Hospital Supply">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M3 12h18"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <b>AGA Hospital Supply</b>
+        <small>CLINICAL NUTRITION • B2B</small>
+      </span>
+    </a>
 
-  <main>
-
-
-    <h1>الجداول التشغيلية</h1>
-
-
-    <p>اختر الجدول الذي تريد فتحه. تُحفظ البيانات محلياً في المتصفح الذي تستخدمه.</p>
-
-
-    <nav aria-label="الجداول">
-
-
-      <a href="page1.html">جدول تفريغ وجبات العاملين</a>
-
-
-      <a href="page2.html">جدول تفريغ وجبات الكلى والوحدات</a>
-
-
+    <nav class="main-nav" id="mainNav" aria-label="القائمة الرئيسية">
+      <a href="#home" class="active">الرئيسية</a>
+      <a href="#products">المنتجات</a>
+      <a href="#tools">أدوات التشغيل</a>
+      <a href="#why">لماذا نحن</a>
+      <a href="#about">من نحن</a>
+      <a href="#contact">تواصل معنا</a>
     </nav>
 
+    <div class="header-actions">
+      <a class="header-phone" href="tel:+201000000000" dir="ltr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        +20 100 000 0000
+      </a>
+      <a class="btn btn-primary btn-sm" href="#contact">طلب عرض سعر</a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="فتح القائمة">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
 
-  </main>
+<main>
 
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="home">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">شريكك المعتمد في التغذية العلاجية</span>
+        <h1>توريد <em>التغذية السريرية</em> والمكملات العلاجية للمستشفيات</h1>
+        <p class="hero-lead">
+          نوفّر تركيبات التغذية الأنبوبية، والمكملات الغذائية العلاجية، ومستلزمات التغذية
+          للمستشفيات ودور الرعاية والمراكز الطبية — بمعايير هيئة الغذاء والدواء،
+          وسلسلة إمداد مبرّدة، ودعم إكلينيكي متخصص على مدار الساعة.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#contact">
+            اطلب عرض سعر الآن
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#products">تصفّح المنتجات</a>
+        </div>
+        <ul class="hero-badges">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            منتجات مسجّلة ومعتمدة
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            سلسلة تبريد معتمدة
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            توصيل داخل 24 ساعة
+          </li>
+        </ul>
+      </div>
+
+      <aside class="hero-panel" aria-label="بطاقة منتج">
+        <div class="hp-top">
+          <span class="hp-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6v4l3 5v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l3-5V3z"/>
+              <path d="M6 14h12"/>
+            </svg>
+          </span>
+          <div>
+            <h3>NutriCare Pro 1.5</h3>
+            <p>تركيبة أنبوبية عالية الطاقة</p>
+          </div>
+        </div>
+
+        <ul class="hp-specs">
+          <li><span>الطاقة</span><b>1.5 kcal/ml</b></li>
+          <li><span>البروتين</span><b>20%</b></li>
+          <li><span>الألياف</span><b>متوازنة</b></li>
+          <li><span>الحجم</span><b>1000 مل</b></li>
+        </ul>
+
+        <div class="hp-bars" aria-hidden="true">
+          <div class="hp-bar-row"><span>بروتين</span><i class="hp-bar"><i style="width:78%"></i></i></div>
+          <div class="hp-bar-row"><span>طاقة</span><i class="hp-bar"><i style="width:92%"></i></i></div>
+          <div class="hp-bar-row"><span>ألياف</span><i class="hp-bar"><i style="width:54%"></i></i></div>
+        </div>
+
+        <div class="hp-foot"><span class="pulse"></span> متوفر بالمخزون · جاهز للتوريد</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="stats" aria-label="أرقامنا">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat"><b><span class="counter" data-count="120">0</span><span class="suffix">+</span></b><span>مستشفى ومركز طبي</span></div>
+        <div class="stat"><b><span class="counter" data-count="15">0</span><span class="suffix">+</span></b><span>سنة خبرة في التوريد</span></div>
+        <div class="stat"><b><span class="counter" data-count="24">0</span><span class="suffix">/7</span></b><span>دعم إكلينيكي ولوجستي</span></div>
+        <div class="stat"><b><span class="counter" data-count="98">0</span><span class="suffix">%</span></b><span>نسبة رضا العملاء</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRODUCTS ===================== -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">محفظة المنتجات</span>
+        <h2>حلول تغذية سريرية متكاملة</h2>
+        <p>نغطّي كامل رحلة التغذية العلاجية داخل المنشأة الصحية — من التركيبة الأنبوبية وحتى المستهلكات والمعدات المرتبطة بها.</p>
+      </div>
+
+      <div class="products-grid">
+
+        <article class="product-card reveal">
+          <span class="pc-icon" aria-hidden="true">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6v4l3 5v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l3-5V3z"/><path d="M6 14h12"/>
+            </svg>
+          </span>
+          <h3>تركيبات التغذية الأنبوبية</h3>
+          <p>محاليل وحليب أنبوبي متوازن للاستخدام عبر الأنابيب المعوية، بأحجام 500 و1000 مل من علامات معتمدة عالمياً.</p>
+          <ul class="pc-tags"><li>Enteral</li><li>1.0 – 1.5 kcal</li><li>خالٍ من اللاكتوز</li></ul>
+        </article>
+
+        <article class="product-card reveal">
+          <span class="pc-icon" aria-hidden="true">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><path d="M12 8v6M9 11h6"/>
+            </svg>
+          </span>
+          <h3>المكملات الغذائية العلاجية</h3>
+          <p>مكملات عالية البروتين والسعرات لدعم التعافي، مع تركيبات متخصصة للحروق والجروح المزمنة وسوء التغذية.</p>
+          <ul class="pc-tags"><li>High Protein</li><li>Wound Healing</li><li>Oral Supplement</li></ul>
+        </article>
+
+        <article class="product-card reveal">
+          <span class="pc-icon" aria-hidden="true">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h4l2-6 4 12 2-6h6"/>
+            </svg>
+          </span>
+          <h3>تغذية الحالات الحرجة</h3>
+          <p>تركيبات مخصصة لوحدات العناية المركزة ومرضى أجهزة التنفس، منخفضة الألياف وعالية الطاقة لسهولة الامتصاص.</p>
+          <ul class="pc-tags"><li>ICU</li><li>منخفض الألياف</li><li>Peptide-based</li></ul>
+        </article>
+
+        <article class="product-card reveal">
+          <span class="pc-icon" aria-hidden="true">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3h8l-1 6a4 4 0 0 1-6 0L8 3z"/><path d="M12 9v8"/><path d="M8 21h8"/>
+            </svg>
+          </span>
+          <h3>تركيبات مرضى الكلى والسكري</h3>
+          <p>تركيبات منخفضة البوتاسيوم والفوسفور لمرضى الفشل الكلوي، وأخرى منخفضة المؤشر الجلايسيمي لمرضى السكري.</p>
+          <ul class="pc-tags"><li>Renal</li><li>Diabetic</li><li>منخفض البوتاسيوم</li></ul>
+        </article>
+
+        <article class="product-card reveal">
+          <span class="pc-icon" aria-hidden="true">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+            </svg>
+          </span>
+          <h3>تغذية الأطفال وحديثي الولادة</h3>
+          <p>تركيبات متخصصة للأطفال، تشمل حليب الأطفال الطبي والتركيبات منخفضة الوزن الجزيئي للحالات الحساسة.</p>
+          <ul class="pc-tags"><li>Pediatric</li><li>Preterm</li><li>Hypoallergenic</li></ul>
+        </article>
+
+        <article class="product-card reveal">
+          <span class="pc-icon" aria-hidden="true">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="8" width="18" height="10" rx="3"/><path d="M7 8V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2"/><path d="M12 12v2"/>
+            </svg>
+          </span>
+          <h3>مستلزمات ومعدات التغذية</h3>
+          <p>أنابيب تغذية، مضخات وحاقنات، أكياس ووصلات معقمة، وكل المستهلكات المرتبطة بخط التغذية الأنبوبية.</p>
+          <ul class="pc-tags"><li>Feeding Pumps</li><li>Giving Sets</li><li>NG / PEG Tubes</li></ul>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OPERATIONS TOOLS ===================== -->
+  <section class="section tools" id="tools">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">بوابة التشغيل الداخلية</span>
+        <h2>أدوات متابعة الوجبات والتوريد</h2>
+        <p>جداول تشغيلية جاهزة تُستخدم لمتابعة تفريغ الوجبات اليومية وتسجيل بيانات الأقسام والوحدات داخل المنشأة — مع الحفظ المحلي والطباعة المباشرة.</p>
+      </div>
+
+      <div class="tools-shell reveal">
+        <div class="tools-bar">
+          <div class="tool-tabs" role="tablist" aria-label="أدوات التشغيل">
+            <button class="tool-tab" role="tab" id="tab-workers" aria-controls="pane-workers" aria-selected="true" data-target="pane-workers">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+              جدول تفريغ وجبات العاملين
+            </button>
+            <button class="tool-tab" role="tab" id="tab-units" aria-controls="pane-units" aria-selected="false" data-target="pane-units">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+              جدول وجبات الكلى والوحدات
+            </button>
+          </div>
+          <div class="tools-bar-right">
+            <span class="tools-note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+              حفظ محلي على الجهاز — لا تُرسل البيانات لخادم
+            </span>
+          </div>
+        </div>
+
+        <div class="tool-pane is-active" id="pane-workers" role="tabpanel" aria-labelledby="tab-workers">
+          <iframe class="tool-frame" data-src="page1.html" title="جدول تفريغ وجبات العاملين" loading="lazy"></iframe>
+        </div>
+
+        <div class="tool-pane" id="pane-units" role="tabpanel" aria-labelledby="tab-units">
+          <iframe class="tool-frame" data-src="page2.html" title="جدول تفريغ وجبات الكلى والوحدات" loading="lazy"></iframe>
+        </div>
+
+        <div class="tools-footer">
+          <span>للاطلاع على الجدول بالحجم الكامل أو طباعته، افتحه في نافذة مستقلة.</span>
+          <a class="btn btn-outline btn-sm" id="openToolLink" href="page1.html" target="_blank" rel="noopener">
+            فتح في نافذة جديدة
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHY US ===================== -->
+  <section class="section why" id="why">
+    <div class="container">
+      <div class="section-head light reveal">
+        <span class="eyebrow" style="background:rgba(19,184,166,.16);color:#7ef0e0">لماذا AGA</span>
+        <h2>شريك توريد تعتمد عليه المنشآت الصحية</h2>
+        <p>نبني علاقات توريد طويلة الأمد قائمة على الالتزام بالمعايير، والاستقرار في التوريد، والدعم الفني المتخصص.</p>
+      </div>
+
+      <div class="why-grid">
+        <article class="why-card reveal">
+          <span class="why-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span>
+          <h3>اعتماد وتوثيق كامل</h3>
+          <p>جميع المنتجات مسجّلة لدى هيئة الغذاء والدواء ومصحوبة بشهادات تحليل ومطابقة لكل دفعة توريد.</p>
+        </article>
+
+        <article class="why-card reveal">
+          <span class="why-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+          </span>
+          <h3>سلسلة إمداد مبرّدة</h3>
+          <p>مستودعات مبرّدة ومراقبة حرارياً على مدار الساعة، مع أسطول توصيل مخصص للنقل الآمن للمنتجات الحساسة.</p>
+        </article>
+
+        <article class="why-card reveal">
+          <span class="why-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          </span>
+          <h3>فريق تغذية إكلينيكي</h3>
+          <p>أخصائيو تغذية علاجية يقدمون استشارات الجرعات والتركيبات المناسبة لكل حالة ويدعمون فرق الرعاية.</p>
+        </article>
+
+        <article class="why-card reveal">
+          <span class="why-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3"/><path d="M3 8v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M8 8v12M16 8v12"/></svg>
+          </span>
+          <h3>مخزون استراتيجي دائم</h3>
+          <p>خطط شراء طويلة الأمد ومخزون احتياطي يضمن استمرارية التوريد دون انقطاع حتى في فترات الذروة.</p>
+        </article>
+
+        <article class="why-card reveal">
+          <span class="why-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+          </span>
+          <h3>عقود وأسعار B2B</h3>
+          <p>أسعار جملة تنافسية وعقود توريد سنوية بمرونة في الكميات وجداول التسليم تناسب حجم المنشأة.</p>
+        </article>
+
+        <article class="why-card reveal">
+          <span class="why-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v13H1z"/><path d="M14 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/></svg>
+          </span>
+          <h3>توصيل داخل 24 ساعة</h3>
+          <p>شبكة توزيع تغطي القاهرة والجيزة والمحافظات، مع تتبع للطلبات وتأكيد تسليم موقّع من المستلم.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCESS ===================== -->
+  <section class="section" id="process">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">كيف نعمل</span>
+        <h2>أربع خطوات من الطلب إلى التسليم</h2>
+        <p>عملية توريد واضحة وموثقة، مصممة لتناسب إجراءات المشتريات داخل المنشآت الصحية.</p>
+      </div>
+
+      <div class="process-grid">
+        <article class="step reveal">
+          <div class="step-num">01</div>
+          <h3>تسجيل المنشأة</h3>
+          <p>نفتح لك حساب توريد مؤسسي ونوثّق بيانات المنشأة والجهة المسؤولة عن المشتريات.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-num">02</div>
+          <h3>عرض السعر</h3>
+          <p>يُجهّز فريق المبيعات عرض سعر تفصيلي خلال 24 ساعة يشمل الكميات والأسعار ومدة الصلاحية.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-num">03</div>
+          <h3>التأكيد والتجهيز</h3>
+          <p>بعد اعتماد أمر الشراء نجهّز الطلب وفق شروط التخزين المناسبة ونرفق شهادات المطابقة.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-num">04</div>
+          <h3>التسليم والدعم</h3>
+          <p>تسليم موثّق داخل المنشأة، يتبعه متابعة دورية ودعم إكلينيكي عند الحاجة.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section class="section" id="about" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-media reveal">
+          <div>
+            <span class="eyebrow" style="background:rgba(19,184,166,.18);color:#7ef0e0">من نحن</span>
+            <p class="am-quote">
+              «التغذية العلاجية ليست منتجاً نبيعه، بل <span>مسار رعاية</span> نتولى مسؤوليته من المصدر حتى سرير المريض.»
+            </p>
+          </div>
+          <ul class="am-list">
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              فريق مبيعات متخصص في القطاع الطبي
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              مستودع مركزي بمساحة تخزين مبرّدة
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              نظام تتبع دفعات وصلاحية المنتجات
+            </li>
+          </ul>
+        </div>
+
+        <div class="about-copy reveal">
+          <h2>خبرة تمتد لأكثر من 15 عاماً في توريد التغذية السريرية</h2>
+          <p>
+            تأسست <strong>AGA Hospital Supply</strong> لتكون حلقة الوصل الموثوقة بين مصنّعي
+            التغذية العلاجية المعتمدين عالمياً والمنشآت الصحية في مصر والمنطقة.
+            نعمل مع المستشفيات العامة والخاصة، ووحدات العناية المركزة، ومراكز الغسيل الكلوي،
+            ودور الرعاية، لتوفير تركيبات ومستلزمات تلبي الاحتياج الإكلينيكي الفعلي لكل قسم.
+          </p>
+          <p>
+            نؤمن أن استمرارية التوريد جزء من سلامة المريض؛ لذلك نبني خطط شراء طويلة الأمد
+            ومخزوناً احتياطياً، ونراقب سلسلة التبريد من نقطة الاستلام حتى التسليم النهائي.
+          </p>
+
+          <div class="about-facts">
+            <div class="fact"><b>تغطية جغرافية</b><span>القاهرة · الجيزة · الدلتا · الصعيد</span></div>
+            <div class="fact"><b>فئات العملاء</b><span>مستشفيات · عيادات · دور رعاية</span></div>
+            <div class="fact"><b>زمن الاستجابة</b><span>عرض سعر خلال 24 ساعة</span></div>
+            <div class="fact"><b>الامتثال</b><span>مطابقة معايير هيئة الغذاء والدواء</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TESTIMONIALS ===================== -->
+  <section class="section" id="testimonials">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">آراء عملائنا</span>
+        <h2>موثوقون داخل أقسام الرعاية الحرجة</h2>
+        <p>شهادات من مسؤولي التغذية والمشتريات في منشآت نتعامل معها بشكل دوري.</p>
+      </div>
+
+      <div class="testi-grid">
+        <article class="testi reveal">
+          <div class="testi-stars" aria-label="5 من 5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+          </div>
+          <p>«التزامهم بمواعيد التوريد غيّر شكل العمل عندنا في وحدة العناية. أصبحنا لا نقلق من نفاد التركيبات عالية الطاقة حتى في فترات الضغط.»</p>
+          <div class="testi-author">
+            <span class="avatar">د</span>
+            <div><b>د. منى عبد الرحمن</b><span>مديرة التغذية — مستشفى خاص، القاهرة</span></div>
+          </div>
+        </article>
+
+        <article class="testi reveal">
+          <div class="testi-stars" aria-label="5 من 5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+          </div>
+          <p>«التوثيق وشهادات المطابقة المرفقة مع كل دفعة وفّرت علينا وقتاً كبيراً في إجراءات الاستلام والمراجعة الداخلية.»</p>
+          <div class="testi-author">
+            <span class="avatar">أ</span>
+            <div><b>أحمد سليم</b><span>مدير المشتريات — مجموعة مراكز طبية</span></div>
+          </div>
+        </article>
+
+        <article class="testi reveal">
+          <div class="testi-stars" aria-label="5 من 5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.4L18.5 21 12 16.7 5.5 21l2-7.6L2 9h7l3-7z"/></svg>
+          </div>
+          <p>«الدعم الإكلينيكي ساعدنا في اختيار التركيبات المناسبة لمرضى الكلى، والفرق في المؤشرات كان واضحاً خلال أسابيع.»</p>
+          <div class="testi-author">
+            <span class="avatar">م</span>
+            <div><b>د. محمد فتحي</b><span>استشاري كلى — مركز غسيل كلوي</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">تواصل معنا</span>
+        <h2>اطلب عرض سعر أو زيارة ميدانية</h2>
+        <p>أرسل بيانات منشأتك وسيتواصل معك أحد مسؤولي حسابات القطاع الطبي خلال 24 ساعة عمل.</p>
+      </div>
+
+      <div class="contact-grid">
+        <aside class="contact-info reveal">
+          <h3>بيانات التواصل المباشر</h3>
+          <p>فريق المبيعات والدعم متاح من الأحد إلى الخميس، 9 صباحاً – 6 مساءً، مع خط طوارئ للتوريد.</p>
+
+          <ul class="ci-list">
+            <li>
+              <span class="ci-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <div><b>قسم المبيعات</b><a href="tel:+201000000000" dir="ltr">+20 100 000 0000</a></div>
+            </li>
+            <li>
+              <span class="ci-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>
+              </span>
+              <div><b>البريد الإلكتروني</b><a href="mailto:sales@agahospital.com" dir="ltr">sales@agahospital.com</a></div>
+            </li>
+            <li>
+              <span class="ci-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div><b>المقر الرئيسي</b><span>القاهرة الجديدة، مصر</span></div>
+            </li>
+            <li>
+              <span class="ci-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+              <div><b>خط الطوارئ للتوريد</b><span dir="ltr">+20 122 000 0000</span></div>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="contact-form reveal">
+          <form id="quoteForm" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="fName">الاسم بالكامل <span class="req">*</span></label>
+                <input id="fName" name="name" type="text" placeholder="مثال: د. أحمد محمود" required autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="fFacility">اسم المنشأة <span class="req">*</span></label>
+                <input id="fFacility" name="facility" type="text" placeholder="مستشفى / مركز طبي" required autocomplete="organization">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="fPhone">رقم الهاتف <span class="req">*</span></label>
+                <input id="fPhone" name="phone" type="tel" placeholder="01xxxxxxxxx" required autocomplete="tel" dir="ltr">
+              </div>
+              <div class="field">
+                <label for="fEmail">البريد الإلكتروني</label>
+                <input id="fEmail" name="email" type="email" placeholder="name@hospital.com" autocomplete="email" dir="ltr">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fProduct">المنتج محل الاهتمام <span class="req">*</span></label>
+              <select id="fProduct" name="product" required>
+                <option value="" selected disabled>اختر فئة المنتج</option>
+                <option>تركيبات التغذية الأنبوبية</option>
+                <option>المكملات الغذائية العلاجية</option>
+                <option>تغذية الحالات الحرجة</option>
+                <option>تركيبات مرضى الكلى والسكري</option>
+                <option>تغذية الأطفال وحديثي الولادة</option>
+                <option>مستلزمات ومعدات التغذية</option>
+                <option>عقد توريد سنوي متكامل</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fMessage">تفاصيل الطلب</label>
+              <textarea id="fMessage" name="message" placeholder="اذكر الكميات التقريبية، الأقسام المستفيدة، وموعد التوريد المطلوب..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" type="submit" style="width:100%">
+              إرسال الطلب
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+
+            <div class="form-alert" id="formAlert" role="status" aria-live="polite"></div>
+            <p class="form-note">بياناتك تُستخدم للتواصل بخصوص طلبك فقط، ولا تُشارك مع أي طرف ثالث.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg>
+          </span>
+          <span class="brand-text">
+            <b>AGA Hospital Supply</b>
+            <small>CLINICAL NUTRITION • B2B</small>
+          </span>
+        </a>
+        <p>مورد معتمد لتركيبات التغذية السريرية والمكملات الغذائية العلاجية للمستشفيات ودور الرعاية والمراكز الطبية.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <ul>
+          <li><a href="#home">الرئيسية</a></li>
+          <li><a href="#products">المنتجات</a></li>
+          <li><a href="#tools">أدوات التشغيل</a></li>
+          <li><a href="#why">لماذا نحن</a></li>
+          <li><a href="#about">من نحن</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>المنتجات</h4>
+        <ul>
+          <li><a href="#products">التغذية الأنبوبية</a></li>
+          <li><a href="#products">المكملات العلاجية</a></li>
+          <li><a href="#products">تغذية الحالات الحرجة</a></li>
+          <li><a href="#products">تركيبات الكلى والسكري</a></li>
+          <li><a href="#products">مستلزمات التغذية</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>تواصل معنا</h4>
+        <ul>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <a href="tel:+201000000000" dir="ltr">+20 100 000 0000</a>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>
+            <a href="mailto:sales@agahospital.com" dir="ltr">sales@agahospital.com</a>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>القاهرة الجديدة، مصر</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year">2025</span> AGA Hospital Supply. جميع الحقوق محفوظة.</span>
+      <span><a href="#">سياسة الخصوصية</a><span class="dot">·</span><a href="#">الشروط والأحكام</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="fab" href="https://wa.me/201000000000" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.87 1.21 3.07c.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35z"/><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.05-1.35A9.96 9.96 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.2c-1.62 0-3.14-.47-4.41-1.28l-.32-.19-3.01.8.8-2.94-.2-.33A8.16 8.16 0 0 1 3.8 12c0-4.52 3.68-8.2 8.2-8.2s8.2 3.68 8.2 8.2-3.68 8.2-8.2 8.2z"/></svg>
+</a>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------
+     1. Mobile navigation
+     --------------------------------------------------------- */
+  const navToggle = document.getElementById("navToggle");
+  const mainNav   = document.getElementById("mainNav");
+
+  navToggle.addEventListener("click", function () {
+    const open = mainNav.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
+  });
+
+  mainNav.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", function () {
+      mainNav.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  /* ---------------------------------------------------------
+     2. Active nav link on scroll
+     --------------------------------------------------------- */
+  const navLinks = Array.prototype.slice.call(mainNav.querySelectorAll("a"));
+  const sections = navLinks
+    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+    .filter(Boolean);
+
+  const navObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      const id = "#" + entry.target.id;
+      navLinks.forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("href") === id);
+      });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+
+  sections.forEach(function (s) { navObserver.observe(s); });
+
+  /* ---------------------------------------------------------
+     3. Reveal on scroll
+     --------------------------------------------------------- */
+  const revealObserver = new IntersectionObserver(function (entries, obs) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+  document.querySelectorAll(".reveal").forEach(function (el, i) {
+    el.style.transitionDelay = (i % 6) * 55 + "ms";
+    revealObserver.observe(el);
+  });
+
+  /* ---------------------------------------------------------
+     4. Animated counters
+     --------------------------------------------------------- */
+  const counters = document.querySelectorAll(".counter");
+  const counterObserver = new IntersectionObserver(function (entries, obs) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.dataset.count, 10) || 0;
+      const duration = 1400;
+      const start = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(target * eased);
+        if (progress < 1) requestAnimationFrame(tick);
+        else el.textContent = target;
+      }
+      requestAnimationFrame(tick);
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(function (c) { counterObserver.observe(c); });
+
+  /* ---------------------------------------------------------
+     5. Operations tools — lazy tab loading
+     --------------------------------------------------------- */
+  const toolTabs = document.querySelectorAll(".tool-tab");
+  const toolPanes = document.querySelectorAll(".tool-pane");
+  const openToolLink = document.getElementById("openToolLink");
+
+  function activateTab(tab) {
+    const targetId = tab.dataset.target;
+
+    toolTabs.forEach(function (t) {
+      t.setAttribute("aria-selected", String(t === tab));
+    });
+
+    toolPanes.forEach(function (pane) {
+      pane.classList.toggle("is-active", pane.id === targetId);
+    });
+
+    // Lazy-load iframe on first activation
+    const frame = document.querySelector("#" + targetId + " iframe");
+    if (frame && !frame.getAttribute("src")) {
+      frame.setAttribute("src", frame.dataset.src);
+    }
+
+    if (openToolLink && frame) {
+      openToolLink.href = frame.dataset.src;
+    }
+  }
+
+  toolTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () { activateTab(tab); });
+    tab.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activateTab(tab);
+      }
+    });
+  });
+
+  // Load the first tab immediately
+  const firstTab = document.querySelector(".tool-tab[aria-selected='true']");
+  if (firstTab) activateTab(firstTab);
+
+  /* ---------------------------------------------------------
+     6. Contact form validation (front-end only)
+     --------------------------------------------------------- */
+  const form = document.getElementById("quoteForm");
+  const alertBox = document.getElementById("formAlert");
+
+  function showAlert(type, message) {
+    alertBox.className = "form-alert show " + type;
+    alertBox.innerHTML =
+      (type === "ok"
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>') +
+      "<span>" + message + "</span>";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const name     = form.name.value.trim();
+    const facility = form.facility.value.trim();
+    const phone    = form.phone.value.trim();
+    const email    = form.email.value.trim();
+    const product  = form.product.value;
+
+    if (name.length < 3) {
+      showAlert("err", "يرجى إدخال الاسم بالكامل (3 أحرف على الأقل).");
+      form.name.focus();
+      return;
+    }
+    if (facility.length < 2) {
+      showAlert("err", "يرجى إدخال اسم المنشأة.");
+      form.facility.focus();
+      return;
+    }
+    if (!/^[0-9+\s\-()]{8,20}$/.test(phone)) {
+      showAlert("err", "يرجى إدخال رقم هاتف صحيح.");
+      form.phone.focus();
+      return;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      showAlert("err", "يرجى إدخال بريد إلكتروني صحيح.");
+      form.email.focus();
+      return;
+    }
+    if (!product) {
+      showAlert("err", "يرجى اختيار فئة المنتج المطلوبة.");
+      form.product.focus();
+      return;
+    }
+
+    /* -------------------------------------------------------
+       INTEGRATION POINT
+       Replace this block with a real POST to your backend,
+       e.g.:
+       fetch("/api/quotes", {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+         body: JSON.stringify({ name, facility, phone, email, product,
+                                message: form.message.value.trim() })
+       })
+       ------------------------------------------------------- */
+    showAlert("ok", "تم استلام طلبك بنجاح. سيتواصل معك فريق المبيعات خلال 24 ساعة عمل.");
+    form.reset();
+
+    setTimeout(function () { alertBox.className = "form-alert"; }, 9000);
+  });
+
+  /* ---------------------------------------------------------
+     7. Footer year
+     --------------------------------------------------------- */
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+})();
+</script>
 
 </body>
-
-
 </html>
