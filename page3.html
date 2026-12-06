@@ -3,47 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>جدول تفريغ وجبات مرضي المجانى</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;font:13px "Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#1f1f1f;direction:rtl}
 .app{padding:20px;max-width:100%}
+.header-logo{text-align:center;margin-bottom:15px}
+.header-logo img{max-height:120px;max-width:100%;object-fit:contain}
 .title{text-align:center;font-size:20px;font-weight:bold;margin-bottom:12px;color:#222}
 .toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
 .btn{padding:6px 12px;border:1px solid #c4c7c5;background:#f5f5f5;color:#1f1f1f;cursor:pointer;font-size:13px;border-radius:4px}
-.btn:hover{background:#e8e8e8}.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}.btn.primary:hover{background:#1557b0}
-.grid-container{overflow:auto;max-height:70vh;border:1px solid #c4c7c5;display:block;width:100%}
-table.waffle{border-collapse:collapse;table-layout:fixed;width:100%;min-width:1320px}
+.btn:hover{background:#e8e8e8}
+.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.btn.primary:hover{background:#1557b0}
+/* Increased height from 70vh to 85vh */
+.grid-container{overflow:auto;max-height:85vh;border:1px solid #c4c7c5;display:block;width:100%}
+table.waffle{border-collapse:collapse;table-layout:fixed;width:100%;min-width:994px}
 table.waffle th,table.waffle td{border:1px solid #c4c7c5;padding:4px;text-align:center;vertical-align:middle;overflow:hidden}
-table.waffle td{font:9pt Arial,sans-serif;background:#fff;min-width:48px}
+table.waffle td{font:9pt Arial,sans-serif;background:#fff;min-width:38px}
+table.waffle td[contenteditable="true"]{white-space:nowrap}
 table.waffle td[contenteditable="true"]:focus{outline:2px solid #1a73e8;background:#e8f0fe}
 table.waffle tr.total-row td{background:#d9e2f3;font-weight:bold}
 th.date-head{background:#eef3f8;font-weight:bold;min-width:82px}
 th.th-dept{font-size:12pt!important;font-weight:800;line-height:1.2;padding:8px 4px;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-th.th-dept.renal{background:#1565c0!important;border-color:#0d47a1}th.th-dept.other{background:#087f8c!important;border-color:#05636c}
-th.th-shift{background:#e8f0fe;color:#174e83;font-size:10pt;font-weight:bold;white-space:nowrap}th.th-shift.other-shift{background:#e2f5f3;color:#075b63}
-.status,.hint{margin-top:8px;font-size:12px;color:#555;text-align:center}.hint{margin-top:6px;color:#666}
-@media print{.toolbar,.hint{display:none!important}.grid-container{max-height:none;overflow:visible;border:0}table.waffle{min-width:0;width:100%;font-size:8pt}table.waffle th,table.waffle td{padding:2px;font-size:8pt}table.waffle th.th-dept{font-size:12pt!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+th.th-dept.renal{background:#1565c0!important;border-color:#0d47a1}
+th.th-dept.other{background:#087f8c!important;border-color:#05636c}
+th.th-shift{background:#e8f0fe;color:#174e83;font-size:9.5pt;font-weight:bold;white-space:nowrap}
+th.th-shift.other-shift{background:#e2f5f3;color:#075b63}
+/* Thick RIGHT border on each "فطار" column (right edge of every department group) */
+table.waffle th.th-shift:nth-child(3n+1){border-right:3px solid #c62828!important}
+table.waffle tbody td:nth-child(3n+2){border-right:3px solid #c62828!important}
+/* Sticky header + sticky date column (screen only) */
+table.waffle thead th{position:sticky;z-index:2}
+table.waffle thead tr:nth-child(1) th{top:0}
+table.waffle thead tr:nth-child(2) th{top:var(--row1-h,34px)}
+table.waffle th.date-head{right:0;z-index:4}
+table.waffle tbody td:first-child{position:sticky;right:0;z-index:3;background:#fff}
+table.waffle tr.total-row td:first-child{background:#d9e2f3}
+.status,.hint{margin-top:8px;font-size:12px;color:#555;text-align:center}
+.hint{margin-top:6px;color:#666}
+@media print{
+  .toolbar,.hint{display:none!important}
+  .grid-container{max-height:none;overflow:visible;border:0}
+  table.waffle{min-width:0;width:100%;font-size:8pt;table-layout:auto}
+  table.waffle col{width:auto!important}
+  table.waffle thead th,table.waffle tbody td:first-child{position:static!important}
+  table.waffle th,table.waffle td{padding:2px;font-size:8pt}
+  table.waffle th.th-dept{font-size:12pt!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.waffle th.th-shift{font-size:9pt}
+  tr.total-row td{background:#d9e2f3!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .header-logo img{max-height:70px}
+}
 </style>
 </head>
 <body>
 <div class="app">
+  <div class="header-logo">
+    <img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'">
+  </div>
   <div class="title" id="sheetTitle">جدول تفريغ وجبات مرضي المجانى</div>
   <div class="toolbar">
     <button type="button" class="btn primary" onclick="app.save()">حفظ محلياً</button>
     <button type="button" class="btn" onclick="app.load()">تحميل المحفوظ</button>
     <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
     <button type="button" class="btn" onclick="app.printSheet()">طباعة</button>
-    <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px"><select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select></div>
+    <button type="button" class="btn" onclick="app.exportCSV()">تصدير CSV</button>
+    <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px">
+      <select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select>
+    </div>
     <button type="button" class="btn" onclick="app.applyPeriod(1)">من ١ إلى ١٥</button>
     <button type="button" class="btn" onclick="app.applyPeriod(2)">من ١٦ إلى نهاية الشهر</button>
     <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
   </div>
   <div class="grid-container" id="grid"></div>
-  <div class="hint">انقر مرتين على أي خلية لتعديلها</div>
+  <div class="hint">انقر على الخلية لتعديلها — Enter للحفظ، Tab للانتقال للخلية التالية</div>
 </div>
 <script>
 "use strict";
@@ -57,36 +90,420 @@ const DEPTS=[
 const SHIFTS=["فطار","غداء","عشاء"];
 const COLS=Array.from({length:24},(_,i)=>`C${i+1}`);
 const STORAGE_KEY="aga_page3_data";
-const grid=document.getElementById("grid"),status=document.getElementById("status"),sheetTitle=document.getElementById("sheetTitle");
-function setStatus(message){status.textContent=message;}
-function dateRangeTitle(period){const month=Number(document.getElementById("monthPicker").value),year=Number(document.getElementById("yearPicker").value);if(!period||!month||!year)return "جدول تفريغ وجبات مرضي المجانى";const start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate();return `جدول تفريغ وجبات مرضي المجانى from ${start}/${month}/${year} to ${end}/${month}/${year}`;}
-function updateTitle(period){sheetTitle.textContent=dateRangeTitle(period);document.title=sheetTitle.textContent;}
-function makeCell(doc,tag,text,className){const cell=doc.createElement(tag);if(text!==undefined)cell.textContent=text;if(className)cell.className=className;return cell;}
-function buildTable(){
-  const table=document.createElement("table");table.className="waffle";
-  const caption=makeCell(document,"caption","جدول تفريغ وجبات مرضي المجانى");caption.hidden=true;table.appendChild(caption);
-  const colgroup=document.createElement("colgroup");const dateCol=document.createElement("col");dateCol.style.width="82px";colgroup.appendChild(dateCol);for(let i=0;i<24;i++){const col=document.createElement("col");col.style.width="50px";colgroup.appendChild(col);}table.appendChild(colgroup);
-  const thead=document.createElement("thead"),groupRow=document.createElement("tr");const dateHead=makeCell(document,"th","التاريخ","date-head");dateHead.rowSpan=2;groupRow.appendChild(dateHead);
-  DEPTS.forEach(dept=>{const th=makeCell(document,"th",dept.label,`th-dept ${dept.kind}`);th.colSpan=3;groupRow.appendChild(th);});thead.appendChild(groupRow);
-  const shiftRow=document.createElement("tr");DEPTS.forEach(dept=>SHIFTS.forEach(shift=>shiftRow.appendChild(makeCell(document,"th",shift,`th-shift${dept.kind==="other"?" other-shift":""}`))));thead.appendChild(shiftRow);table.appendChild(thead);
-  const tbody=document.createElement("tbody");
-  for(let rowIndex=0;rowIndex<ROWS;rowIndex++){const isTotal=rowIndex===ROWS-1,row=document.createElement("tr");if(isTotal)row.className="total-row";const dateCell=makeCell(document,"td",isTotal?"الإجمالي":"");dateCell.contentEditable=String(!isTotal);dateCell.spellcheck=false;dateCell.setAttribute("aria-label",isTotal?"الإجمالي":"التاريخ");row.appendChild(dateCell);for(let col=0;col<24;col++){const cell=makeCell(document,"td","");cell.contentEditable=String(!isTotal);cell.spellcheck=false;cell.setAttribute("aria-label",`الصف ${rowIndex+1}، ${DEPTS[Math.floor(col/3)].label}، ${SHIFTS[col%3]}`);row.appendChild(cell);}tbody.appendChild(row);}
-  table.appendChild(tbody);grid.replaceChildren(table);
-  table.querySelectorAll('td[contenteditable="true"]').forEach(cell=>{cell.addEventListener("dblclick",()=>{cell.focus();const selection=window.getSelection();if(selection)selection.selectAllChildren(cell);});cell.addEventListener("input",()=>{setStatus("تم التعديل - لم يتم الحفظ بعد");calculateTotals();});});calculateTotals();
+const grid=document.getElementById("grid");
+const statusEl=document.getElementById("status");
+const sheetTitle=document.getElementById("sheetTitle");
+const monthPicker=document.getElementById("monthPicker");
+const yearPicker=document.getElementById("yearPicker");
+
+let dirty=false;
+let currentPeriod=null;
+
+function setStatus(message){statusEl.textContent=message;}
+
+function normalizeDigits(s){
+  return String(s).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>{
+    const c=d.charCodeAt(0);
+    return String(c>=0x06F0?c-0x06F0:c-0x0660);
+  });
 }
-function numberValue(value){const number=parseFloat(String(value).replace(/[^0-9.-]/g,""));return Number.isNaN(number)?0:number;}
-function calculateTotals(){const rows=grid.querySelectorAll("tbody tr"),total=rows[ROWS-1];if(!total)return;for(let col=1;col<=24;col++){let sum=0;for(let row=0;row<ROWS-1;row++)sum+=numberValue(rows[row].children[col].textContent);total.children[col].textContent=String(sum);}}
-function serialize(){const data={};grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{if(rowIndex===ROWS-1)return;data[`date${rowIndex+1}`]=row.children[0].textContent.trim();for(let col=0;col<24;col++){const value=row.children[col+1].textContent.trim();if(value)data[`${COLS[col]}${rowIndex+1}`]=value;}});return data;}
-function applyData(data){grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{if(rowIndex===ROWS-1)return;row.children[0].textContent=data[`date${rowIndex+1}`]||"";for(let col=0;col<24;col++)row.children[col+1].textContent=data[`${COLS[col]}${rowIndex+1}`]||"";});calculateTotals();}
-function initDatePickers(){const months=document.getElementById("monthPicker"),years=document.getElementById("yearPicker"),now=new Date();for(let month=1;month<=12;month++){const option=document.createElement("option");option.value=String(month);option.textContent=String(month).padStart(2,"0");months.appendChild(option);}for(let year=now.getFullYear()-5;year<=now.getFullYear()+5;year++){const option=document.createElement("option");option.value=String(year);option.textContent=String(year);if(year===now.getFullYear())option.selected=true;years.appendChild(option);}months.value=String(now.getMonth()+1);}
+function numberValue(value){
+  const n=parseFloat(normalizeDigits(value).replace(/[^0-9.-]/g,""));
+  return Number.isFinite(n)?n:0;
+}
+
+function dateRangeTitle(period){
+  if(!period) return "جدول تفريغ وجبات مرضي المجانى";
+  const month=Number(monthPicker.value),year=Number(yearPicker.value);
+  if(!month||!year) return "جدول تفريغ وجبات مرضي المجانى";
+  const start=period===1?1:16;
+  const end=period===1?15:new Date(year,month,0).getDate();
+  const from=`\u2066${start}/${month}/${year}\u2069`;
+  const to=`\u2066${end}/${month}/${year}\u2069`;
+  return `جدول تفريغ وجبات مرضي المجانى من ${from} إلى ${to}`;
+}
+function updateTitle(period){
+  sheetTitle.textContent=dateRangeTitle(period);
+  document.title=sheetTitle.textContent;
+}
+
+function makeCell(tag,text,className){
+  const cell=document.createElement(tag);
+  if(text!==undefined) cell.textContent=text;
+  if(className) cell.className=className;
+  return cell;
+}
+
+function insertPlainText(text){
+  const sel=window.getSelection();
+  if(!sel||sel.rangeCount===0) return;
+  const range=sel.getRangeAt(0);
+  range.deleteContents();
+  const node=document.createTextNode(text);
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.setEndAfter(node);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function buildTable(){
+  const table=document.createElement("table");
+  table.className="waffle";
+  table.setAttribute("aria-labelledby","sheetTitle");
+  table.setAttribute("aria-colcount","25");
+
+  const caption=makeCell("caption","جدول تفريغ وجبات مرضي المجانى");
+  caption.hidden=true;
+  table.appendChild(caption);
+
+  const colgroup=document.createElement("colgroup");
+  const dateCol=document.createElement("col");
+  dateCol.style.width="82px";
+  colgroup.appendChild(dateCol);
+  for(let i=0;i<24;i++){
+    const col=document.createElement("col");
+    col.style.width="38px";
+    colgroup.appendChild(col);
+  }
+  table.appendChild(colgroup);
+
+  const thead=document.createElement("thead");
+  const groupRow=document.createElement("tr");
+  const dateHead=makeCell("th","التاريخ","date-head");
+  dateHead.rowSpan=2;
+  dateHead.scope="col";
+  groupRow.appendChild(dateHead);
+  DEPTS.forEach(dept=>{
+    const th=makeCell("th",dept.label,`th-dept ${dept.kind}`);
+    th.colSpan=3;
+    th.scope="colgroup";
+    groupRow.appendChild(th);
+  });
+  thead.appendChild(groupRow);
+
+  const shiftRow=document.createElement("tr");
+  DEPTS.forEach(dept=>SHIFTS.forEach(shift=>{
+    const th=makeCell("th",shift,`th-shift${dept.kind==="other"?" other-shift":""}`);
+    th.scope="col";
+    shiftRow.appendChild(th);
+  }));
+  thead.appendChild(shiftRow);
+  table.appendChild(thead);
+
+  const tbody=document.createElement("tbody");
+  for(let rowIndex=0;rowIndex<ROWS;rowIndex++){
+    const isTotal=rowIndex===ROWS-1;
+    const row=document.createElement("tr");
+    if(isTotal) row.className="total-row";
+    const dateCell=makeCell("td",isTotal?"الإجمالي":"");
+    dateCell.contentEditable=String(!isTotal);
+    dateCell.spellcheck=false;
+    dateCell.setAttribute("aria-label",isTotal?"الإجمالي":"التاريخ");
+    row.appendChild(dateCell);
+    for(let col=0;col<24;col++){
+      const cell=makeCell("td","");
+      cell.contentEditable=String(!isTotal);
+      cell.spellcheck=false;
+      cell.setAttribute("aria-label",`الصف ${rowIndex+1}، ${DEPTS[Math.floor(col/3)].label}، ${SHIFTS[col%3]}`);
+      row.appendChild(cell);
+    }
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  grid.replaceChildren(table);
+
+  table.querySelectorAll('td[contenteditable="true"]').forEach(cell=>{
+    cell.addEventListener("dblclick",()=>{
+      const sel=window.getSelection();
+      if(sel) sel.selectAllChildren(cell);
+    });
+    cell.addEventListener("input",()=>{
+      dirty=true;
+      setStatus("تم التعديل - لم يتم الحفظ بعد");
+      calculateTotals();
+    });
+    cell.addEventListener("paste",e=>{
+      e.preventDefault();
+      const raw=(e.clipboardData||window.clipboardData).getData("text/plain");
+      const text=raw.replace(/[\r\n\t]+/g," ").replace(/\s+/g," ").trim();
+      insertPlainText(text);
+      dirty=true;
+      calculateTotals();
+      setStatus("تم التعديل - لم يتم الحفظ بعد");
+    });
+    cell.addEventListener("keydown",e=>{
+      if(e.key==="Enter"&&!e.shiftKey){
+        e.preventDefault();
+        cell.blur();
+      } else if(e.key==="Tab"){
+        e.preventDefault();
+        const cells=Array.from(grid.querySelectorAll('td[contenteditable="true"]'));
+        const idx=cells.indexOf(cell);
+        const next=cells[idx+(e.shiftKey?-1:1)];
+        if(next) next.focus();
+      }
+    });
+  });
+
+  requestAnimationFrame(()=>{
+    const row1=table.querySelector("thead tr:nth-child(1)");
+    if(row1){
+      const h=row1.getBoundingClientRect().height;
+      table.style.setProperty("--row1-h",h+"px");
+    }
+  });
+
+  calculateTotals();
+}
+
+function calculateTotals(){
+  const rows=grid.querySelectorAll("tbody tr");
+  const total=rows[ROWS-1];
+  if(!total) return;
+  for(let col=1;col<=24;col++){
+    let sum=0, any=false;
+    for(let row=0;row<ROWS-1;row++){
+      const txt=rows[row].children[col].textContent.trim();
+      if(txt!==""){
+        any=true;
+        sum+=numberValue(txt);
+      }
+    }
+    total.children[col].textContent=any?String(sum):"";
+  }
+}
+
+function serialize(){
+  const data={};
+  grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{
+    if(rowIndex===ROWS-1) return;
+    data[`date${rowIndex+1}`]=row.children[0].textContent.trim();
+    for(let col=0;col<24;col++){
+      const value=row.children[col+1].textContent.trim();
+      if(value) data[`${COLS[col]}${rowIndex+1}`]=value;
+    }
+  });
+  return data;
+}
+
+function applyData(data){
+  grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{
+    if(rowIndex===ROWS-1) return;
+    row.children[0].textContent=data[`date${rowIndex+1}`]||"";
+    for(let col=0;col<24;col++)
+      row.children[col+1].textContent=data[`${COLS[col]}${rowIndex+1}`]||"";
+  });
+  calculateTotals();
+}
+
+function initDatePickers(){
+  const now=new Date();
+  for(let month=1;month<=12;month++){
+    const option=document.createElement("option");
+    option.value=String(month);
+    option.textContent=String(month).padStart(2,"0");
+    monthPicker.appendChild(option);
+  }
+  for(let year=now.getFullYear()-5;year<=now.getFullYear()+5;year++){
+    const option=document.createElement("option");
+    option.value=String(year);
+    option.textContent=String(year);
+    if(year===now.getFullYear()) option.selected=true;
+    yearPicker.appendChild(option);
+  }
+  monthPicker.value=String(now.getMonth()+1);
+}
+
+function onPeriodContextChange(){
+  if(currentPeriod){
+    updateTitle(currentPeriod);
+    setStatus("تم تغيير الشهر/السنة — أعد تطبيق الفترة لتحديث التواريخ");
+  }
+}
+
+function csvQuote(v){
+  if(v==null) return "";
+  const s=String(v);
+  if(/[",\r\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+
 const app={
-  save(){try{const data=serialize();localStorage.setItem(STORAGE_KEY,JSON.stringify(data));setStatus(`تم الحفظ محلياً: ${Object.keys(data).length} خلية`);}catch(error){setStatus(`فشل الحفظ: ${error.message}`);}},
-  load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){setStatus("لا توجد بيانات محفوظة");return;}applyData(JSON.parse(raw));setStatus("تم تحميل البيانات المحفوظة");}catch(error){setStatus(`فشل التحميل: ${error.message}`);}},
-  clear(){if(!confirm("هل تريد مسح جميع البيانات؟"))return;grid.querySelectorAll("tbody td").forEach(cell=>cell.textContent="");localStorage.removeItem(STORAGE_KEY);calculateTotals();setStatus("تم المسح");},
-  applyPeriod(period){const month=Number(document.getElementById("monthPicker").value),year=Number(document.getElementById("yearPicker").value);if(!month||!year){setStatus("يرجى اختيار الشهر والسنة أولاً");return;}const start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate();let count=0;grid.querySelectorAll("tbody tr").forEach((row,index)=>{if(index===ROWS-1)return;const day=start+index;if(day<=end){row.children[0].textContent=`${day}/${month}/${year}`;count++;}else row.children[0].textContent="";});updateTitle(period);setStatus(`تم تطبيق التاريخ على ${count} صف`);},
-  printSheet(){const printWindow=window.open("","_blank");if(!printWindow){setStatus("يرجى السماح بالنوافذ المنبثقة للطباعة");return;}printWindow.document.open();printWindow.document.write("<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta charset='utf-8'><title>طباعة الجدول</title><style>body{font-family:Arial;direction:rtl;padding:16px}h2{text-align:center}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #999;padding:3px;text-align:center;font-size:8pt}.th-dept{color:#fff!important;font-size:12pt!important;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact}.renal{background:#1565c0!important}.other{background:#087f8c!important}.th-shift{background:#e8f0fe}.other-shift{background:#e2f5f3}</style></head><body></body></html>");const title=printWindow.document.createElement("h2");title.textContent=sheetTitle.textContent;printWindow.document.body.appendChild(title);const copy=grid.querySelector("table").cloneNode(true);copy.querySelectorAll("[contenteditable]").forEach(cell=>cell.removeAttribute("contenteditable"));printWindow.document.body.appendChild(copy);printWindow.document.close();printWindow.focus();printWindow.print();}
+  save(){
+    try{
+      const payload={
+        month:monthPicker.value,
+        year:yearPicker.value,
+        period:currentPeriod,
+        cells:serialize()
+      };
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
+      dirty=false;
+      setStatus(`تم الحفظ محلياً: ${Object.keys(payload.cells).length} خلية`);
+    }catch(error){
+      setStatus(`فشل الحفظ: ${error.message}`);
+    }
+  },
+
+  load(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw){ setStatus("لا توجد بيانات محفوظة"); return; }
+      const parsed=JSON.parse(raw);
+      let data,month,year,period;
+      if(parsed&&typeof parsed==="object"&&parsed.cells&&typeof parsed.cells==="object"){
+        data=parsed.cells;
+        month=parsed.month;
+        year=parsed.year;
+        period=parsed.period;
+      } else {
+        data=parsed; // legacy flat format
+      }
+      if(month!=null) monthPicker.value=String(month);
+      if(year!=null) yearPicker.value=String(year);
+      applyData(data);
+      currentPeriod=period==null?null:Number(period);
+      updateTitle(currentPeriod);
+      dirty=false;
+      setStatus("تم تحميل البيانات المحفوظة");
+    }catch(error){
+      setStatus(`فشل التحميل: ${error.message}`);
+    }
+  },
+
+  clear(){
+    if(!confirm("هل تريد مسح جميع البيانات؟")) return;
+    grid.querySelectorAll("tbody tr").forEach((row,i)=>{
+      if(i===ROWS-1) return;
+      row.querySelectorAll("td").forEach(c=>c.textContent="");
+    });
+    const total=grid.querySelectorAll("tbody tr")[ROWS-1];
+    if(total) total.children[0].textContent="الإجمالي";
+    localStorage.removeItem(STORAGE_KEY);
+    calculateTotals();
+    currentPeriod=null;
+    updateTitle(null);
+    dirty=false;
+    setStatus("تم المسح");
+  },
+
+  applyPeriod(period){
+    const month=Number(monthPicker.value),year=Number(yearPicker.value);
+    if(!month||!year){ setStatus("يرجى اختيار الشهر والسنة أولاً"); return; }
+    const start=period===1?1:16;
+    const end=period===1?15:new Date(year,month,0).getDate();
+    let count=0;
+    grid.querySelectorAll("tbody tr").forEach((row,index)=>{
+      if(index===ROWS-1) return;
+      const day=start+index;
+      if(day<=end){
+        row.children[0].textContent=`${day}/${month}/${year}`;
+        count++;
+      } else {
+        row.children[0].textContent="";
+      }
+    });
+    currentPeriod=period;
+    updateTitle(period);
+    dirty=true;
+    setStatus(`تم تطبيق التاريخ على ${count} صف - لم يتم الحفظ بعد`);
+  },
+
+  exportCSV(){
+    try{
+      const lines=[];
+      const header=["التاريخ"];
+      DEPTS.forEach(d=>SHIFTS.forEach(s=>header.push(`${d.label} - ${s}`)));
+      lines.push(header.map(csvQuote).join(","));
+      grid.querySelectorAll("tbody tr").forEach(row=>{
+        const cells=Array.from(row.children).map(td=>td.textContent.trim());
+        lines.push(cells.map(csvQuote).join(","));
+      });
+      const csv="\uFEFF"+lines.join("\r\n");
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=`وجبات-${yearPicker.value}-${monthPicker.value}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setStatus("تم تصدير CSV");
+    }catch(error){
+      setStatus(`فشل التصدير: ${error.message}`);
+    }
+  },
+
+  printSheet(){
+    const w=window.open("","_blank");
+    if(!w){ setStatus("يرجى السماح بالنوافذ المنبثقة للطباعة"); return; }
+
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title></title><style>
+  @page{size:A4 landscape;margin:8mm}
+  body{font-family:Arial,sans-serif;direction:rtl;margin:0}
+  .header-logo{text-align:center;margin-bottom:10px}
+  .header-logo img{max-height:70px}
+  h2{text-align:center;font-size:13pt;margin:0 0 6px}
+  table{border-collapse:collapse;width:100%;table-layout:auto}
+  th,td{border:1px solid #999;padding:2px;text-align:center;font-size:7pt;overflow:hidden}
+  th.th-dept{color:#fff!important;font-size:10pt!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .renal{background:#1565c0!important}
+  .other{background:#087f8c!important}
+  .th-shift{background:#e8f0fe;font-size:9pt}
+  .other-shift{background:#e2f5f3}
+  tr.total-row td{background:#d9e2f3;font-weight:bold}
+  table.waffle th.th-shift:nth-child(3n+1){border-right:3px solid #c62828!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.waffle tbody td:nth-child(3n+2){border-right:3px solid #c62828!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style></head><body></body></html>`);
+    w.document.close();
+
+    const logoContainer = document.querySelector('.header-logo');
+    if (logoContainer) {
+      w.document.body.appendChild(logoContainer.cloneNode(true));
+    }
+
+    const title=w.document.createElement("h2");
+    title.textContent=sheetTitle.textContent;
+    w.document.body.appendChild(title);
+
+    const copy=grid.querySelector("table").cloneNode(true);
+    const cg=copy.querySelector("colgroup");
+    if(cg) cg.remove();
+    copy.querySelectorAll("[contenteditable]").forEach(c=>c.removeAttribute("contenteditable"));
+    w.document.body.appendChild(copy);
+
+    w.focus();
+    setTimeout(()=>w.print(),150);
+  }
 };
-buildTable();initDatePickers();
+
+window.addEventListener("beforeunload",e=>{
+  if(dirty){ e.preventDefault(); e.returnValue=""; }
+});
+
+window.addEventListener("storage",e=>{
+  if(e.key===STORAGE_KEY&&e.newValue){
+    setStatus("تم تعديل البيانات في نافذة أخرى — اضغط تحميل لتحديث");
+  }
+});
+
+monthPicker.addEventListener("change",onPeriodContextChange);
+yearPicker.addEventListener("change",onPeriodContextChange);
+
+window.addEventListener("resize",()=>{
+  const row1=grid.querySelector("thead tr:nth-child(1)");
+  const table=grid.querySelector("table.waffle");
+  if(row1&&table){
+    table.style.setProperty("--row1-h",row1.getBoundingClientRect().height+"px");
+  }
+});
+
+buildTable();
+initDatePickers();
 </script>
 </body>
 </html>
