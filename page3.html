@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>جدول تفريغ وجبات الكلى والوحدات</title>
+<title>جدول تفريغ وجبات مرضي المجانى</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;font:13px "Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#1f1f1f;direction:rtl}
@@ -31,7 +31,7 @@ th.th-shift{background:#e8f0fe;color:#174e83;font-size:10pt;font-weight:bold;whi
 </head>
 <body>
 <div class="app">
-  <div class="title" id="sheetTitle">جدول تفريغ وجبات الكلى والوحدات</div>
+  <div class="title" id="sheetTitle">جدول تفريغ وجبات مرضي المجانى</div>
   <div class="toolbar">
     <button type="button" class="btn primary" onclick="app.save()">حفظ محلياً</button>
     <button type="button" class="btn" onclick="app.load()">تحميل المحفوظ</button>
@@ -64,7 +64,7 @@ function updateTitle(period){sheetTitle.textContent=dateRangeTitle(period);docum
 function makeCell(doc,tag,text,className){const cell=doc.createElement(tag);if(text!==undefined)cell.textContent=text;if(className)cell.className=className;return cell;}
 function buildTable(){
   const table=document.createElement("table");table.className="waffle";
-  const caption=makeCell(document,"caption","جدول تفريغ وجبات الكلى والوحدات");caption.hidden=true;table.appendChild(caption);
+  const caption=makeCell(document,"caption","جدول تفريغ وجبات مرضي المجانى");caption.hidden=true;table.appendChild(caption);
   const colgroup=document.createElement("colgroup");const dateCol=document.createElement("col");dateCol.style.width="82px";colgroup.appendChild(dateCol);for(let i=0;i<24;i++){const col=document.createElement("col");col.style.width="50px";colgroup.appendChild(col);}table.appendChild(colgroup);
   const thead=document.createElement("thead"),groupRow=document.createElement("tr");const dateHead=makeCell(document,"th","التاريخ","date-head");dateHead.rowSpan=2;groupRow.appendChild(dateHead);
   DEPTS.forEach(dept=>{const th=makeCell(document,"th",dept.label,`th-dept ${dept.kind}`);th.colSpan=3;groupRow.appendChild(th);});thead.appendChild(groupRow);
