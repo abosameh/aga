@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;font:13px "Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#1f1f1f;direction:rtl}
-.app{padding:20px;max-width:100%}
+.app{padding:20px 20px 0;max-width:100%;min-height:100vh;display:flex;flex-direction:column}
 .header-logo{text-align:center;margin-bottom:15px}
 .header-logo img{max-height:120px;max-width:100%;object-fit:contain}
 .title{text-align:center;font-size:20px;font-weight:bold;margin-bottom:12px;color:#222}
@@ -16,7 +16,6 @@ html,body{margin:0;padding:0;font:13px "Segoe UI",Tahoma,Arial,sans-serif;backgr
 .btn:hover{background:#e8e8e8}
 .btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
 .btn.primary:hover{background:#1557b0}
-/* Increased height from 70vh to 85vh */
 .grid-container{overflow:auto;max-height:85vh;border:1px solid #c4c7c5;display:block;width:100%}
 table.waffle{border-collapse:collapse;table-layout:fixed;width:100%;min-width:994px}
 table.waffle th,table.waffle td{border:1px solid #c4c7c5;padding:4px;text-align:center;vertical-align:middle;overflow:hidden}
@@ -30,7 +29,7 @@ th.th-dept.renal{background:#1565c0!important;border-color:#0d47a1}
 th.th-dept.other{background:#087f8c!important;border-color:#05636c}
 th.th-shift{background:#e8f0fe;color:#174e83;font-size:9.5pt;font-weight:bold;white-space:nowrap}
 th.th-shift.other-shift{background:#e2f5f3;color:#075b63}
-/* Thick RIGHT border on each "فطار" column (right edge of every department group) */
+/* Thick RIGHT border on each "فطار" column */
 table.waffle th.th-shift:nth-child(3n+1){border-right:3px solid #c62828!important}
 table.waffle tbody td:nth-child(3n+2){border-right:3px solid #c62828!important}
 /* Sticky header + sticky date column (screen only) */
@@ -42,6 +41,35 @@ table.waffle tbody td:first-child{position:sticky;right:0;z-index:3;background:#
 table.waffle tr.total-row td:first-child{background:#d9e2f3}
 .status,.hint{margin-top:8px;font-size:12px;color:#555;text-align:center}
 .hint{margin-top:6px;color:#666}
+
+/* ---------- Clearer Footer Styles ---------- */
+.footer{
+  margin-top:24px;
+  padding:20px 10px 24px;
+  border-top:3px solid #1565c0;
+  text-align:center;
+  font-size:15px; /* Increased from 12px */
+  color:#222; /* Darker for high contrast */
+  line-height:1.8;
+}
+.footer .footer-brand{
+  font-weight:800; 
+  color:#0d47a1; /* Darker blue */
+  font-size:17px; /* Increased from 13px */
+  margin-bottom:6px;
+}
+.footer .footer-sub{
+  color:#333; /* Darker from #666 */
+  font-weight:500;
+}
+.footer .footer-copy{
+  color:#444; /* Darker from #888 */
+  font-size:13px; /* Increased from 11px */
+  margin-top:4px;
+  font-weight:500;
+}
+.footer .footer-sep{margin:0 8px;color:#999}
+
 @media print{
   .toolbar,.hint{display:none!important}
   .grid-container{max-height:none;overflow:visible;border:0}
@@ -53,6 +81,11 @@ table.waffle tr.total-row td:first-child{background:#d9e2f3}
   table.waffle th.th-shift{font-size:9pt}
   tr.total-row td{background:#d9e2f3!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .header-logo img{max-height:70px}
+  
+  /* Clearer Footer for Print */
+  .footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;color:#000}
+  .footer .footer-brand{font-size:12pt;color:#0d47a1}
+  .footer .footer-copy{font-size:10pt;color:#333}
 }
 </style>
 </head>
@@ -77,6 +110,16 @@ table.waffle tr.total-row td:first-child{background:#d9e2f3}
   </div>
   <div class="grid-container" id="grid"></div>
   <div class="hint">انقر على الخلية لتعديلها — Enter للحفظ، Tab للانتقال للخلية التالية</div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث abosameheltholth@gmail.com
+    </div>
+    <div class="footer-copy"> هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
 </div>
 <script>
 "use strict";
@@ -98,6 +141,8 @@ const yearPicker=document.getElementById("yearPicker");
 
 let dirty=false;
 let currentPeriod=null;
+
+document.getElementById("currentYear").textContent=new Date().getFullYear();
 
 function setStatus(message){statusEl.textContent=message;}
 
@@ -458,6 +503,11 @@ const app={
   tr.total-row td{background:#d9e2f3;font-weight:bold}
   table.waffle th.th-shift:nth-child(3n+1){border-right:3px solid #c62828!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.waffle tbody td:nth-child(3n+2){border-right:3px solid #c62828!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  
+  /* Clearer Footer for Print Popup */
+  .footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;text-align:center;color:#000}
+  .footer .footer-brand{font-weight:bold;color:#0d47a1;font-size:12pt}
+  .footer .footer-copy{font-size:10pt;color:#333;margin-top:2px}
 </style></head><body></body></html>`);
     w.document.close();
 
@@ -475,6 +525,9 @@ const app={
     if(cg) cg.remove();
     copy.querySelectorAll("[contenteditable]").forEach(c=>c.removeAttribute("contenteditable"));
     w.document.body.appendChild(copy);
+
+    const footerCopy=document.querySelector('.footer').cloneNode(true);
+    w.document.body.appendChild(footerCopy);
 
     w.focus();
     setTimeout(()=>w.print(),150);
