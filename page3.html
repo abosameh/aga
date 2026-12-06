@@ -59,7 +59,7 @@ const COLS=Array.from({length:24},(_,i)=>`C${i+1}`);
 const STORAGE_KEY="aga_page3_data";
 const grid=document.getElementById("grid"),status=document.getElementById("status"),sheetTitle=document.getElementById("sheetTitle");
 function setStatus(message){status.textContent=message;}
-function dateRangeTitle(period){const month=Number(document.getElementById("monthPicker").value),year=Number(document.getElementById("yearPicker").value);if(!period||!month||!year)return "جدول تفريغ وجبات مرضي المجانى";const start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate();return `جدول تفريغ وجبات الكلى والوحدات from ${start}/${month}/${year} to ${end}/${month}/${year}`;}
+function dateRangeTitle(period){const month=Number(document.getElementById("monthPicker").value),year=Number(document.getElementById("yearPicker").value);if(!period||!month||!year)return "جدول تفريغ وجبات مرضي المجانى";const start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate();return `جدول تفريغ وجبات مرضي المجانى from ${start}/${month}/${year} to ${end}/${month}/${year}`;}
 function updateTitle(period){sheetTitle.textContent=dateRangeTitle(period);document.title=sheetTitle.textContent;}
 function makeCell(doc,tag,text,className){const cell=doc.createElement(tag);if(text!==undefined)cell.textContent=text;if(className)cell.className=className;return cell;}
 function buildTable(){
