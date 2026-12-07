@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول - نظام إدارة الوجبات</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f8fafc; color: #1f1f1f; direction: rtl; height: 100%; display: flex; align-items: center; justify-content: center; }
+.card { background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+h2 { color: #1565c0; margin-bottom: 24px; }
+p.sub { color: #64748b; margin-bottom: 24px; font-size: 14px; }
+.input-group { margin-bottom: 16px; text-align: right; }
+.input-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #1e293b; }
+.input-group input { width: 100%; padding: 10px 12px; border: 1px solid #c4c7c5; border-radius: 6px; font-size: 14px; }
+.btn { width: 100%; padding: 10px; border: none; border-radius: 6px; background: #1565c0; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 8px; }
+.btn:hover { background: #0d47a1; }
+#error { color: #d32f2f; margin-top: 16px; display: none; font-size: 14px; }
+#status { color: #64748b; font-size: 13px; margin-top: 12px; }
+a { color: #1565c0; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>تسجيل الدخول</h2>
+  <p class="sub">يُرجى إدخال الاسم وكلمة المرور</p>
+  <div class="input-group">
+    <label for="name">الاسم</label>
+    <input type="text" id="name" placeholder="أدخل اسمك">
+  </div>
+  <div class="input-group">
+    <label for="password">كلمة المرور</label>
+    <input type="password" id="password" placeholder="••••••••">
+  </div>
+  <div id="error"></div>
+  <button class="btn" id="loginBtn">تسجيل الدخول</button>
+  <div id="status"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
+  authDomain: "agahospital-ba7d1.firebaseapp.com",
+  projectId: "agahospital-ba7d1",
+  storageBucket: "agahospital-ba7d1.firebasestorage.app",
+  messagingSenderId: "173841586038",
+  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
+  measurementId: "G-TE0Y8DZENP"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const nameEl = document.getElementById('name');
+const passwordEl = document.getElementById('password');
+const errorEl = document.getElementById('error');
+const loginBtn = document.getElementById('loginBtn');
+
+const params = new URLSearchParams(window.location.search);
+const returnUrl = params.get('return') || 'page1.html';
+
+function showError(msg){ errorEl.textContent = msg; errorEl.style.display = 'block'; }
+function hideError(){ errorEl.style.display = 'none'; }
+
+loginBtn.onclick = async () => {
+  hideError();
+  const name = nameEl.value.trim();
+  const password = passwordEl.value;
+  if (!name || !password) { showError("الرجاء إدخال الاسم وكلمة المرور"); return; }
+  try {
+    loginBtn.textContent = "جاري الدخول...";
+    loginBtn.disabled = true;
+    const snap = await db.collection("users").where("name", "==", name).limit(1).get();
+    if (snap.empty) {
+      showError("اسم المستخدم غير موجود");
+      loginBtn.textContent = "تسجيل الدخول";
+      loginBtn.disabled = false;
+      return;
+    }
+    const userDoc = snap.docs[0].data();
+    if (userDoc.status === 'disabled') {
+      showError("الحساب معطل من قبل المسؤول");
+      loginBtn.textContent = "تسجيل الدخول";
+      loginBtn.disabled = false;
+      return;
+    }
+    await auth.signInWithEmailAndPassword(userDoc.email, password);
+    window.location.href = returnUrl;
+  } catch (e) {
+    showError(e.message);
+    loginBtn.textContent = "تسجيل الدخول";
+    loginBtn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

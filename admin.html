@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم المستخدمين - نظام إدارة الوجبات</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f8fafc; color: #1f1f1f; direction: rtl; height: 100%; }
+.topbar { background: #1565c0; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.topbar h2 { margin: 0; font-size: 1.2rem; }
+.topbar .user-info { font-size: 0.95rem; opacity: 0.95; }
+.topbar a { color: #bbdefb; text-decoration: underline; margin-left: 12px; }
+.btn { padding: 6px 12px; border: none; border-radius: 6px; background: #1565c0; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; }
+.btn:hover { background: #0d47a1; }
+.btn-secondary { background: #f5f5f5; color: #1f1f1f; border: 1px solid #c4c7c5; }
+.btn-secondary:hover { background: #e8e8e8; }
+.btn-danger { background: #d32f2f; }
+.btn-danger:hover { background: #b71c1c; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+@media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+.card { background: #fff; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 20px; }
+h3 { margin-top: 0; color: #1565c0; font-size: 1.1rem; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px; }
+.user-list { list-style: none; padding: 0; margin: 0; }
+.user-list li { padding: 10px 12px; border-bottom: 1px solid #eef2f5; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.user-list li:hover { background: #e8f0fe; }
+.user-list li.selected { background: #bbdefb; font-weight: 700; }
+.user-name { font-weight: 700; color: #1e293b; }
+.user-role { font-size: 0.78rem; padding: 2px 8px; border-radius: 10px; background: #e3f2fd; color: #1565c0; }
+.user-status { font-size: 0.78rem; padding: 2px 8px; border-radius: 10px; }
+.status-active { background: #e8f5e9; color: #2e7d32; }
+.status-disabled { background: #ffebee; color: #c62828; }
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+.perm-item { border: 1px solid #c4c7c5; border-radius: 8px; padding: 12px; background: #fff; }
+.perm-item h4 { margin: 0 0 10px 0; font-size: 0.95rem; color: #1565c0; }
+.perm-item label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; margin-bottom: 6px; cursor: pointer; }
+.perm-item input[type="checkbox"] { accent-color: #1565c0; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+.form-group input { width: 100%; padding: 8px 12px; border: 1px solid #c4c7c5; border-radius: 6px; font-size: 13px; }
+.form-row { display: flex; gap: 10px; }
+.form-row > div { flex: 1; }
+#msg { margin-top: 12px; font-size: 0.9rem; padding: 10px; border-radius: 6px; display: none; }
+.msg-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+.msg-error { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+.empty-state { text-align: center; color: #64748b; padding: 40px; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+#loading { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.85); display: none; justify-content: center; align-items: center; z-index: 1000; font-size: 1.1rem; color: #1565c0; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h2>لوحة تحكم المستخدمين</h2>
+    <div class="user-info" id="currentUserDisplay">جاري التحقق...</div>
+  </div>
+  <div>
+    <a href="page1.html">الذهاب إلى الجداول</a>
+    <button class="btn" onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
+  </div>
+</div>
+
+<div id="loading">جارٍ التحميل...</div>
+
+<div class="container">
+  <div class="card">
+    <h3>إنشاء مستخدم جديد</h3>
+    <div class="form-group">
+      <label>الاسم</label>
+      <input type="text" id="newName" placeholder="أدخل الاسم الكامل">
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="newPassword" placeholder="••••••••">
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+      <label style="margin-bottom:0;">صفة المسؤول (Admin)</label>
+      <input type="checkbox" id="newIsAdmin">
+    </div>
+    <button class="btn" style="width:100%;margin-top:8px;" onclick="createUser()">إنشاء المستخدم</button>
+  </div>
+
+  <div class="card">
+    <h3>قائمة المستخدمين</h3>
+    <ul class="user-list" id="userList"></ul>
+    <div id="emptyList" class="empty-state hidden">لا توجد مستخدمين.</div>
+  </div>
+</div>
+
+<div class="container" id="editorContainer" style="display:none;">
+  <div class="card" style="grid-column: 1 / -1;">
+    <h3>تعديل الصلاحيات: <span id="editUserName" style="color:#1565c0;"></span></h3>
+    <p style="color:#64748b;font-size:0.9rem;">حدد الصفحات التي يمكن للمستخدم عرضها وتعديلها وحفظها.</p>
+    <div class="perm-grid" id="permGrid"></div>
+    <div class="form-group" style="margin-top:16px; display:flex;align-items:center;gap:10px;">
+      <label style="margin-bottom:0;">تفعيل الحساب</label>
+      <input type="checkbox" id="editStatus" checked>
+      <span style="margin-left:auto; font-size:0.85rem; color:#64748b;">إذا تم التعطيل، لا يمكن للمستخدم تسجيل الدخول.</span>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn" onclick="saveUser()">حفظ التغييرات</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteUser()">حذف المستخدم</button>
+      <button class="btn btn-secondary btn-sm" onclick="cancelEdit()">إلغاء</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
+  authDomain: "agahospital-ba7d1.firebaseapp.com",
+  projectId: "agahospital-ba7d1",
+  storageBucket: "agahospital-ba7d1.firebasestorage.app",
+  messagingSenderId: "173841586038",
+  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
+  measurementId: "G-TE0Y8DZENP"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const PAGES = [
+  { id: "page1", label: "وجبات العاملين" },
+  { id: "page2", label: "الكلى والوحدات" },
+  { id: "page3", label: "مرضى المجاني" },
+  { id: "page4", label: "مرضى التأمين" },
+  { id: "page5", label: "مرضى النفقة" }
+];
+
+let currentEditUid = null;
+let users = [];
+
+const loadingEl = document.getElementById('loading');
+const currentUserDisplay = document.getElementById('currentUserDisplay');
+const userListEl = document.getElementById('userList');
+const emptyListEl = document.getElementById('emptyList');
+const editorContainer = document.getElementById('editorContainer');
+const editUserNameEl = document.getElementById('editUserName');
+const permGridEl = document.getElementById('permGrid');
+const editStatusEl = document.getElementById('editStatus');
+const msgEl = document.getElementById('msg');
+
+function showLoading(show){ loadingEl.style.display = show ? 'flex' : 'none'; }
+function showMsg(text, type){
+  msgEl.textContent = text;
+  msgEl.className = type === 'success' ? 'msg-success' : 'msg-error';
+  msgEl.style.display = 'block';
+  setTimeout(() => { msgEl.style.display = 'none'; }, 5000);
+}
+function hideMsg(){ msgEl.style.display = 'none'; }
+
+firebase.auth().onAuthStateChanged(async (user) => {
+  showLoading(true);
+  if (!user) {
+    window.location.href = 'auth.html';
+    return;
+  }
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+    if (!userDoc.exists) {
+      await auth.signOut();
+      window.location.href = 'auth.html';
+      return;
+    }
+    const data = userDoc.data();
+    if (data.role !== 'admin') {
+      alert("غير مسموح بدخول لوحة المسؤولين");
+      window.location.href = 'page1.html';
+      return;
+    }
+    if (data.status === 'disabled') {
+      await auth.signOut();
+      alert("الحساب معطل");
+      window.location.href = 'auth.html';
+      return;
+    }
+    currentUserDisplay.textContent = `مرحباً، ${data.name || data.email} (المسؤول)`;
+    loadUsers();
+  } catch (e) {
+    console.error(e);
+    showLoading(false);
+  }
+});
+
+async function loadUsers(){
+  try {
+    const snap = await db.collection("users").get();
+    users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    renderUserList(users);
+  } catch (e) {
+    console.error(e);
+    showMsg("فشل تحميل المستخدمين: " + e.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+function renderUserList(list){
+  userListEl.innerHTML = '';
+  if (!list || list.length === 0) {
+    emptyListEl.classList.remove('hidden');
+    return;
+  }
+  emptyListEl.classList.add('hidden');
+  list.forEach(u => {
+    const li = document.createElement('li');
+    li.className = (currentEditUid === u.uid ? 'selected' : '');
+    li.onclick = () => openEditor(u.uid);
+    const statusClass = u.status === 'disabled' ? 'status-disabled' : 'status-active';
+    const statusText = u.status === 'disabled' ? 'معطل' : 'نشط';
+    li.innerHTML = `
+      <div>
+        <div class="user-name">${u.name || u.email}</div>
+        <div style="font-size:0.8rem;color:#64748b;">${u.email}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <span class="user-role">${u.role === 'admin' ? 'مسؤول' : 'مستخدم'}</span>
+        <span class="user-status ${statusClass}">${statusText}</span>
+      </div>
+    `;
+    userListEl.appendChild(li);
+  });
+}
+
+function openEditor(uid){
+  const u = users.find(x => x.uid === uid);
+  if (!u) return;
+  currentEditUid = uid;
+  editorContainer.style.display = 'block';
+  editUserNameEl.textContent = u.name || u.email;
+  editStatusEl.checked = u.status !== 'disabled';
+  renderPermGrid(u.permissions || {});
+  renderUserList(users);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPermGrid(perms){
+  permGridEl.innerHTML = '';
+  PAGES.forEach(p => {
+    const pObj = perms[p.id] || { view: false, edit: false, save: false };
+    const item = document.createElement('div');
+    item.className = 'perm-item';
+    item.innerHTML = `
+      <h4>${p.label}</h4>
+      <label><input type="checkbox" id="perm_view_${p.id}" ${pObj.view ? 'checked' : ''}> عرض الصفحة</label>
+      <label><input type="checkbox" id="perm_edit_${p.id}" ${pObj.edit ? 'checked' : ''}> تعديل البيانات</label>
+      <label><input type="checkbox" id="perm_save_${p.id}" ${pObj.save ? 'checked' : ''}> حفظ أونلاين</label>
+    `;
+    permGridEl.appendChild(item);
+  });
+}
+
+function cancelEdit(){
+  currentEditUid = null;
+  editorContainer.style.display = 'none';
+  hideMsg();
+  renderUserList(users);
+}
+
+async function saveUser(){
+  if (!currentEditUid) return;
+  const perms = {};
+  PAGES.forEach(p => {
+    perms[p.id] = {
+      view: document.getElementById('perm_view_'+p.id).checked,
+      edit: document.getElementById('perm_edit_'+p.id).checked,
+      save: document.getElementById('perm_save_'+p.id).checked
+    };
+  });
+  try {
+    await db.collection("users").doc(currentEditUid).update({
+      permissions: perms,
+      status: editStatusEl.checked ? 'active' : 'disabled'
+    });
+    showMsg("تم حفظ الصلاحيات بنجاح", 'success');
+    const idx = users.findIndex(x => x.uid === currentEditUid);
+    if (idx >= 0) {
+      users[idx].permissions = perms;
+      users[idx].status = editStatusEl.checked ? 'active' : 'disabled';
+    }
+    renderUserList(users);
+  } catch (e) {
+    showMsg("فشل الحفظ: " + e.message, 'error');
+  }
+}
+
+async function deleteUser(){
+  if (!currentEditUid) return;
+  if (!confirm("هل أنت متأكد من حذف هذا المستخدم؟")) return;
+  try {
+    await db.collection("users").doc(currentEditUid).delete();
+    showMsg("تم حذف سجل المستخدم من قاعدة البيانات", 'success');
+    cancelEdit();
+    loadUsers();
+  } catch (e) {
+    showMsg("فشل الحذف: " + e.message, 'error');
+  }
+}
+
+async function createUser(){
+  const name = document.getElementById('newName').value.trim();
+  const password = document.getElementById('newPassword').value;
+  const isAdmin = document.getElementById('newIsAdmin').checked;
+  if (!name || !password) {
+    showMsg("الرجاء إدخال الاسم وكلمة المرور", 'error');
+    return;
+  }
+  // التحقق من عدم تكرار الاسم
+  const existing = users.find(u => u.name === name);
+  if (existing) {
+    showMsg("يوجد مستخدم بهذا الاسم بالفعل", 'error');
+    return;
+  }
+  try {
+    const email = generateEmail(name);
+    const userCred = await auth.createUserWithEmailAndPassword(email, password);
+    await userCred.user.updateProfile({ displayName: name });
+    const perms = {};
+    PAGES.forEach(p => {
+      perms[p.id] = isAdmin ? { view: true, edit: true, save: true } : { view: true, edit: false, save: false };
+    });
+    await db.collection("users").doc(userCred.user.uid).set({
+      uid: userCred.user.uid,
+      name: name,
+      email: email,
+      role: isAdmin ? 'admin' : 'user',
+      status: 'active',
+      permissions: perms,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showMsg("تم إنشاء المستخدم بنجاح", 'success');
+    document.getElementById('newName').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('newIsAdmin').checked = false;
+    loadUsers();
+  } catch (e) {
+    showMsg("فشل الإنشاء: " + e.message, 'error');
+  }
+}
+
+function generateEmail(name) {
+  const base = String(name).trim().toLowerCase().replace(/[^a-z0-9\u0621-\u064A]/g, '');
+  return base ? `${base}@hospital.local` : `user_${Date.now()}@hospital.local`;
+}
+</script>
+</body>
+</html>
