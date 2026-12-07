@@ -88,7 +88,11 @@ loginBtn.onclick = async () => {
       return;
     }
     await auth.signInWithEmailAndPassword(userDoc.email, password);
-    window.location.href = returnUrl;
+    if (userDoc.role === 'admin') {
+      window.location.href = 'admin.html';
+    } else {
+      window.location.href = returnUrl;
+    }
   } catch (e) {
     showError(e.message);
     loginBtn.textContent = "تسجيل الدخول";
