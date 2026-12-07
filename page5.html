@@ -109,6 +109,7 @@ table.waffle tr.total-row td:first-child{background:#d9e2f3}
     <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
     <button type="button" class="btn" onclick="app.printSheet()">طباعة</button>
     <button type="button" class="btn" onclick="app.exportCSV()">تصدير CSV</button>
+    <button type="button" class="btn" onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
     <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px">
       <select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select>
     </div>
@@ -132,6 +133,7 @@ table.waffle tr.total-row td:first-child{background:#d9e2f3}
 
 <!-- 1. استدعاء مكتبات Firebase Web SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
 <script>
@@ -151,16 +153,55 @@ const firebaseConfig = {
 // تهيئة Firebase
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const auth = firebase.auth();
+
+const CURRENT_PAGE = "page5";
+
+// حماية الصفحة بالمصادقة والصلاحيات
+firebase.auth().onAuthStateChanged(async (user) => {
+  if (!user) {
+    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+    if (!userDoc.exists) {
+      await auth.signOut();
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const data = userDoc.data();
+    if (data.status === 'disabled') {
+      await auth.signOut();
+      alert("الحساب معطل من قبل المسؤول");
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
+    if (!perms.view) {
+      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><p>يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
+      return;
+    }
+    buildTable();
+    initDatePickers();
+    applyPermissions(perms);
+  } catch (e) {
+    console.error(e);
+  }
+});
 
 const ROWS=17;
 const DEPTS=[
-  {label:"اعتيادي",kind:"renal"},{label:"سوائل",kind:"renal"},
-  {label:"درن",kind:"renal"},{label:"مزاهق",kind:"renal"},
+  {label:"اعتيادي",kind:"renal"},{label:"درن",kind:"renal"},
   {label:"صدر",kind:"renal"},{label:"ضغط",kind:"renal"},
-  {label:"سكرى",kind:"renal"},{label:"ت سكرى",kind:"renal"}
+  {label:"سكرى",kind:"renal"},{label:"كبدى",kind:"renal"},
+  {label:"ت سكرى",kind:"renal"},{label:"كلوي",kind:"renal"},
+  {label:"سوائل",kind:"renal"},{label:"رايل",kind:"renal"},
+  {label:"سهل",kind:"renal"},{label:"اطفال",kind:"renal"},
+  {label:"مراهق",kind:"renal"},{label:"متنوع",kind:"renal"}
 ];
 const SHIFTS=["فطار","غداء","عشاء"];
-const COLS=Array.from({length:24},(_,i)=>`C${i+1}`);
+const COLS=Array.from({length:DEPTS.length*SHIFTS.length},(_,i)=>`C${i+1}`);
 const STORAGE_KEY="aga_page5_data"; // Fixed from aga_page3_data
 const grid=document.getElementById("grid");
 const statusEl=document.getElementById("status");
@@ -225,7 +266,7 @@ function buildTable(){
   const table=document.createElement("table");
   table.className="waffle";
   table.setAttribute("aria-labelledby","sheetTitle");
-  table.setAttribute("aria-colcount","25");
+  table.setAttribute("aria-colcount",DEPTS.length*SHIFTS.length+1);
 
   const caption=makeCell("caption","جدول تفريغ وجبات مرضي النفقة");
   caption.hidden=true;
@@ -235,9 +276,9 @@ function buildTable(){
   const dateCol=document.createElement("col");
   dateCol.style.width="82px";
   colgroup.appendChild(dateCol);
-  for(let i=0;i<24;i++){
+  for(let i=0;i<DEPTS.length*SHIFTS.length;i++){
     const col=document.createElement("col");
-    col.style.width="38px";
+    col.style.width="32px";
     colgroup.appendChild(col);
   }
   table.appendChild(colgroup);
@@ -275,7 +316,7 @@ function buildTable(){
     dateCell.spellcheck=false;
     dateCell.setAttribute("aria-label",isTotal?"الإجمالي":"التاريخ");
     row.appendChild(dateCell);
-    for(let col=0;col<24;col++){
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
       const cell=makeCell("td","");
       cell.contentEditable=String(!isTotal);
       cell.spellcheck=false;
@@ -310,12 +351,16 @@ function buildTable(){
       if(e.key==="Enter"&&!e.shiftKey){
         e.preventDefault();
         cell.blur();
-      } else if(e.key==="Tab"){
+      } else if(e.key==="Tab"||e.key==="+"){
         e.preventDefault();
         const cells=Array.from(grid.querySelectorAll('td[contenteditable="true"]'));
         const idx=cells.indexOf(cell);
-        const next=cells[idx+(e.shiftKey?-1:1)];
-        if(next) next.focus();
+        const next=cells[idx+1];
+        if(next){
+          next.focus();
+          const sel=window.getSelection();
+          if(sel){ sel.selectAllChildren(next); }
+        }
       }
     });
   });
@@ -335,7 +380,7 @@ function calculateTotals(){
   const rows=grid.querySelectorAll("tbody tr");
   const total=rows[ROWS-1];
   if(!total) return;
-  for(let col=1;col<=24;col++){
+  for(let col=1;col<=DEPTS.length*SHIFTS.length;col++){
     let sum=0, any=false;
     for(let row=0;row<ROWS-1;row++){
       const txt=rows[row].children[col].textContent.trim();
@@ -353,7 +398,7 @@ function serialize(){
   grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{
     if(rowIndex===ROWS-1) return;
     data[`date${rowIndex+1}`]=row.children[0].textContent.trim();
-    for(let col=0;col<24;col++){
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
       const value=row.children[col+1].textContent.trim();
       if(value) data[`${COLS[col]}${rowIndex+1}`]=value;
     }
@@ -365,7 +410,7 @@ function applyData(data){
   grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{
     if(rowIndex===ROWS-1) return;
     row.children[0].textContent=data[`date${rowIndex+1}`]||"";
-    for(let col=0;col<24;col++)
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++)
       row.children[col+1].textContent=data[`${COLS[col]}${rowIndex+1}`]||"";
   });
   calculateTotals();
@@ -635,8 +680,14 @@ window.addEventListener("resize",()=>{
   }
 });
 
-buildTable();
-initDatePickers();
+function applyPermissions(perms){
+  if (!perms.edit) {
+    document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.removeAttribute('contenteditable'));
+  }
+  if (!perms.save) {
+    document.querySelectorAll('.btn.cloud').forEach(btn => { btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; });
+  }
+}
 </script>
 </body>
 </html>
