@@ -62,6 +62,7 @@
 
     <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
     <button type="button" class="btn" onclick="app.printSheet()">طباعة</button>
+    <button type="button" class="btn" onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
     <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px"><select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select></div>
     <button type="button" class="btn" onclick="app.applyPeriod(1)">من ١ إلى ١٥</button>
     <button type="button" class="btn" onclick="app.applyPeriod(2)">من ١٦ إلى نهاية الشهر</button>
@@ -83,6 +84,7 @@
 
 <!-- 1. استدعاء مكتبات Firebase Web SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
 <script>
@@ -102,6 +104,42 @@ const firebaseConfig = {
 // تهيئة Firebase
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const auth = firebase.auth();
+
+const CURRENT_PAGE = "page2";
+
+// حماية الصفحة بالمصادقة والصلاحيات
+firebase.auth().onAuthStateChanged(async (user) => {
+  if (!user) {
+    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+    if (!userDoc.exists) {
+      await auth.signOut();
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const data = userDoc.data();
+    if (data.status === 'disabled') {
+      await auth.signOut();
+      alert("الحساب معطل من قبل المسؤول");
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
+    if (!perms.view) {
+      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><p>يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
+      return;
+    }
+    buildTable();
+    initDatePickers();
+    applyPermissions(perms);
+  } catch (e) {
+    console.error(e);
+  }
+});
 
 const COLS="ABCDEFGHIJKL", ROWS=17, STORAGE_KEY="sheet2_data";
 const DEPT_GROUPS=[
@@ -152,6 +190,7 @@ function buildTable(){
   table.querySelectorAll('td[contenteditable="true"]').forEach(td=>{
     td.addEventListener("dblclick",()=>{td.focus();const selection=window.getSelection();if(selection)selection.selectAllChildren(td);});
     td.addEventListener("input",()=>{setStatus("تم التعديل - لم يتم الحفظ بعد");calculateTotals();});
+    td.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key==="+"){e.preventDefault();const cells=Array.from(grid.querySelectorAll('td[contenteditable="true"]'));const idx=cells.indexOf(td);const next=cells[idx+1];if(next){next.focus();const s=window.getSelection();if(s)s.selectAllChildren(next);}}});
   });
   calculateTotals();
 }
@@ -257,8 +296,14 @@ const app={
   }
 };
 
-buildTable();
-initDatePickers();
+function applyPermissions(perms){
+  if (!perms.edit) {
+    document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.removeAttribute('contenteditable'));
+  }
+  if (!perms.save) {
+    document.querySelectorAll('.btn.cloud').forEach(btn => { btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; });
+  }
+}
 </script>
 </body>
 </html>
