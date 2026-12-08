@@ -103,7 +103,7 @@ table.waffle tr.total-row td:first-child{background:#d9e2f3}
     <button type="button" class="btn" onclick="app.load()">تحميل المحلي</button>
     
     <!-- أزرار الأونلاين -->
-    <button type="button" class="btn cloud" onclick="app.saveOnline()">☁️ حفظ أونلاين</button>
+    <button type="button" class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁️ حفظ أونلاين</button>
     <button type="button" class="btn cloud" onclick="app.loadOnline()">☁️ تحميل أونلاين</button>
 
     <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
@@ -178,13 +178,14 @@ firebase.auth().onAuthStateChanged(async (user) => {
       return;
     }
     const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
-    if (!perms.view) {
+    const isAdmin = data.role === 'admin';
+    if (!perms.view && !isAdmin) {
       document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><p>يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
       return;
     }
     buildTable();
     initDatePickers();
-    applyPermissions(perms);
+    applyPermissions(perms, isAdmin);
   } catch (e) {
     console.error(e);
   }
@@ -202,7 +203,12 @@ const DEPTS=[
 ];
 const SHIFTS=["فطار","غداء","عشاء"];
 const COLS=Array.from({length:DEPTS.length*SHIFTS.length},(_,i)=>`C${i+1}`);
-const STORAGE_KEY="aga_page5_data"; // Fixed from aga_page3_data
+const STORAGE_KEY="aga_page5_data";
+let currentPeriod = 1;
+function periodId(){
+  const month=Number(document.getElementById('monthPicker').value), year=Number(document.getElementById('yearPicker').value);
+  return 'page5_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
+} // Fixed from aga_page3_data
 const grid=document.getElementById("grid");
 const statusEl=document.getElementById("status");
 const sheetTitle=document.getElementById("sheetTitle");
@@ -210,7 +216,6 @@ const monthPicker=document.getElementById("monthPicker");
 const yearPicker=document.getElementById("yearPicker");
 
 let dirty=false;
-let currentPeriod=null;
 
 document.getElementById("currentYear").textContent=new Date().getFullYear();
 
@@ -457,7 +462,10 @@ const app={
         period:currentPeriod,
         cells:serialize()
       };
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
+      let all={};
+      try{ all=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); }catch(e){ all={}; }
+      all[periodId()]=payload;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(all));
       dirty=false;
       setStatus(`تم الحفظ محلياً: ${Object.keys(payload.cells).length} خلية`);
     }catch(error){
@@ -469,7 +477,9 @@ const app={
     try{
       const raw=localStorage.getItem(STORAGE_KEY);
       if(!raw){ setStatus("لا توجد بيانات محفوظة محلياً"); return; }
-      const parsed=JSON.parse(raw);
+      const all=JSON.parse(raw);
+      const parsed=all[periodId()];
+      if(!parsed){ setStatus(`لا توجد بيانات محلية لهذه الفترة: ${periodId()}`); return; }
       let data,month,year,period;
       if(parsed&&typeof parsed==="object"&&parsed.cells&&typeof parsed.cells==="object"){
         data=parsed.cells;
@@ -498,10 +508,11 @@ const app={
             month: monthPicker.value,
             year: yearPicker.value,
             period: currentPeriod,
-            cells: serialize()
+            cells: serialize(),
+            _meta: { period: currentPeriod, month: Number(monthPicker.value), year: Number(yearPicker.value), savedAt: new Date().toISOString() }
         };
         // نحفظ البيانات في مجموعة اسمها "meal_tables" ووثيقة اسمها "page5"
-        await db.collection("meal_tables").doc("page5").set(payload);
+        await db.collection("meal_tables").doc(`page5_${periodId()}`).set(payload);
         dirty = false;
         setStatus("✅ تم الحفظ أونلاين بنجاح");
     } catch (e) {
@@ -513,7 +524,7 @@ const app={
   async loadOnline() {
       try {
           setStatus("جاري التحميل أونلاين...");
-          const docRef = db.collection("meal_tables").doc("page5");
+          const docRef = db.collection("meal_tables").doc(`page5_${periodId()}`);
           const docSnap = await docRef.get();
           
           if (docSnap.exists) {
@@ -680,12 +691,13 @@ window.addEventListener("resize",()=>{
   }
 });
 
-function applyPermissions(perms){
-  if (!perms.edit) {
+function applyPermissions(perms, isAdmin){
+  if (!isAdmin && !perms.edit) {
     document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.removeAttribute('contenteditable'));
   }
-  if (!perms.save) {
-    document.querySelectorAll('.btn.cloud').forEach(btn => { btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; });
+  if (!isAdmin && !perms.save) {
+    const saveBtn = document.getElementById('saveOnlineBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; saveBtn.style.cursor = 'not-allowed'; }
   }
 }
 </script>
