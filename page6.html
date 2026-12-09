@@ -9,7 +9,7 @@
 html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-serif;background:#f4f6f8;color:#1a1a1a;direction:rtl}
 .invoice-page{width:100%;min-height:100vh;padding:14px}
 .invoice-header{border-bottom:3px solid #0d47a1;padding:12px 10px 14px;margin-bottom:16px;background:#fff}
-.inv-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.inv-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;direction:ltr}
 .inv-logo{display:flex;align-items:center;gap:10px}
 .inv-logo img{width:56px;height:56px;object-fit:contain;border:1px solid #c4c7c5;border-radius:6px;background:#fff}
 .inv-logo-text{font-size:12pt;font-weight:800;color:#0d47a1;line-height:1.2}
@@ -62,27 +62,24 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
       <div class="inv-topbar">
         <div class="inv-logo">
           <img src="logo.png" alt="شعار مستشفى أجا المركزي" onerror="this.style.display='none'">
-          <div class="inv-logo-text">مستشفى أجا المركزي</div>
+          <div class="inv-logo-text"></div>
         </div>
-        <div class="inv-agency">جهاز مستقبل مصر للتنمية المستدامة</div>
+        <div class="inv-agency">
+          <div>وزارة الصحة والسكان</div>
+          <div>مستشفى أجا المركزي</div>
+          <div>قسم التغذية</div>
+        </div>
       </div>
       <div class="inv-doc-title">بيان فاتورة</div>
-      <div class="inv-period">الفترة من <span id="invFrom"></span> إلى <span id="invTo"></span></div>
+      <div class="inv-period" id="invPeriodDisplay"></div>
     </div>
 
     <div class="toolbar">
-      <button class="btn" id="addRowBtn" onclick="app.addRow()">+ إضافة صف</button>
-      <button class="btn" onclick="app.save()">حفظ محلي</button>
-      <button class="btn" onclick="app.load()">تحميل محلي</button>
       <button class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁ حفظ أونلاين</button>
       <button class="btn cloud" onclick="app.loadOnline()">☁ تحميل أونلاين</button>
       <button class="btn primary" id="fetchBtn" onclick="app.fetchKalyNafqaTotal()">↻ جلب إجماليات كلى نفقة</button>
       <button class="btn" onclick="window.print()">طباعة / PDF</button>
-      <button class="btn danger" id="clearBtn" onclick="app.clear()">مسح</button>
       <button class="btn" id="logoutBtn" onclick="app.logout()">تسجيل الخروج</button>
-      <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px"><select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select></div>
-      <button type="button" class="btn" onclick="app.applyPeriod(1)">من ١ إلى ١٥</button>
-      <button type="button" class="btn" onclick="app.applyPeriod(2)">من ١٦ إلى نهاية الشهر</button>
     </div>
 
     <div id="status" class="status">جاري التحميل...</div>
@@ -115,11 +112,6 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
 
     <div class="note">يتم جلب إجمالي "كلى نفقة" تلقائياً من صفحة جدول الكلى والوحدات (page2، أعمدة A/B/C، الصفوف 1-16). يمكنك تعديل أي خلية يدوياً.</div>
 
-    <div class="signature">
-      <div class="sign-box"><b>مدير التغذية</b></div>
-      <div class="sign-box"><b>إدارة المستشفى</b></div>
-    </div>
-
     <div class="footer">
       <div>مستشفى أجا المركزي | AL-Moatsem Bellah Mohammed</div>
       <div class="dev">Developed by: Al-Moatsem Bellah Mohammed</div>
@@ -147,15 +139,10 @@ const CURRENT_PAGE = 'page6';
 const STORAGE_KEY = 'aga_page6_data';
 let currentPeriod = 1;
 function periodId(){
-  const month=Number(document.getElementById('monthPicker').value), year=Number(document.getElementById('yearPicker').value);
-  return 'page6' + '_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
-}
-
-function initDatePickers(){
-  const months=document.getElementById('monthPicker'),years=document.getElementById('yearPicker'),now=new Date();
-  for(let m=1;m<=12;m++){const o=document.createElement('option');o.value=String(m);o.textContent=String(m).padStart(2,'0');months.appendChild(o);}
-  for(let y=now.getFullYear()-5;y<=now.getFullYear()+5;y++){const o=document.createElement('option');o.value=String(y);o.textContent=String(y);if(y===now.getFullYear())o.selected=true;years.appendChild(o);}
-  months.value=String(now.getMonth()+1);
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  return 'page6_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
 }
 
 const tbody = document.getElementById('tbody');
@@ -164,12 +151,15 @@ const grandTotalEl = document.getElementById('grandTotal');
 let dirty = false;
 
 document.getElementById('currentYear').textContent = new Date().getFullYear();
-const to = new Date();
-const from = new Date(to);
-from.setDate(to.getDate() - 30);
-document.getElementById('invFrom').textContent = from.toLocaleDateString('ar-EG');
-document.getElementById('invTo').textContent = to.toLocaleDateString('ar-EG');
 function setStatus(m){ statusEl.textContent = m; }
+function updatePeriodDisplay(month, year, period){
+  const el = document.getElementById('invPeriodDisplay');
+  if(!el) return;
+  if(!month||!year){ el.textContent = ''; return; }
+  const start = period === 1 ? 1 : 16;
+  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
+  el.textContent = 'الفترة من ' + start + '/' + month + '/' + year + ' إلى ' + end + '/' + month + '/' + year;
+}
 
 auth.onAuthStateChanged(async (user) => {
   if (!user) {
@@ -187,10 +177,23 @@ auth.onAuthStateChanged(async (user) => {
       document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
       return;
     }
-    initDatePickers();
     initDefaultRows();
     app.loadLocalSilent();
-    await app.fetchKalyNafqaTotal(true);
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoFetch = urlParams.get('autoFetch') === '1' || sessionStorage.getItem('autoFetchPage') === 'page6';
+    if(autoFetch){
+      const sm = Number(sessionStorage.getItem('autoFetchMonth'));
+      const sy = Number(sessionStorage.getItem('autoFetchYear'));
+      const sp = Number(sessionStorage.getItem('autoFetchPeriod'));
+      sessionStorage.removeItem('autoFetchPage');
+      sessionStorage.removeItem('autoFetchPeriod');
+      sessionStorage.removeItem('autoFetchMonth');
+      sessionStorage.removeItem('autoFetchYear');
+      await app.fetchKalyNafqaTotal(false, sm, sy, sp);
+      updatePeriodDisplay(sm, sy, sp);
+    } else {
+      await app.fetchKalyNafqaTotal(true);
+    }
     applyPermissions(perms, isAdmin);
   } catch (e) {
     console.error(e);
@@ -359,18 +362,16 @@ const app = {
       if(raw){ const all=JSON.parse(raw); const data=all[periodId()]; if(data){ applyData(data); recalc(); } }
     }catch(e){ /* ignore */ }
   },
-  applyPeriod(period){
-    currentPeriod = period;
-    const month=Number(document.getElementById('monthPicker').value),year=Number(document.getElementById('yearPicker').value);
-    if(!month||!year){setStatus('يرجى اختيار الشهر والسنة أولاً');return;}
-    setStatus(`تم اختيار الفترة ${periodId()}`);
-  },
+
   async saveOnline(){
     if(app.canSave === false){ setStatus('غير مسموح لك بحفظ بيانات هذه الصفحة'); return; }
     try{
       setStatus('جاري الحفظ أونلاين...');
       const data = serialize();
-data._meta = { period: currentPeriod, month: Number(document.getElementById('monthPicker').value), year: Number(document.getElementById('yearPicker').value), savedAt: new Date().toISOString() };
+const now = new Date();
+      const month = now.getMonth() + 1;
+      const year = now.getFullYear();
+      data._meta = { period: currentPeriod, month: month, year: year, savedAt: new Date().toISOString() };
 await db.collection('meal_tables').doc(`page6_${periodId()}`).set(data);
       dirty=false; setStatus('✅ تم الحفظ أونلاين بنجاح');
     }catch(e){ console.error(e); setStatus('❌ فشل الحفظ أونلاين: '+e.message); }
@@ -383,16 +384,24 @@ await db.collection('meal_tables').doc(`page6_${periodId()}`).set(data);
       else { setStatus('⚠️ لا توجد بيانات محفوظة أونلاين لهذه الصفحة'); }
     }catch(e){ console.error(e); setStatus('❌ فشل التحميل أونلاين: '+e.message); }
   },
-  async fetchKalyNafqaTotal(silent){
+  async fetchKalyNafqaTotal(silent, sm=null, sy=null, sp=null){
     if(!silent && app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; }
     try{
       if(!silent) setStatus('جاري جلب إجماليات كلى نفقة (3 شفتات) من صفحة الكلى والوحدات...');
       let data = null;
+      let usePeriodId = null;
+      if(sm && sy && sp){
+        currentPeriod = sp;
+        usePeriodId = 'page2_' + sy + '_' + String(sm).padStart(2,'0') + '_P' + sp;
+        updatePeriodDisplay(sm, sy, sp);
+      } else {
+        const now = new Date();
+        const m = now.getMonth() + 1;
+        const y = now.getFullYear();
+        usePeriodId = 'page2_' + y + '_' + String(m).padStart(2,'0') + '_P' + currentPeriod;
+      }
       try {
-        // جرب المستند الخاص بالفترة المختارة أولاً
-        const month=Number(document.getElementById('monthPicker').value), year=Number(document.getElementById('yearPicker').value);
-        const page2PeriodId = 'page2_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
-        const snap = await db.collection('meal_tables').doc(page2PeriodId).get();
+        const snap = await db.collection('meal_tables').doc(usePeriodId).get();
         if(snap.exists) data = snap.data();
       } catch(e) { /* ignore online error, fallback below */ }
       if(!data){
@@ -402,8 +411,13 @@ await db.collection('meal_tables').doc(`page6_${periodId()}`).set(data);
         } catch(e) { /* ignore */ }
       }
       if(!data){
+        const now = new Date();
         const raw = localStorage.getItem('sheet2_data');
-        if(raw) data = JSON.parse(raw);
+        if(raw){
+          const all = JSON.parse(raw);
+          const pid = usePeriodId || ('page2_' + now.getFullYear() + '_' + String(now.getMonth() + 1).padStart(2,'0') + '_P' + currentPeriod);
+          data = all[pid] || null;
+        }
       }
       if(!data){ if(!silent) setStatus('⚠️ لا توجد بيانات محفوظة لصفحة الكلى والوحدات (page2)'); else setStatus('جاهز (لا توجد بيانات كلى نفقة بعد)'); return; }
       const totals = computeKalyShiftTotalsFromPage2Data(data);
@@ -445,7 +459,7 @@ function applyPermissions(perms, isAdmin){
   app.canSave = canSave;
   if(!canEdit){
     tbody.querySelectorAll('td[contenteditable="true"]').forEach(td=>td.removeAttribute('contenteditable'));
-    ['addRowBtn','fetchBtn','clearBtn'].forEach(id => {
+    ['fetchBtn'].forEach(id => {
       const btn = document.getElementById(id);
       if(btn){ btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; }
     });
