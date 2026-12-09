@@ -60,7 +60,7 @@ const errorEl = document.getElementById('error');
 const loginBtn = document.getElementById('loginBtn');
 
 const params = new URLSearchParams(window.location.search);
-const returnUrl = params.get('return') || 'page1.html';
+const returnUrl = params.get('return') || 'index.html';
 
 function showError(msg){ errorEl.textContent = msg; errorEl.style.display = 'block'; }
 function hideError(){ errorEl.style.display = 'none'; }
