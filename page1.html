@@ -24,13 +24,14 @@ html, body { margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans
 .btn.cloud:hover { background: #0b8043; }
 /* Increased max-height from 70vh to 85vh */
 .grid-container { overflow-x: auto; overflow-y: auto; max-height: 85vh; border: 1px solid #c4c7c5; display: block; width: 100%; }
-table.waffle { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; min-width: 1220px; }
-table.waffle th, table.waffle td { border: 1px solid #c4c7c5; border-width: 0 1px 1px 0; vertical-align: bottom; padding: 0 2px; overflow: hidden; }
-table.waffle th { font-weight: 400; background: transparent; text-align: center; vertical-align: middle; font-size: 7pt; color: #1f1f1f; height: 18px; }
-table.waffle td { font-size: 9pt; font-family: Arial; vertical-align: middle; background: #fff; line-height: inherit; }
+table.waffle { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; min-width: 1010px; }
+table.waffle th, table.waffle td { border: 1px solid #c4c7c5; border-width: 0 1px 1px 0; vertical-align: bottom; padding: 0 1px; overflow: hidden; }
+table.waffle th { font-weight: 400; background: transparent; text-align: center; vertical-align: middle; font-size: 5.5pt; color: #1f1f1f; height: 12px; }
+table.waffle td { font-size: 7.5pt; font-family: Arial; vertical-align: middle; background: #fff; line-height: inherit; }
 table.waffle td[contenteditable="true"]:focus { outline: 2px solid #1a73e8; background: #e8f0fe; }
 table.waffle tr.total-row td { background: #d9e2f3; font-weight: bold; }
-table.waffle th.th-dept { background: #1565c0 !important; color: #fff !important; font-weight: 800 !important; text-align: center; vertical-align: middle; font-size: 12pt !important; line-height: 1.2; height: 48px; border: 1px solid #0d47a1; padding: 6px 4px; }
+table.waffle th.th-dept { background: #1565c0 !important; color: #fff !important; font-weight: 800 !important; text-align: center; vertical-align: middle; font-size: 9pt !important; line-height: 1.05; height: 32px; border: 1px solid #0d47a1; padding: 3px 1px; }
+table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px solid #062e6b; font-size: 10pt !important; }
 .th-col { background: #fff; color: #191919; font-family: "Segoe UI", Tahoma, Arial, sans-serif; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid #72787e; }
 .status { margin-top: 8px; font-size: 12px; color: #555; text-align: center; }
 
@@ -63,7 +64,7 @@ table.waffle th.th-dept { background: #1565c0 !important; color: #fff !important
 .footer .footer-sep { margin: 0 8px; color: #999; }
 
 @media print { 
-  table.waffle th.th-dept { background: #1565c0 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } 
+  table.waffle th.th-dept, table.waffle th.th-dept-final { background: #1565c0 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } 
   .header-logo img { max-height: 70px; }
   .footer { margin-top: 15px; padding: 10px 0; font-size: 11pt; border-top: 2px solid #1565c0; color: #000; }
   .footer .footer-brand { font-size: 12pt; color: #0d47a1; }
@@ -179,8 +180,36 @@ firebase.auth().onAuthStateChanged(async (user) => {
   }
 });
 
-const DEPTS = ["أطباء", "تمريض", "عمال", "معمل", "بنك دم", "كاتب استقبال", "تخدير", "ماكينة", "طوارئ", "صيدلي طوارئ", "صيانة"];
-const COLS = "ABCDEFGHIJKLMNOPQRSTUV";
+// DEPTS carries a per-department column span. "عمال غاز" gets 3 columns.
+// "الإجمالي النهائي" is a special 1-column department whose last-row cell
+// aggregates the final-row results of all other columns.
+const DEPTS = [
+  { name: "أطباء", span: 2, prices: [140, 105] },
+  { name: "تمريض", span: 2, prices: [140, 105] },
+  { name: "عمال", span: 2, prices: [140, 105] },
+  { name: "معمل", span: 2, prices: [140, 105] },
+  { name: "بنك دم", span: 2, prices: [140, 105] },
+  { name: "كاتب استقبال", span: 2, prices: [140, 105] },
+  { name: "تخدير", span: 2, prices: [140, 105] },
+  { name: "ماكينة", span: 2, prices: [140, 105] },
+  { name: "طوارئ", span: 2, prices: [140, 105] },
+  { name: "صيدلي طوارئ", span: 2, prices: [140, 105] },
+  { name: "صيانة", span: 2, prices: [140, 105] },
+  { name: "اشعة", span: 2, prices: [140, 105] },
+  { name: "عمال غاز", span: 3, prices: [55, 105, 55] },
+  { name: "الإجمالي النهائي", span: 1, prices: [0], finalSum: true }
+];
+
+// Flat array of default prices, in column order (length = TOTAL_COLS)
+const DEFAULT_PRICES = DEPTS.flatMap(d => d.prices);
+
+// Total data columns = sum of spans (12*2 + 1*3 + 1*1 = 28)
+const TOTAL_COLS = DEPTS.reduce((s, d) => s + d.span, 0);
+// Index (0-based among data columns) of the final-sum column
+const FINAL_SUM_COL_IDX = TOTAL_COLS - 1;
+// Generate A..Z then A.. for >26 columns
+const COLS = Array.from({ length: TOTAL_COLS }, (_, i) => String.fromCharCode(65 + (i % 26))).join("");
+
 const ROWS = 19;
 let currentPeriod = 1;
 function periodId(){
@@ -200,21 +229,159 @@ function updateTitle(period){ sheetTitle.textContent=formatTitleRange(period); d
 function buildTable(){
   const table=document.createElement("table"); table.className="waffle";
   const caption=document.createElement("caption"); caption.textContent="جدول تفريغ وجبات العاملين"; caption.style.display="none"; table.appendChild(caption);
-  const cg=document.createElement("colgroup"); const dateCol=document.createElement("col"); dateCol.style.width="80px"; cg.appendChild(dateCol);
-  COLS.split("").forEach(()=>{const c=document.createElement("col");c.style.width="50px";cg.appendChild(c);}); table.appendChild(cg);
+
+  // colgroup: date col + one col per span unit
+  const cg=document.createElement("colgroup"); const dateCol=document.createElement("col"); dateCol.style.width="55px"; cg.appendChild(dateCol);
+  DEPTS.forEach(d=>{
+    for(let i=0;i<d.span;i++){
+      const c=document.createElement("col");
+      // Give the final-sum department column a larger width
+      c.style.width = d.finalSum ? "90px" : "36px";
+      cg.appendChild(c);
+    }
+  });
+  table.appendChild(cg);
+
   const thead=document.createElement("thead"); const trDept=document.createElement("tr"); trDept.className="header-row";
   const thDate=document.createElement("th"); thDate.className="th-col"; thDate.textContent="التاريخ"; trDept.appendChild(thDate);
-  DEPTS.forEach(dept=>{const th=document.createElement("th");th.className="th-dept";th.colSpan=2;th.textContent=dept;th.style.setProperty("background-color","#1565c0","important");th.style.setProperty("color","#ffffff","important");th.style.setProperty("font-size","12pt","important");th.style.setProperty("font-weight","800","important");trDept.appendChild(th);});
+  DEPTS.forEach(dept=>{
+    const th=document.createElement("th");
+    th.className = dept.finalSum ? "th-dept th-dept-final" : "th-dept";
+    th.colSpan=dept.span;
+    th.textContent=dept.name;
+    th.style.setProperty("background-color","#1565c0","important");
+    th.style.setProperty("color","#ffffff","important");
+    th.style.setProperty("font-size", dept.finalSum ? "10pt" : "9pt", "important");
+    th.style.setProperty("font-weight","800","important");
+    trDept.appendChild(th);
+  });
   thead.appendChild(trDept); table.appendChild(thead);
+
   tbody=document.createElement("tbody");
-  for(let r=1;r<=ROWS;r++){const isTotal=r===ROWS-2;const isPrice=r===ROWS-1;const isFinal=r===ROWS;const tr=document.createElement("tr");tr.className=(isTotal||isFinal)?"row-head total-row":isPrice?"row-head price-row":"row-head";tr.style.height="22px";const tdDate=document.createElement("td");tdDate.contentEditable=!isTotal&&!isFinal;tdDate.className="s1";tdDate.spellcheck=false;tdDate.style.textAlign="center";tdDate.textContent=(isTotal||isPrice||isFinal)?(r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":"الإجمالي النهائي"):"";if(isTotal||isFinal){tdDate.style.fontWeight="bold";tdDate.style.background="#b4c6e7";}tr.appendChild(tdDate);for(let c=0;c<COLS.length;c++){const td=document.createElement("td");td.contentEditable=!isTotal&&!isFinal;td.className="s1";td.spellcheck=false;td.setAttribute("aria-label",`الصف ${r}، عمود ${COLS[c]}`);tr.appendChild(td);}tbody.appendChild(tr);}
+  for(let r=1;r<=ROWS;r++){
+    const isTotal=r===ROWS-2;
+    const isPrice=r===ROWS-1;
+    const isFinal=r===ROWS;
+    const tr=document.createElement("tr");
+    tr.className=(isTotal||isFinal)?"row-head total-row":isPrice?"row-head price-row":"row-head";
+    tr.style.height="16px";
+    const tdDate=document.createElement("td");
+    tdDate.contentEditable=!isTotal&&!isFinal;
+    tdDate.className="s1";
+    tdDate.spellcheck=false;
+    tdDate.style.textAlign="center";
+    // Last row label changed to "المجموع" since "الإجمالي النهائي" is now a department header
+    tdDate.textContent=(isTotal||isPrice||isFinal)?(r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":"المجموع"):"";
+    if(isTotal||isFinal){tdDate.style.fontWeight="bold";tdDate.style.background="#b4c6e7";}
+    tr.appendChild(tdDate);
+    for(let c=0;c<COLS.length;c++){
+      const td=document.createElement("td");
+      td.contentEditable=!isTotal&&!isFinal;
+      td.className="s1";
+      td.spellcheck=false;
+      td.setAttribute("aria-label",`الصف ${r}، عمود ${COLS[c]}`);
+      // The final-sum column is computed; never editable
+      if(c===FINAL_SUM_COL_IDX){
+        td.contentEditable=false;
+        td.style.background="#e3f2fd";
+        td.style.fontWeight="bold";
+        td.style.fontSize="9pt";
+        td.style.textAlign="center";
+      }
+      // Pre-fill the "السعر" row with the default prices (skip the final-sum column)
+      if(isPrice && c!==FINAL_SUM_COL_IDX){
+        td.textContent = DEFAULT_PRICES[c] !== undefined ? String(DEFAULT_PRICES[c]) : "";
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
   table.appendChild(tbody);grid.replaceChildren(table);
   table.querySelectorAll("td[contenteditable]").forEach(td=>{td.addEventListener("dblclick",()=>{td.focus();const sel=window.getSelection();if(sel)sel.selectAllChildren(td);});td.addEventListener("input",()=>{setStatus("تم التعديل - لم يتم الحفظ بعد");calculateTotals();});td.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key==="+"){e.preventDefault();const cells=Array.from(grid.querySelectorAll("td[contenteditable]"));const idx=cells.indexOf(td);const next=cells[idx+1];if(next){next.focus();const s=window.getSelection();if(s)s.selectAllChildren(next);}}});});calculateTotals();
 }
 function toNum(v){const n=parseFloat(String(v).replace(/[^0-9.-]/g,""));return isNaN(n)?0:n;}
-function calculateTotals(){const rows=grid.querySelectorAll("tbody tr"),totalRow=rows[ROWS-3],priceRow=rows[ROWS-2],finalRow=rows[ROWS-1];if(!totalRow)return;totalRow.querySelectorAll("td").forEach((td,ci)=>{if(ci===0)return;let sum=0;for(let r=0;r<ROWS-3;r++)sum+=toNum(rows[r].children[ci]?.textContent);td.textContent=sum;const totalVal=toNum(td.textContent);const priceVal=toNum(priceRow.children[ci]?.textContent);finalRow.children[ci].textContent=totalVal*priceVal;});}
-function serialize(){const data={};grid.querySelectorAll("tbody tr").forEach((tr,ri)=>{if(ri===ROWS-3||ri===ROWS-1)return;tr.querySelectorAll("td").forEach((td,ci)=>{const col=ci===0?"date":COLS[ci-1],v=td.textContent.trim();if(v!=="")data[`${col}${ri+1}`]=v;});});const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];if(priceRow){data.price=[];for(let ci=1;ci<=COLS.length;ci++)data.price.push(priceRow.children[ci]?.textContent.trim()||"");}return data;}
-function applyData(data){grid.querySelectorAll("tbody tr").forEach((tr,ri)=>{if(ri===ROWS-3||ri===ROWS-1)return;tr.querySelectorAll("td").forEach((td,ci)=>{const col=ci===0?"date":COLS[ci-1],target=data[`${col}${ri+1}`];td.textContent=target!==undefined?target:"";});});const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];if(priceRow&&Array.isArray(data.price)){for(let ci=1;ci<=COLS.length;ci++)priceRow.children[ci].textContent=data.price[ci-1]||"";}calculateTotals();}
+function calculateTotals(){
+  const rows=grid.querySelectorAll("tbody tr"),totalRow=rows[ROWS-3],priceRow=rows[ROWS-2],finalRow=rows[ROWS-1];
+  if(!totalRow)return;
+  totalRow.querySelectorAll("td").forEach((td,ci)=>{
+    if(ci===0)return;
+    // Skip the final-sum column in the per-column totals
+    if(ci-1===FINAL_SUM_COL_IDX){
+      td.textContent="";
+      return;
+    }
+    let sum=0;
+    for(let r=0;r<ROWS-3;r++)sum+=toNum(rows[r].children[ci]?.textContent);
+    td.textContent=sum;
+    const totalVal=toNum(td.textContent);
+    const priceVal=toNum(priceRow.children[ci]?.textContent);
+    finalRow.children[ci].textContent=totalVal*priceVal;
+  });
+  // Compute the grand total into the last row of the final-sum column
+  const finalCell = finalRow.children[FINAL_SUM_COL_IDX + 1];
+  if(finalCell){
+    let grand=0;
+    for(let ci=1; ci<=TOTAL_COLS; ci++){
+      if(ci-1===FINAL_SUM_COL_IDX) continue;
+      grand += toNum(finalRow.children[ci]?.textContent);
+    }
+    finalCell.textContent = grand;
+  }
+}
+function serialize(){
+  const data={};
+  grid.querySelectorAll("tbody tr").forEach((tr,ri)=>{
+    if(ri===ROWS-3||ri===ROWS-1)return;
+    tr.querySelectorAll("td").forEach((td,ci)=>{
+      const col=ci===0?"date":COLS[ci-1],v=td.textContent.trim();
+      // Skip the computed final-sum column
+      if(ci>0 && ci-1===FINAL_SUM_COL_IDX) return;
+      if(v!=="")data[`${col}${ri+1}`]=v;
+    });
+  });
+  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
+  if(priceRow){
+    data.price=[];
+    for(let ci=1;ci<=COLS.length;ci++){
+      if(ci-1===FINAL_SUM_COL_IDX){ data.price.push(""); continue; }
+      data.price.push(priceRow.children[ci]?.textContent.trim()||"");
+    }
+  }
+  return data;
+}
+function applyData(data){
+  grid.querySelectorAll("tbody tr").forEach((tr,ri)=>{
+    if(ri===ROWS-3||ri===ROWS-1)return;
+    tr.querySelectorAll("td").forEach((td,ci)=>{
+      // Never overwrite the computed final-sum column
+      if(ci>0 && ci-1===FINAL_SUM_COL_IDX) return;
+      const col=ci===0?"date":COLS[ci-1],target=data[`${col}${ri+1}`];
+      // For the price row, fall back to default prices when no saved value exists
+      if(ri===ROWS-2 && (target===undefined || target==="")){
+        td.textContent = DEFAULT_PRICES[ci-1] !== undefined ? String(DEFAULT_PRICES[ci-1]) : "";
+      } else {
+        td.textContent=target!==undefined?target:"";
+      }
+    });
+  });
+  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
+  if(priceRow){
+    if(Array.isArray(data.price)){
+      for(let ci=1;ci<=COLS.length;ci++){
+        if(ci-1===FINAL_SUM_COL_IDX) continue;
+        priceRow.children[ci].textContent=data.price[ci-1]||"";
+      }
+    }
+    // Fill any missing price cells with defaults
+    for(let ci=1;ci<=COLS.length;ci++){
+      if(ci-1===FINAL_SUM_COL_IDX) continue;
+      if((priceRow.children[ci]?.textContent||"").trim()==="" && DEFAULT_PRICES[ci-1]!==undefined){
+        priceRow.children[ci].textContent=String(DEFAULT_PRICES[ci-1]);
+      }
+    }
+  }
+  calculateTotals();
+}
 
 const app={
   buildTable,
@@ -273,7 +440,32 @@ const app={
           setStatus("❌ فشل التحميل أونلاين: " + e.message);
       }
   },
-  clear(){    if(!confirm("هل تريد مسح جميع البيانات؟"))return;    grid.querySelectorAll("tbody tr").forEach((row,i)=>{if(i===ROWS-3||i===ROWS-1)return;row.querySelectorAll("td").forEach(c=>c.textContent="");});    const total=grid.querySelectorAll("tbody tr")[ROWS-3];    if(total) total.children[0].textContent="الإجمالي";    const price=grid.querySelectorAll("tbody tr")[ROWS-2];    if(price) price.children[0].textContent="السعر";    const final=grid.querySelectorAll("tbody tr")[ROWS-1];    if(final) final.children[0].textContent="الإجمالي النهائي";    localStorage.removeItem("sheet_data");    calculateTotals();    setStatus("تم المسح");  },
+  clear(){
+    if(!confirm("هل تريد مسح جميع البيانات؟"))return;
+    grid.querySelectorAll("tbody tr").forEach((row,i)=>{
+      if(i===ROWS-3||i===ROWS-1)return;
+      row.querySelectorAll("td").forEach((c,ci)=>{
+        if(ci>0 && ci-1===FINAL_SUM_COL_IDX) return;
+        c.textContent="";
+      });
+    });
+    const total=grid.querySelectorAll("tbody tr")[ROWS-3];
+    if(total) total.children[0].textContent="الإجمالي";
+    const price=grid.querySelectorAll("tbody tr")[ROWS-2];
+    if(price){
+      price.children[0].textContent="السعر";
+      // Restore default prices after clearing
+      for(let ci=1;ci<=COLS.length;ci++){
+        if(ci-1===FINAL_SUM_COL_IDX) continue;
+        price.children[ci].textContent = DEFAULT_PRICES[ci-1]!==undefined ? String(DEFAULT_PRICES[ci-1]) : "";
+      }
+    }
+    const final=grid.querySelectorAll("tbody tr")[ROWS-1];
+    if(final) final.children[0].textContent="المجموع";
+    localStorage.removeItem("sheet_data");
+    calculateTotals();
+    setStatus("تم المسح");
+  },
   applyPeriod(period){
     const ms=document.getElementById("monthPicker"),ys=document.getElementById("yearPicker");
     if(!ms.value||!ys.value){setStatus("يرجى اختيار الشهر والسنة أولاً");return;}
@@ -292,7 +484,7 @@ const app={
     const w=window.open("","_blank");
     if(!w)return;
     w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title><style>body{font-family:Arial;direction:rtl;padding:20px}h2{text-align:center}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px;text-align:center}th{background:#eef3f8}.dept{background:#1565c0!important;color:#fff!important;font-size:12pt!important;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact}.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:ltr}.header-logo{margin-bottom:0}.header-logo img{max-height:70px}.footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;text-align:center;color:#000}.footer .footer-brand{font-weight:bold;color:#0d47a1;font-size:12pt}.footer .footer-copy{font-size:10pt;color:#333;margin-top:2px}.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title><style>body{font-family:Arial;direction:rtl;padding:20px}h2{text-align:center}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px;text-align:center}th{background:#eef3f8}.dept{background:#1565c0!important;color:#fff!important;font-size:12pt!important;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact}.dept-final{background:#0d47a1!important}.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:ltr}.header-logo{margin-bottom:0}.header-logo img{max-height:70px}.footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;text-align:center;color:#000}.footer .footer-brand{font-weight:bold;color:#0d47a1;font-size:12pt}.footer .footer-copy{font-size:10pt;color:#333;margin-top:2px}.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
 </style></head><body></body></html>`);
     const logoContainer=document.querySelector('.header-logo');
     if(logoContainer){w.document.body.appendChild(logoContainer.cloneNode(true));}
@@ -301,12 +493,18 @@ const app={
     w.document.body.appendChild(title);
     const table=w.document.createElement("table"),thead=w.document.createElement("thead"),deptRow=w.document.createElement("tr");
     const corner=w.document.createElement("th");corner.textContent="التاريخ";deptRow.appendChild(corner);
-    DEPTS.forEach(dept=>{const th=w.document.createElement("th");th.className="dept";th.colSpan=2;th.textContent=dept;deptRow.appendChild(th);});
+    DEPTS.forEach(dept=>{
+      const th=w.document.createElement("th");
+      th.className = dept.finalSum ? "dept dept-final" : "dept";
+      th.colSpan=dept.span;
+      th.textContent=dept.name;
+      deptRow.appendChild(th);
+    });
     thead.appendChild(deptRow);table.appendChild(thead);
     const tbody=w.document.createElement("tbody");
     for(let r=1;r<=ROWS;r++){
       const tr=w.document.createElement("tr"),rowHead=w.document.createElement("th");
-      rowHead.textContent=r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":r===ROWS?"الإجمالي النهائي":String(r);tr.appendChild(rowHead);
+      rowHead.textContent=r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":r===ROWS?"المجموع":String(r);tr.appendChild(rowHead);
       const source=grid.querySelectorAll("tbody tr")[r-1];
       for(let c=0;c<COLS.length;c++){const td=w.document.createElement("td");td.textContent=source?(source.children[c+1]?.textContent||""):"";tr.appendChild(td);}
       tbody.appendChild(tr);
