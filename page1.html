@@ -220,6 +220,36 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
           <td id="reportQty6">0</td>
           <td class="report-total" id="reportTotal6">0</td>
         </tr>
+        <tr>
+          <td class="report-name">فطار وحدات+أشعة</td>
+          <td id="reportPrice7">100</td>
+          <td id="reportQty7">0</td>
+          <td class="report-total" id="reportTotal7">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار بلهارسيا</td>
+          <td id="reportPrice8">100</td>
+          <td id="reportQty8">0</td>
+          <td class="report-total" id="reportTotal8">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار ناقلات</td>
+          <td id="reportPrice9">100</td>
+          <td id="reportQty9">0</td>
+          <td class="report-total" id="reportTotal9">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار ملاريا</td>
+          <td id="reportPrice10">100</td>
+          <td id="reportQty10">0</td>
+          <td class="report-total" id="reportTotal10">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">لبن تعقيم</td>
+          <td id="reportPrice11">10</td>
+          <td id="reportQty11">0</td>
+          <td class="report-total" id="reportTotal11">0</td>
+        </tr>
       </tbody>
     </table>
     <div class="report-note" id="reportGrand">
@@ -297,6 +327,7 @@ firebase.auth().onAuthStateChanged(async (user) => {
 });
 
 // DEPTS carries a per-department column span. "عمال غاز" gets 3 columns.
+// The 6 single-column departments after it get 1 column each.
 // "الإجمالي النهائي" is a special 1-column department whose last-row cell
 // aggregates the final-row results of all other columns.
 const DEPTS = [
@@ -313,13 +344,19 @@ const DEPTS = [
   { name: "صيانة", span: 2, prices: [140, 105] },
   { name: "اشعة", span: 2, prices: [140, 105] },
   { name: "عمال غاز", span: 3, prices: [55, 105, 55] },
+  { name: "بلهارسيا", span: 1, prices: [100] },
+  { name: "ناقلات", span: 1, prices: [100] },
+  { name: "ملاريا", span: 1, prices: [100] },
+  { name: "وحدات", span: 1, prices: [100] },
+  { name: "أشعة", span: 1, prices: [100] },
+  { name: "لبن تعقيم", span: 1, prices: [10] },
   { name: "الإجمالي النهائي", span: 1, prices: [0], finalSum: true }
 ];
 
 // Flat array of default prices, in column order (length = TOTAL_COLS)
 const DEFAULT_PRICES = DEPTS.flatMap(d => d.prices);
 
-// Total data columns = sum of spans (12*2 + 1*3 + 1*1 = 28)
+// Total data columns = sum of spans (12*2 + 1*3 + 6*1 + 1*1 = 34)
 const TOTAL_COLS = DEPTS.reduce((s, d) => s + d.span, 0);
 // Index (0-based among data columns) of the final-sum column
 const FINAL_SUM_COL_IDX = TOTAL_COLS - 1;
@@ -486,6 +523,23 @@ function updateReport(){
   const totalBreakfast3 = priceBreakfast3 * qtyBreakfast3;
   const totalDinner3    = priceDinner3    * qtyDinner3;
 
+  // Group 4: وحدات (col 30) + أشعة (col 31) — single-column departments, price 100
+  const qtyBreakfast4 = cellVal(30) + cellVal(31); // وحدات + أشعة
+  const priceBreakfast4 = 100;
+  const totalBreakfast4 = priceBreakfast4 * qtyBreakfast4;
+
+  // Group 5: بلهارسيا (col 27), ناقلات (col 28), ملاريا (col 29), لبن تعقيم (col 32)
+  const qtyBreakfast5 = cellVal(27); // بلهارسيا
+  const qtyBreakfast6 = cellVal(28); // ناقلات
+  const qtyBreakfast7 = cellVal(29); // ملاريا
+  const qtyLabn        = cellVal(32); // لبن تعقيم
+  const priceBreakfast5 = 100, priceBreakfast6 = 100, priceBreakfast7 = 100;
+  const priceLabn = 10;
+  const totalBreakfast5 = priceBreakfast5 * qtyBreakfast5;
+  const totalBreakfast6 = priceBreakfast6 * qtyBreakfast6;
+  const totalBreakfast7 = priceBreakfast7 * qtyBreakfast7;
+  const totalLabn       = priceLabn * qtyLabn;
+
   const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
   // عمال غاز
   setText('reportPriceGas1', priceGas1);
@@ -497,7 +551,7 @@ function updateReport(){
   setText('reportPriceGas3', priceGas3);
   setText('reportQtyGas3', qtyGas3);
   setText('reportTotalGas3', totalGas3);
-  // Groups 1–3
+  // Groups 1–4
   setText('reportPrice1', priceBreakfast1);
   setText('reportQty1', qtyBreakfast1);
   setText('reportTotal1', totalBreakfast1);
@@ -516,10 +570,27 @@ function updateReport(){
   setText('reportPrice6', priceDinner3);
   setText('reportQty6', qtyDinner3);
   setText('reportTotal6', totalDinner3);
+  setText('reportPrice7', priceBreakfast4);
+  setText('reportQty7', qtyBreakfast4);
+  setText('reportTotal7', totalBreakfast4);
+  // Group 5
+  setText('reportPrice8', priceBreakfast5);
+  setText('reportQty8', qtyBreakfast5);
+  setText('reportTotal8', totalBreakfast5);
+  setText('reportPrice9', priceBreakfast6);
+  setText('reportQty9', qtyBreakfast6);
+  setText('reportTotal9', totalBreakfast6);
+  setText('reportPrice10', priceBreakfast7);
+  setText('reportQty10', qtyBreakfast7);
+  setText('reportTotal10', totalBreakfast7);
+  setText('reportPrice11', priceLabn);
+  setText('reportQty11', qtyLabn);
+  setText('reportTotal11', totalLabn);
   setText('reportGrandVal',
     totalGas1 + totalGas2 + totalGas3 +
     totalBreakfast1 + totalDinner1 + totalBreakfast2 + totalDinner2 +
-    totalBreakfast3 + totalDinner3
+    totalBreakfast3 + totalDinner3 + totalBreakfast4 +
+    totalBreakfast5 + totalBreakfast6 + totalBreakfast7 + totalLabn
   );
 }
 function serialize(){
