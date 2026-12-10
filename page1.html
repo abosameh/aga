@@ -179,7 +179,7 @@ firebase.auth().onAuthStateChanged(async (user) => {
   }
 });
 
-const DEPTS = ["أطباء", "تمريض", "عمال", "معمل", "بنك دم", "كاتب استقبال", "صيدلية", "طوارئ", "محيط", "صيانة", "تأمين"];
+const DEPTS = ["أطباء", "تمريض", "عمال", "معمل", "بنك دم", "كاتب استقبال", "تخدير", "ماكينة", "طوارئ", "صيدلي طوارئ", "صيانة"];
 const COLS = "ABCDEFGHIJKLMNOPQRSTUV";
 const ROWS = 19;
 let currentPeriod = 1;
@@ -206,7 +206,7 @@ function buildTable(){
   const thDate=document.createElement("th"); thDate.className="th-col"; thDate.textContent="التاريخ"; trDept.appendChild(thDate);
   DEPTS.forEach(dept=>{const th=document.createElement("th");th.className="th-dept";th.colSpan=2;th.textContent=dept;th.style.setProperty("background-color","#1565c0","important");th.style.setProperty("color","#ffffff","important");th.style.setProperty("font-size","12pt","important");th.style.setProperty("font-weight","800","important");trDept.appendChild(th);});
   thead.appendChild(trDept); table.appendChild(thead);
-  const tbody=document.createElement("tbody");
+  tbody=document.createElement("tbody");
   for(let r=1;r<=ROWS;r++){const isTotal=r===ROWS-2;const isPrice=r===ROWS-1;const isFinal=r===ROWS;const tr=document.createElement("tr");tr.className=(isTotal||isFinal)?"row-head total-row":isPrice?"row-head price-row":"row-head";tr.style.height="22px";const tdDate=document.createElement("td");tdDate.contentEditable=!isTotal&&!isFinal;tdDate.className="s1";tdDate.spellcheck=false;tdDate.style.textAlign="center";tdDate.textContent=(isTotal||isPrice||isFinal)?(r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":"الإجمالي النهائي"):"";if(isTotal||isFinal){tdDate.style.fontWeight="bold";tdDate.style.background="#b4c6e7";}tr.appendChild(tdDate);for(let c=0;c<COLS.length;c++){const td=document.createElement("td");td.contentEditable=!isTotal&&!isFinal;td.className="s1";td.spellcheck=false;td.setAttribute("aria-label",`الصف ${r}، عمود ${COLS[c]}`);tr.appendChild(td);}tbody.appendChild(tr);}
   table.appendChild(tbody);grid.replaceChildren(table);
   table.querySelectorAll("td[contenteditable]").forEach(td=>{td.addEventListener("dblclick",()=>{td.focus();const sel=window.getSelection();if(sel)sel.selectAllChildren(td);});td.addEventListener("input",()=>{setStatus("تم التعديل - لم يتم الحفظ بعد");calculateTotals();});td.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key==="+"){e.preventDefault();const cells=Array.from(grid.querySelectorAll("td[contenteditable]"));const idx=cells.indexOf(td);const next=cells[idx+1];if(next){next.focus();const s=window.getSelection();if(s)s.selectAllChildren(next);}}});});calculateTotals();
