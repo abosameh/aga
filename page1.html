@@ -22,9 +22,9 @@ html, body { margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans
 .btn.primary:hover { background: #1557b0; }
 .btn.cloud { background: #0f9d58; color: #fff; border-color: #0f9d58; }
 .btn.cloud:hover { background: #0b8043; }
-/* Increased max-height from 70vh to 85vh */
-.grid-container { overflow-x: auto; overflow-y: auto; max-height: 85vh; border: 1px solid #c4c7c5; display: block; width: 100%; }
-table.waffle { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; min-width: 1010px; }
+/* No scrolling: container grows with the table */
+.grid-container { overflow: visible; display: block; width: 100%; border: 1px solid #c4c7c5; }
+table.waffle { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
 table.waffle th, table.waffle td { border: 1px solid #c4c7c5; border-width: 0 1px 1px 0; vertical-align: bottom; padding: 0 1px; overflow: hidden; }
 table.waffle th { font-weight: 400; background: transparent; text-align: center; vertical-align: middle; font-size: 5.5pt; color: #1f1f1f; height: 12px; }
 table.waffle td { font-size: 7.5pt; font-family: Arial; vertical-align: middle; background: #fff; line-height: inherit; }
@@ -34,6 +34,46 @@ table.waffle th.th-dept { background: #1565c0 !important; color: #fff !important
 table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px solid #062e6b; font-size: 10pt !important; }
 .th-col { background: #fff; color: #191919; font-family: "Segoe UI", Tahoma, Arial, sans-serif; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid #72787e; }
 .status { margin-top: 8px; font-size: 12px; color: #555; text-align: center; }
+
+/* ---------- Report Section ---------- */
+.report {
+  margin-top: 18px;
+  border: 2px solid #1565c0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+.report h3 {
+  margin: 0;
+  padding: 8px 12px;
+  background: #1565c0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.report th, .report td {
+  border: 1px solid #c4c7c5;
+  padding: 6px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+.report th {
+  background: #e3ecf7;
+  color: #0d47a1;
+  font-weight: 800;
+  font-size: 12px;
+}
+.report td.report-name { text-align: right; font-weight: 700; color: #1f1f1f; }
+.report td.report-total { background: #e8f5e9; font-weight: 800; color: #1b5e20; }
+.report .report-note { padding: 6px 12px; font-size: 11px; color: #666; text-align: center; background: #f7f9fc; }
+.report .report-gas td { background: #fff8e1; }
+.report .report-gas td.report-total { background: #ffe082; color: #6d4c00; }
 
 /* ---------- Clearer Footer Styles ---------- */
 .footer {
@@ -110,6 +150,82 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
   </div>
   <div class="grid-container" id="grid"></div>
   <div class="status" id="hint">انقر مرتين على أي خلية لتعديلها</div>
+
+  <!-- Report Section -->
+  <div class="report" id="report">
+    <h3>تقرير الفطار والعشاء</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40%">البيان</th>
+          <th>السعر</th>
+          <th>الكمية</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody id="reportBody">
+        <!-- عمال غاز (24 ساعة) — first -->
+        <tr class="report-gas">
+          <td class="report-name">فطار 24 ساعة — عمال غاز</td>
+          <td id="reportPriceGas1">55</td>
+          <td id="reportQtyGas1">0</td>
+          <td class="report-total" id="reportTotalGas1">0</td>
+        </tr>
+        <tr class="report-gas">
+          <td class="report-name">غداء 24 ساعة — عمال غاز</td>
+          <td id="reportPriceGas2">105</td>
+          <td id="reportQtyGas2">0</td>
+          <td class="report-total" id="reportTotalGas2">0</td>
+        </tr>
+        <tr class="report-gas">
+          <td class="report-name">عشاء 24 ساعة — عمال غاز</td>
+          <td id="reportPriceGas3">55</td>
+          <td id="reportQtyGas3">0</td>
+          <td class="report-total" id="reportTotalGas3">0</td>
+        </tr>
+
+        <tr>
+          <td class="report-name">فطار أطباء+تمريض+عمال</td>
+          <td id="reportPrice1">140</td>
+          <td id="reportQty1">0</td>
+          <td class="report-total" id="reportTotal1">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">عشاء أطباء+تمريض+عمال</td>
+          <td id="reportPrice2">105</td>
+          <td id="reportQty2">0</td>
+          <td class="report-total" id="reportTotal2">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار معمل+بنك دم+كاتب استقبال+تخدير</td>
+          <td id="reportPrice3">140</td>
+          <td id="reportQty3">0</td>
+          <td class="report-total" id="reportTotal3">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">عشاء معمل+بنك دم+كاتب استقبال+تخدير</td>
+          <td id="reportPrice4">105</td>
+          <td id="reportQty4">0</td>
+          <td class="report-total" id="reportTotal4">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار ماكينة+طوارئ+صيدلي طوارئ+صيانة+اشعة</td>
+          <td id="reportPrice5">140</td>
+          <td id="reportQty5">0</td>
+          <td class="report-total" id="reportTotal5">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">عشاء ماكينة+طوارئ+صيدلي طوارئ+صيانة+اشعة</td>
+          <td id="reportPrice6">105</td>
+          <td id="reportQty6">0</td>
+          <td class="report-total" id="reportTotal6">0</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="report-note" id="reportGrand">
+      إجمالي التقرير: <strong id="reportGrandVal">0</strong>
+    </div>
+  </div>
 
   <footer class="footer" role="contentinfo">
     <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
@@ -327,6 +443,84 @@ function calculateTotals(){
     }
     finalCell.textContent = grand;
   }
+  // Update the report section based on the "الإجمالي" row
+  updateReport();
+}
+
+// Compute the report from the totals row of the relevant columns
+function updateReport(){
+  const rows = grid.querySelectorAll("tbody tr");
+  const totalRow = rows[ROWS-3]; // "الإجمالي" row
+  if(!totalRow) return;
+  // Column index helper: data column A is totalRow.children[1], B is [2], etc.
+  const cellVal = (colIdx) => toNum(totalRow.children[colIdx + 1]?.textContent);
+
+  // عمال غاز (3 columns): Y (24), Z (25), A (26) — 0-based among data columns
+  const GAS_COL_1 = 24, GAS_COL_2 = 25, GAS_COL_3 = 26;
+  const qtyGas1 = cellVal(GAS_COL_1); // فطار 24 ساعة
+  const qtyGas2 = cellVal(GAS_COL_2); // غداء 24 ساعة
+  const qtyGas3 = cellVal(GAS_COL_3); // عشاء 24 ساعة
+  const priceGas1 = 55, priceGas2 = 105, priceGas3 = 55;
+  const totalGas1 = priceGas1 * qtyGas1;
+  const totalGas2 = priceGas2 * qtyGas2;
+  const totalGas3 = priceGas3 * qtyGas3;
+
+  // Group 1: أطباء (A,B) + تمريض (C,D) + عمال (E,F)
+  const qtyBreakfast1 = cellVal(0) + cellVal(2) + cellVal(4); // A + C + E
+  const qtyDinner1    = cellVal(1) + cellVal(3) + cellVal(5); // B + D + F
+  const priceBreakfast1 = 140, priceDinner1 = 105;
+  const totalBreakfast1 = priceBreakfast1 * qtyBreakfast1;
+  const totalDinner1    = priceDinner1    * qtyDinner1;
+
+  // Group 2: معمل (G,H) + بنك دم (I,J) + كاتب استقبال (K,L) + تخدير (M,N)
+  const qtyBreakfast2 = cellVal(6) + cellVal(8) + cellVal(10) + cellVal(12); // G + I + K + M
+  const qtyDinner2    = cellVal(7) + cellVal(9) + cellVal(11) + cellVal(13); // H + J + L + N
+  const priceBreakfast2 = 140, priceDinner2 = 105;
+  const totalBreakfast2 = priceBreakfast2 * qtyBreakfast2;
+  const totalDinner2    = priceDinner2    * qtyDinner2;
+
+  // Group 3: ماكينة (O,P) + طوارئ (Q,R) + صيدلي طوارئ (S,T) + صيانة (U,V) + اشعة (W,X)
+  const qtyBreakfast3 = cellVal(14) + cellVal(16) + cellVal(18) + cellVal(20) + cellVal(22); // O + Q + S + U + W
+  const qtyDinner3    = cellVal(15) + cellVal(17) + cellVal(19) + cellVal(21) + cellVal(23); // P + R + T + V + X
+  const priceBreakfast3 = 140, priceDinner3 = 105;
+  const totalBreakfast3 = priceBreakfast3 * qtyBreakfast3;
+  const totalDinner3    = priceDinner3    * qtyDinner3;
+
+  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  // عمال غاز
+  setText('reportPriceGas1', priceGas1);
+  setText('reportQtyGas1', qtyGas1);
+  setText('reportTotalGas1', totalGas1);
+  setText('reportPriceGas2', priceGas2);
+  setText('reportQtyGas2', qtyGas2);
+  setText('reportTotalGas2', totalGas2);
+  setText('reportPriceGas3', priceGas3);
+  setText('reportQtyGas3', qtyGas3);
+  setText('reportTotalGas3', totalGas3);
+  // Groups 1–3
+  setText('reportPrice1', priceBreakfast1);
+  setText('reportQty1', qtyBreakfast1);
+  setText('reportTotal1', totalBreakfast1);
+  setText('reportPrice2', priceDinner1);
+  setText('reportQty2', qtyDinner1);
+  setText('reportTotal2', totalDinner1);
+  setText('reportPrice3', priceBreakfast2);
+  setText('reportQty3', qtyBreakfast2);
+  setText('reportTotal3', totalBreakfast2);
+  setText('reportPrice4', priceDinner2);
+  setText('reportQty4', qtyDinner2);
+  setText('reportTotal4', totalDinner2);
+  setText('reportPrice5', priceBreakfast3);
+  setText('reportQty5', qtyBreakfast3);
+  setText('reportTotal5', totalBreakfast3);
+  setText('reportPrice6', priceDinner3);
+  setText('reportQty6', qtyDinner3);
+  setText('reportTotal6', totalDinner3);
+  setText('reportGrandVal',
+    totalGas1 + totalGas2 + totalGas3 +
+    totalBreakfast1 + totalDinner1 + totalBreakfast2 + totalDinner2 +
+    totalBreakfast3 + totalDinner3
+  );
 }
 function serialize(){
   const data={};
@@ -484,10 +678,42 @@ const app={
     const w=window.open("","_blank");
     if(!w)return;
     w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title><style>body{font-family:Arial;direction:rtl;padding:20px}h2{text-align:center}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px;text-align:center}th{background:#eef3f8}.dept{background:#1565c0!important;color:#fff!important;font-size:12pt!important;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact}.dept-final{background:#0d47a1!important}.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:ltr}.header-logo{margin-bottom:0}.header-logo img{max-height:70px}.footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;text-align:center;color:#000}.footer .footer-brand{font-weight:bold;color:#0d47a1;font-size:12pt}.footer .footer-copy{font-size:10pt;color:#333;margin-top:2px}.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
-</style></head><body></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title>
+<style>
+  @page { size: A4 landscape; margin: 6mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 6pt; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; direction: ltr; }
+  .header-logo img { max-height: 40px; }
+  .header-info { text-align: right; font-size: 7pt; color: #0d47a1; font-weight: 800; line-height: 1.25; }
+  h2 { text-align: center; font-size: 9pt; margin: 2px 0 4px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; page-break-inside: avoid; }
+  th, td { border: 1px solid #444; padding: 0 1px; text-align: center; font-size: 6pt; height: 14px; line-height: 1.1; overflow: hidden; }
+  th { background: #eef3f8; font-weight: bold; }
+  .dept { background: #1565c0 !important; color: #fff !important; font-size: 7pt !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 2px 1px; }
+  .dept-final { background: #0d47a1 !important; }
+  .report { margin-top: 6px; border: 1px solid #1565c0; border-radius: 4px; overflow: hidden; page-break-inside: avoid; }
+  .report h3 { margin: 0; padding: 3px 8px; background: #1565c0; color: #fff; font-size: 8pt; text-align: center; }
+  .report table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .report th, .report td { border: 1px solid #999; padding: 2px 4px; text-align: center; }
+  .report th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  .report td.report-name { text-align: right; font-weight: bold; }
+  .report td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  .report .report-note { padding: 3px 8px; font-size: 7pt; text-align: center; background: #f7f9fc; }
+  .report .report-gas td { background: #fff8e1 !important; }
+  .report .report-gas td.report-total { background: #ffe082 !important; color: #6d4c00 !important; }
+  .footer { margin-top: 5px; padding: 4px 0; font-size: 7pt; border-top: 1px solid #1565c0; text-align: center; color: #000; line-height: 1.3; }
+  .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 7.5pt; }
+  .footer .footer-copy { font-size: 6.5pt; color: #333; margin-top: 1px; }
+<\/style><\/head><body><\/body><\/html>`);
     const logoContainer=document.querySelector('.header-logo');
     if(logoContainer){w.document.body.appendChild(logoContainer.cloneNode(true));}
+    // Also carry the header info
+    const headerInfo=document.querySelector('.header-info');
+    if(headerInfo){
+      const hi=headerInfo.cloneNode(true);
+      w.document.body.appendChild(hi);
+    }
     const title=w.document.createElement("h2");
     title.textContent=sheetTitle.textContent;
     w.document.body.appendChild(title);
@@ -510,8 +736,17 @@ const app={
       tbody.appendChild(tr);
     }
     table.appendChild(tbody);w.document.body.appendChild(table);
+
+    // Add the report section to the printed page
+    const reportClone = document.querySelector('.report').cloneNode(true);
+    w.document.body.appendChild(reportClone);
+
     const footerCopy=document.querySelector('.footer').cloneNode(true);w.document.body.appendChild(footerCopy);
-    w.document.close();w.print();
+    w.document.close();
+    w.focus();
+    w.onload = function(){ w.print(); };
+    // Fallback in case onload already fired
+    setTimeout(function(){ w.print(); }, 300);
   }
 };
 
