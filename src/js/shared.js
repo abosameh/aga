@@ -396,7 +396,7 @@ const Page = {
 // ============================================================================
 // EXPORTS (ES Modules + Global for non-module scripts)
 // ============================================================================
-export { CONFIG, Auth, Store, Sync, Table, Report, UI, Page, initFirebase };
+export { CONFIG, Auth, Store, Sync, Table, Report, UI, Page, initFirebase, db };
 
 // Global fallback for non-module scripts
 if (typeof window !== 'undefined') {

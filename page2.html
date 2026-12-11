@@ -1,713 +1,246 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>جدول تفريغ وجبات الكلى والوحدات</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;padding:0;font:13px "Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#1f1f1f;direction:rtl}.app{padding:20px 20px 0;max-width:100%;min-height:100vh;display:flex;flex-direction:column}.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;direction:ltr}.header-logo{margin-bottom:0}.header-logo img{max-height:120px;max-width:100%;object-fit:contain}.title{text-align:center;font-size:20px;font-weight:bold;margin-bottom:12px;color:#222}.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}.btn{padding:6px 12px;border:1px solid #c4c7c5;background:#f5f5f5;color:#1f1f1f;cursor:pointer;font-size:13px;border-radius:3px}.btn:hover{background:#e8e8e8}.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}.btn.primary:hover{background:#1557b0}
-.btn.cloud { background: #0f9d58; color: #fff; border-color: #0f9d58; }
-.btn.cloud:hover { background: #0b8043; }
-.grid-container{overflow:auto;max-height:85vh;border:1px solid #c4c7c5;display:block;width:100%}table.waffle{border-collapse:collapse;table-layout:fixed;width:100%;min-width:760px}table.waffle th,table.waffle td{border:1px solid #c4c7c5;padding:3px;text-align:center;vertical-align:middle;overflow:hidden}table.waffle td{font:9pt Arial,sans-serif;background:#fff}table.waffle td[contenteditable="true"]:focus{outline:2px solid #1a73e8;background:#e8f0fe}table.waffle tr.total-row td{background:#d9e2f3;font-weight:bold}table.waffle th.th-dept{background:#1565c0!important;color:#fff!important;font-size:12pt!important;font-weight:800!important;line-height:1.2;min-height:44px;padding:8px 4px;border:1px solid #0d47a1;-webkit-print-color-adjust:exact;print-color-adjust:exact}table.waffle th.th-shift{background:#e8f0fe;color:#1a73e8;font-size:10pt;font-weight:bold}table.waffle th.date-head{background:#eef3f8;font-weight:bold}
-/* Thick dividers for group boundaries */
-table.waffle .group-sep-right { border-right: 3px solid #0d47a1 !important; }
-table.waffle .group-sep-left { border-left: 3px solid #0d47a1 !important; }
-.status,.hint{margin-top:8px;font-size:12px;color:#555;text-align:center}.hint{margin-top:6px;color:#666}
-
-/* ---------- Report Section ---------- */
-.report {
-  margin-top: 18px;
-  border: 2px solid #1565c0;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #fff;
-}
-.report h3 {
-  margin: 0;
-  padding: 8px 12px;
-  background: #1565c0;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  text-align: center;
-}
-.report table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.report th, .report td {
-  border: 1px solid #c4c7c5;
-  padding: 6px 8px;
-  text-align: center;
-  vertical-align: middle;
-}
-.report th {
-  background: #e3ecf7;
-  color: #0d47a1;
-  font-weight: 800;
-  font-size: 12px;
-}
-.report td.report-name { text-align: right; font-weight: 700; color: #1f1f1f; }
-.report td.report-total { background: #e8f5e9; font-weight: 800; color: #1b5e20; }
-.report tr.report-footer td { background: #d9e2f3; font-weight: 800; }
-.report .report-num { width: 40px; }
-
-/* ---------- Clearer Footer Styles ---------- */
-.footer {
-  margin-top: 24px;
-  padding: 20px 10px 24px;
-  border-top: 3px solid #1565c0;
-  text-align: center;
-  font-size: 15px;
-  color: #222;
-  line-height: 1.8;
-}
-.footer .footer-brand {
-  font-weight: 800; 
-  color: #0d47a1;
-  font-size: 17px;
-  margin-bottom: 6px;
-}
-.footer .footer-sub {
-  color: #333;
-  font-weight: 500;
-}
-.footer .footer-copy {
-  color: #444;
-  font-size: 13px;
-  margin-top: 4px;
-  font-weight: 500;
-}
-.footer .footer-sep { margin: 0 8px; color: #999; }
-
-@media print{.toolbar,.hint{display:none!important}.grid-container{max-height:none;overflow:visible}table.waffle{min-width:0}table.waffle th.th-dept{background:#1565c0!important;color:#fff!important;font-size:12pt!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}table.waffle .group-sep-right{border-right:3px solid #0d47a1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}table.waffle .group-sep-left{border-left:3px solid #0d47a1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.header-logo img{max-height:70px}.footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;color:#000}.footer .footer-brand{font-size:12pt;color:#0d47a1}.footer .footer-copy{font-size:10pt;color:#333}}
-
-.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>جدول تفريغ وجبات الكلى والوحدات</title>
 </head>
 <body>
-<div class="app">
-  <div class="header-top">
-    <div class="header-logo">
-        <a href="index.html"><img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'"></a>
-    </div>
-    <div class="header-info">
-        <div>وزارة الصحة والسكان</div>
-        <div>مستشفى أجا المركزي</div>
-        <div>قسم التغذية</div>
-    </div>
-</div>
-  <div class="title" id="sheetTitle">جدول تفريغ وجبات الكلى والوحدات</div>
-  <div class="toolbar">
-    <!-- الأزرار المحلية -->
-    <button type="button" class="btn" onclick="app.save()">حفظ محلياً</button>
-    <button type="button" class="btn" onclick="app.load()">تحميل المحلي</button>
-    
-    <!-- أزرار الأونلاين -->
-    <button type="button" class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁️ حفظ جدول</button>
-    <button type="button" class="btn cloud" onclick="app.loadOnline()">☁️ تحميل جدول</button>
+  <div class="app">
+    <header class="header-top">
+      <div class="header-logo">
+        <img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'">
+      </div>
+    </header>
 
-    <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
-    <button type="button" class="btn" onclick="app.printSheet()">طباعة</button>
-    <button type="button" class="btn" onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
-    <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px"><select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select></div>
-    <button type="button" class="btn" onclick="app.applyPeriod(1)">من ١ إلى ١٥</button>
-    <button type="button" class="btn" onclick="app.applyPeriod(2)">من ١٦ إلى نهاية الشهر</button>
-    <button type="button" class="btn primary" onclick="app.goToPage6()">➡️ فاتورة كلى نفقة</button>
-    <button type="button" class="btn primary" onclick="app.goToPage7()">➡️ فاتورة كلى تأمين </button>
-    <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
-  </div>
-  <div class="grid-container" id="grid"></div>
-  <div class="hint">انقر مرتين على أي خلية لتعديلها</div>
+    <h1 class="title">جدول تفريغ وجبات الكلى والوحدات</h1>
 
-  <!-- Generated Report 1: كلى نفقة -->
-  <div class="report" id="report">
-    <h3>فاتورة كلى نفقة</h3>
-    <table>
-      <thead>
-        <tr>
-          <th class="report-num">م</th>
-          <th>البيان</th>
-          <th>الكمية</th>
-          <th>السعر</th>
-          <th>الإجمالي</th>
-        </tr>
-      </thead>
-      <tbody id="reportBody">
-        <tr>
-          <td>1</td>
-          <td class="report-name">كلى نفقة - شفت أول</td>
-          <td id="reportQty1">0</td>
-          <td id="reportPrice1">90</td>
-          <td class="report-total" id="reportTotal1">0</td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td class="report-name">كلى نفقة - شفت ثاني</td>
-          <td id="reportQty2">0</td>
-          <td id="reportPrice2">90</td>
-          <td class="report-total" id="reportTotal2">0</td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td class="report-name">كلى نفقة - شفت ثالث</td>
-          <td id="reportQty3">0</td>
-          <td id="reportPrice3">90</td>
-          <td class="report-total" id="reportTotal3">0</td>
-        </tr>
-        <tr class="report-footer">
-          <td colspan="2" class="report-name">الإجمالي</td>
-          <td id="reportQtyTotal">0</td>
-          <td>—</td>
-          <td id="reportTotalSum">0</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="toolbar" role="toolbar" aria-label="أدوات الجدول">
+      <button class="btn primary" id="saveBtn" aria-label="حفظ محلي">💾 حفظ محلي</button>
+      <button class="btn cloud" id="saveOnlineBtn" aria-label="حفظ في السحابة">☁ حفظ أونلاين</button>
+      <button class="btn cloud" id="loadOnlineBtn" aria-label="تحميل من السحابة">☁ تحميل أونلاين</button>
+      <button class="btn" id="printBtn" aria-label="طباعة">🖨 طباعة</button>
+      <button class="btn danger" id="clearBtn" aria-label="مسح البيانات">🗑 مسح</button>
+    </div>
+
+    <div class="grid-container" role="region" aria-label="جدول الوجبات" tabindex="0">
+      <table class="waffle" id="mealTable">
+        <thead>
+          <tr>
+            <th class="date-head" rowspan="2">التاريخ</th>
+          </tr>
+          <tr>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="hint">اضغط على أي خلية لتعديلها. يتم الحفظ تلقائياً عند الانتهاء.</div>
+
+    <div class="report" id="reportSection" hidden>
+      <h3>تقرير الوجبات</h3>
+      <table id="reportTable">
+        <thead>
+          <tr>
+            <th class="report-num">م</th>
+            <th>القسم</th>
+            <th>فطار</th>
+            <th>غداء</th>
+            <th>عشاء</th>
+            <th class="report-total">إجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot>
+          <tr class="report-footer">
+            <td colspan="2"><strong>إجمالي عام</strong></td>
+            <td class="report-total" id="totalBreakfast">0</td>
+            <td class="report-total" id="totalLunch">0</td>
+            <td class="report-total" id="totalDinner">0</td>
+            <td class="report-total" id="grandTotal">0</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="report-note">يتم تحديث التقرير تلقائياً عند تعديل الجدول</div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-brand">مستشفى أجا النموذجي</div>
+      <div class="footer-sub">نظام إدارة الوجبات - قسم التغذية</div>
+      <div class="footer-copy">© 2024 جميع الحقوق محفوظة</div>
+      <div class="footer-dev" dir="ltr">Developed by AGA Team</div>
+    </footer>
   </div>
 
-  <!-- Generated Report 2: كلى تامين -->
-  <div class="report" id="report2">
-    <h3>فاتورة كلى تامين</h3>
-    <table>
-      <thead>
-        <tr>
-          <th class="report-num">م</th>
-          <th>البيان</th>
-          <th>الكمية</th>
-          <th>السعر</th>
-          <th>الإجمالي</th>
-        </tr>
-      </thead>
-      <tbody id="reportBody2">
-        <tr>
-          <td>1</td>
-          <td class="report-name">كلى تامين - شفت أول</td>
-          <td id="report2Qty1">0</td>
-          <td id="report2Price1">90</td>
-          <td class="report-total" id="report2Total1">0</td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td class="report-name">كلى تامين - شفت ثاني</td>
-          <td id="report2Qty2">0</td>
-          <td id="report2Price2">90</td>
-          <td class="report-total" id="report2Total2">0</td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td class="report-name">كلى تامين - شفت ثالث</td>
-          <td id="report2Qty3">0</td>
-          <td id="report2Price3">90</td>
-          <td class="report-total" id="report2Total3">0</td>
-        </tr>
-        <tr class="report-footer">
-          <td colspan="2" class="report-name">الإجمالي</td>
-          <td id="report2QtyTotal">0</td>
-          <td>—</td>
-          <td id="report2TotalSum">0</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <div id="loading" aria-hidden="true">جارٍ التحميل...</div>
 
-  <footer class="footer" role="contentinfo">
-    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
-    <div class="footer-sub">
-      جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span>
-      <span class="footer-sep">|</span>
-      تم التطوير بواسطة محمد الثلث abosameheltholth@gmail.com
-    </div>
-    <div class="footer-copy"> هذا النظام مخصص للاستخدام الداخلي فقط</div>
-  </footer>
-</div>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
 
-<!-- 1. استدعاء مكتبات Firebase Web SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script type="module" src="/src/js/main.js"></script>
 
-<script>
-"use strict";
+  <script type="module">
+    import { AGA } from '/src/js/shared.js';
 
-// 2. إعدادات Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
-  authDomain: "agahospital-ba7d1.firebaseapp.com",
-  projectId: "agahospital-ba7d1",
-  storageBucket: "agahospital-ba7d1.firebasestorage.app",
-  messagingSenderId: "173841586038",
-  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
-  measurementId: "G-TE0Y8DZENP"
-};
+    const { Auth, Store, Sync, Table, UI, Page } = AGA;
 
-// تهيئة Firebase
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const auth = firebase.auth();
+    const PAGE_ID = 'kidneyUnits';
+    const TABLE_SELECTOR = '#mealTable';
 
-const CURRENT_PAGE = "page2";
+    const DEPTS = [
+      { key: 'renal', name: 'الكلى', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'renal' },
+      { key: 'icu', name: 'العناية المركزة', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'nicu', name: 'الحضانات', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'dialysis', name: 'الغسيل الكلوي', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'er', name: 'الطوارئ', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'or', name: 'العمليات', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'lab', name: 'المعامل', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'radiology', name: 'الأشعة', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'pharmacy', name: 'الصيدلية', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' }
+    ];
 
-// حماية الصفحة بالمصادقة والصلاحيات
-firebase.auth().onAuthStateChanged(async (user) => {
-  if (!user) {
-    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
-    return;
-  }
-  try {
-    const userDoc = await db.collection("users").doc(user.uid).get();
-    if (!userDoc.exists) {
-      await auth.signOut();
-      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
-      return;
-    }
-    const data = userDoc.data();
-    if (data.status === 'disabled') {
-      await auth.signOut();
-      alert("الحساب معطل من قبل المسؤول");
-      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
-      return;
-    }
-    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
-    const isAdmin = data.role === 'admin';
-    if (!perms.view && !isAdmin) {
-      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><p>يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
-      return;
-    }
-    buildTable();
-    initDatePickers();
-    applyPermissions(perms, isAdmin);
-  } catch (e) {
-    console.error(e);
-  }
-});
+    const DAYS = 31;
 
-// Only the two kidney groups remain: كلى نفقة (3 shifts) + كلى تامين (3 shifts)
-const COLS="ABCDEF", ROWS=19, STORAGE_KEY="sheet2_data";
-// Default price applied to every column in the "السعر" row
-const DEFAULT_PRICE = 90;
-// Group boundaries (0-based among data columns):
-//   Group 1 (كلى نفقة)  = A,B,C (0..2)
-//   Group 2 (كلى تامين) = D,E,F (3..5)
-const FIRST_COL = 0;
-const GROUP2_START_COL = 3;
-const LAST_COL = COLS.length - 1;
-let currentPeriod = 1;
+    function buildTable() {
+      const table = document.querySelector(TABLE_SELECTOR);
+      const thead = table.querySelector('thead');
+      const tbody = table.querySelector('tbody');
 
-function getMonth(){ return Number(document.getElementById("monthPicker").value); }
-function getYear(){ return Number(document.getElementById("yearPicker").value); }
-function periodId(){
-  return `${getYear()}_${String(getMonth()).padStart(2,'0')}_P${currentPeriod}`;
-}
-const DEPT_GROUPS=[
-  {label:"كلى نفقة",span:3,shift:true},
-  {label:"كلى تامين",span:3,shift:true}
-];
-const grid=document.getElementById("grid"), status=document.getElementById("status"), sheetTitle=document.getElementById("sheetTitle");
+      const row1 = thead.rows[0];
+      DEPTS.forEach((dept) => {
+        const colspan = dept.shifts.length;
+        const th = document.createElement('th');
+        th.className = `th-dept ${dept.cssClass}`;
+        th.colSpan = colspan;
+        th.textContent = dept.name;
+        row1.appendChild(th);
+      });
 
-document.getElementById("currentYear").textContent = new Date().getFullYear();
+      const row2 = thead.rows[1];
+      DEPTS.forEach((dept) => {
+        dept.shifts.forEach((shift, si) => {
+          const th = document.createElement('th');
+          th.className = `th-shift ${dept.cssClass === 'other' ? 'other-shift' : ''}`;
+          th.textContent = shift;
+          if (si === 0) th.classList.add('col-break');
+          row2.appendChild(th);
+        });
+      });
 
-function setStatus(message){status.textContent=message;}
-function formatTitle(period){
-  const month=getMonth(), year=getYear();
-  if(!period||!month||!year)return "جدول تفريغ وجبات الكلى والوحدات";
-  const start=period===1?1:16, end=period===1?15:new Date(year,month,0).getDate();
-  return `جدول تفريغ وجبات الكلى والوحدات from ${start}/${month}/${year} to ${end}/${month}/${year}`;
-}
-function updateTitle(period){sheetTitle.textContent=formatTitle(period);document.title=sheetTitle.textContent;}
+      for (let day = 1; day <= DAYS; day++) {
+        const tr = document.createElement('tr');
+        const dateTd = document.createElement('td');
+        dateTd.className = 'date-head';
+        dateTd.textContent = day;
+        dateTd.contentEditable = 'false';
+        tr.appendChild(dateTd);
 
-function buildTable(){
-  const table=document.createElement("table");table.className="waffle";
-  const caption=document.createElement("caption");caption.textContent="جدول تفريغ وجبات الكلى والوحدات";caption.hidden=true;table.appendChild(caption);
-  const colgroup=document.createElement("colgroup");const dateCol=document.createElement("col");dateCol.style.width="90px";colgroup.appendChild(dateCol);
-  for(let i=0;i<COLS.length;i++){const col=document.createElement("col");col.style.width="70px";colgroup.appendChild(col);}table.appendChild(colgroup);
-  const thead=document.createElement("thead"), groupRow=document.createElement("tr");
-  const dateHead=document.createElement("th");dateHead.className="date-head";dateHead.textContent="التاريخ";dateHead.rowSpan=2;groupRow.appendChild(dateHead);
-  DEPT_GROUPS.forEach((group,idx)=>{
-    const th=document.createElement("th");th.className="th-dept";th.colSpan=group.span;th.textContent=group.label;
-    if(group.rowspan)th.rowSpan=group.rowspan;
-    // Reversed: right border on the first group, left border on the last group
-    if(idx===0) th.classList.add("group-sep-right");
-    if(idx===DEPT_GROUPS.length-1) th.classList.add("group-sep-left");
-    th.style.setProperty("background-color","#1565c0","important");th.style.setProperty("color","#fff","important");th.style.setProperty("font-size","12pt","important");th.style.setProperty("font-weight","800","important");
-    groupRow.appendChild(th);
-  });
-  thead.appendChild(groupRow);
-  const shiftRow=document.createElement("tr");
-  ["شفت أول","شفت ثاني","شفت ثالث","شفت أول","شفت ثاني","شفت ثالث"].forEach((label, i)=>{
-    const th=document.createElement("th");th.className="th-shift";th.textContent=label;
-    // Reversed: right on first col + group 2 start, left on last col
-    if(i===FIRST_COL) th.classList.add("group-sep-right");
-    if(i===GROUP2_START_COL) th.classList.add("group-sep-right");
-    if(i===LAST_COL) th.classList.add("group-sep-left");
-    shiftRow.appendChild(th);
-  });
-  thead.appendChild(shiftRow);table.appendChild(thead);
-  const tbody=document.createElement("tbody");
-  for(let r=1;r<=ROWS;r++){
-    const tr=document.createElement("tr");tr.style.height="24px";if(r===ROWS-2||r===ROWS)tr.className="total-row";if(r===ROWS-1)tr.className="price-row";
-    const date=document.createElement("td");
-    // Only data rows (1..16) have an editable date cell; label rows are fixed.
-    date.contentEditable = r < ROWS-2;
-    date.spellcheck=false;
-    date.textContent = r===ROWS-2 ? "الإجمالي" : r===ROWS-1 ? "السعر" : r===ROWS ? "الإجمالي النهائي" : "";
-    tr.appendChild(date);
-    for(let c=0;c<COLS.length;c++){
-      const td=document.createElement("td");
-      // Data + price rows are editable; totals and final rows are computed.
-      td.contentEditable = !(r===ROWS-2 || r===ROWS);
-      td.spellcheck=false;
-      td.setAttribute("aria-label",`الصف ${r}، العمود ${COLS[c]}`);
-      // Reversed: right on first col + group 2 start, left on last col
-      if(c===FIRST_COL) td.classList.add("group-sep-right");
-      if(c===GROUP2_START_COL) td.classList.add("group-sep-right");
-      if(c===LAST_COL) td.classList.add("group-sep-left");
-      // Pre-fill the price row with the default price for every column
-      if(r===ROWS-1){
-        td.textContent = String(DEFAULT_PRICE);
+        let colIndex = 0;
+        DEPTS.forEach((dept) => {
+          dept.shifts.forEach(() => {
+            const td = document.createElement('td');
+            td.contentEditable = 'true';
+            td.inputMode = 'numeric';
+            td.dataset.col = colIndex++;
+            td.dataset.dept = dept.key;
+            tr.appendChild(td);
+          });
+        });
+
+        if (day === DAYS) tr.classList.add('total-row');
+        tbody.appendChild(tr);
       }
-      tr.appendChild(td);
+
+      document.documentElement.style.setProperty('--row1-h', '34px');
     }
-    tbody.appendChild(tr);
-  }
-  table.appendChild(tbody);grid.replaceChildren(table);
-  table.querySelectorAll('td[contenteditable="true"]').forEach(td=>{
-    td.addEventListener("dblclick",()=>{td.focus();const selection=window.getSelection();if(selection)selection.selectAllChildren(td);});
-    td.addEventListener("input",()=>{setStatus("تم التعديل - لم يتم الحفظ بعد");calculateTotals();});
-    td.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key==="+"){e.preventDefault();const cells=Array.from(grid.querySelectorAll('td[contenteditable="true"]'));const idx=cells.indexOf(td);const next=cells[idx+1];if(next){next.focus();const s=window.getSelection();if(s)s.selectAllChildren(next);}}});
-  });
-  calculateTotals();
-}
 
-function toNum(value){const number=parseFloat(String(value).replace(/[^0-9.-]/g,""));return Number.isNaN(number)?0:number;}
+    function calculateTotals(table) {
+      const rows = table.querySelectorAll('tbody tr:not(.total-row)');
+      const totalRow = table.querySelector('tbody tr.total-row');
+      if (!totalRow) return;
 
-function calculateTotals(){
-  const rows=grid.querySelectorAll("tbody tr"),totalRow=rows[ROWS-3],priceRow=rows[ROWS-2],finalRow=rows[ROWS-1];
-  if(!totalRow)return;
-  for(let c=1;c<=COLS.length;c++){
-    let sum=0;
-    for(let r=0;r<ROWS-3;r++)sum+=toNum(rows[r].children[c].textContent);
-    totalRow.children[c].textContent=String(sum);
-    const totalVal=toNum(totalRow.children[c].textContent);
-    const priceVal=toNum(priceRow.children[c].textContent);
-    finalRow.children[c].textContent=String(totalVal*priceVal);
-  }
-  // Update both generated reports from the totals/price rows
-  updateReport();
-  updateReport2();
-}
+      const colCount = DEPTS.reduce((sum, d) => sum + d.shifts.length, 0);
+      const totals = new Array(colCount).fill(0);
 
-// Report 1: كلى نفقة — columns A, B, C (indices 1, 2, 3 in the row children)
-function updateReport(){
-  const rows = grid.querySelectorAll("tbody tr");
-  const totalRow = rows[ROWS-3];
-  const priceRow = rows[ROWS-2];
-  if(!totalRow || !priceRow) return;
-  const qty1 = toNum(totalRow.children[1]?.textContent);
-  const qty2 = toNum(totalRow.children[2]?.textContent);
-  const qty3 = toNum(totalRow.children[3]?.textContent);
-  const price1 = toNum(priceRow.children[1]?.textContent) || DEFAULT_PRICE;
-  const price2 = toNum(priceRow.children[2]?.textContent) || DEFAULT_PRICE;
-  const price3 = toNum(priceRow.children[3]?.textContent) || DEFAULT_PRICE;
-  const total1 = qty1 * price1;
-  const total2 = qty2 * price2;
-  const total3 = qty3 * price3;
-  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
-  setText('reportQty1', qty1);
-  setText('reportPrice1', price1);
-  setText('reportTotal1', total1);
-  setText('reportQty2', qty2);
-  setText('reportPrice2', price2);
-  setText('reportTotal2', total2);
-  setText('reportQty3', qty3);
-  setText('reportPrice3', price3);
-  setText('reportTotal3', total3);
-  setText('reportQtyTotal', qty1 + qty2 + qty3);
-  setText('reportTotalSum', total1 + total2 + total3);
-}
+      rows.forEach(row => {
+        const cells = row.querySelectorAll('td[contenteditable="true"]');
+        cells.forEach((cell, ci) => {
+          const val = parseInt(cell.textContent.trim()) || 0;
+          totals[ci] += val;
+        });
+      });
 
-// Report 2: كلى تامين — columns D, E, F (indices 4, 5, 6 in the row children)
-function updateReport2(){
-  const rows = grid.querySelectorAll("tbody tr");
-  const totalRow = rows[ROWS-3];
-  const priceRow = rows[ROWS-2];
-  if(!totalRow || !priceRow) return;
-  const qty1 = toNum(totalRow.children[4]?.textContent);
-  const qty2 = toNum(totalRow.children[5]?.textContent);
-  const qty3 = toNum(totalRow.children[6]?.textContent);
-  const price1 = toNum(priceRow.children[4]?.textContent) || DEFAULT_PRICE;
-  const price2 = toNum(priceRow.children[5]?.textContent) || DEFAULT_PRICE;
-  const price3 = toNum(priceRow.children[6]?.textContent) || DEFAULT_PRICE;
-  const total1 = qty1 * price1;
-  const total2 = qty2 * price2;
-  const total3 = qty3 * price3;
-  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
-  setText('report2Qty1', qty1);
-  setText('report2Price1', price1);
-  setText('report2Total1', total1);
-  setText('report2Qty2', qty2);
-  setText('report2Price2', price2);
-  setText('report2Total2', total2);
-  setText('report2Qty3', qty3);
-  setText('report2Price3', price3);
-  setText('report2Total3', total3);
-  setText('report2QtyTotal', qty1 + qty2 + qty3);
-  setText('report2TotalSum', total1 + total2 + total3);
-}
-
-function serialize(){
-  const data={};
-  grid.querySelectorAll("tbody tr").forEach((row,r)=>{
-    if(r===ROWS-3||r===ROWS-1)return;
-    data[`date${r+1}`]=row.children[0].textContent.trim();
-    for(let c=0;c<COLS.length;c++){
-      const value=row.children[c+1].textContent.trim();
-      if(value)data[`${COLS[c]}${r+1}`]=value;
+      const totalCells = totalRow.querySelectorAll('td[contenteditable="true"]');
+      totals.forEach((sum, ci) => {
+        if (totalCells[ci]) totalCells[ci].textContent = sum;
+      });
     }
-  });
-  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
-  if(priceRow){
-    data.price=[];
-    for(let c=0;c<COLS.length;c++)data.price.push(priceRow.children[c+1]?.textContent.trim()||"");
-  }
-  return data;
-}
 
-function applyData(data){
-  grid.querySelectorAll("tbody tr").forEach((row,r)=>{
-    if(r===ROWS-3||r===ROWS-1)return;
-    row.children[0].textContent=data[`date${r+1}`]||"";
-    for(let c=0;c<COLS.length;c++){
-      const td = row.children[c+1];
-      const key = `${COLS[c]}${r+1}`;
-      let value = data[key];
-      // Fallback: when the price row has no saved value, use the default price
-      if(r===ROWS-2 && (value===undefined || value==="")){
-        value = String(DEFAULT_PRICE);
-      }
-      td.textContent = value!==undefined ? value : "";
-    }
-  });
-  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
-  if(priceRow&&Array.isArray(data.price)){
-    for(let c=0;c<COLS.length;c++)priceRow.children[c+1].textContent=data.price[c]||"";
-  }
-  // Fill any missing price cells with the default price
-  if(priceRow){
-    for(let c=0;c<COLS.length;c++){
-      if((priceRow.children[c+1]?.textContent||"").trim()===""){
-        priceRow.children[c+1].textContent=String(DEFAULT_PRICE);
-      }
-    }
-  }
-  calculateTotals();
-}
+    function buildReport(reportEl, tableData) {
+      if (!tableData || !tableData.length) return;
+      reportEl.hidden = false;
 
-function initDatePickers(){
-  const months=document.getElementById("monthPicker"),years=document.getElementById("yearPicker"),now=new Date();
-  for(let m=1;m<=12;m++){const option=document.createElement("option");option.value=String(m);option.textContent=String(m).padStart(2,"0");months.appendChild(option);}
-  for(let y=now.getFullYear()-5;y<=now.getFullYear()+5;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);if(y===now.getFullYear())option.selected=true;years.appendChild(option);}
-  months.value=String(now.getMonth()+1);
-  // Keep currentPeriod in sync with the visible date column
-  months.addEventListener("change", syncPeriodFromDates);
-  years.addEventListener("change", syncPeriodFromDates);
-}
+      const tbody = document.getElementById('reportBody');
+      tbody.innerHTML = '';
 
-// If the first visible date is 1..15 → period 1, 16..end → period 2.
-// Falls back to the current period if no dates are present.
-function syncPeriodFromDates(){
-  const firstDateCell = grid.querySelector("tbody tr td:first-child");
-  const text = firstDateCell ? firstDateCell.textContent.trim() : "";
-  const m = text.match(/^(\d{1,2})\//);
-  if(m){
-    const day = Number(m[1]);
-    currentPeriod = day <= 15 ? 1 : 2;
-    updateTitle(currentPeriod);
-    setStatus(`الفترة الحالية: ${currentPeriod} — ${periodId()}`);
-  }
-}
+      const deptTotals = DEPTS.map((dept, di) => {
+        const startCol = DEPTS.slice(0, di).reduce((sum, d) => sum + d.shifts.length, 0);
+        const sums = dept.shifts.map((_, si) => {
+          let sum = 0;
+          tableData.forEach(rowData => {
+            const cell = rowData.find(c => c.col === startCol + si);
+            if (cell) sum += parseInt(cell.value) || 0;
+          });
+          return sum;
+        });
+        const rowTotal = sums.reduce((a, b) => a + b, 0);
+        return { name: dept.name, sums, rowTotal };
+      });
 
-const app={
-  save(){
-    try{
-      const data=serialize();
-      let all={};
-      try{ all=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); }catch(e){ all={}; }
-      all[periodId()]=data;
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(all));
-      setStatus(`تم الحفظ محلياً للفترة ${periodId()}: ${Object.keys(data).length} خلية`);
-    }catch(error){
-      setStatus(`فشل الحفظ: ${error.message}`);
+      deptTotals.forEach((dept, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="report-num">${i + 1}</td>
+          <td class="report-name">${dept.name}</td>
+          <td>${dept.sums[0]}</td>
+          <td>${dept.sums[1]}</td>
+          <td>${dept.sums[2]}</td>
+          <td class="report-total">${dept.rowTotal}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const grandSums = [0, 0, 0];
+      let grandTotal = 0;
+      deptTotals.forEach(d => {
+        d.sums.forEach((v, i) => grandSums[i] += v);
+        grandTotal += d.rowTotal;
+      });
+      document.getElementById('totalBreakfast').textContent = grandSums[0];
+      document.getElementById('totalLunch').textContent = grandSums[1];
+      document.getElementById('totalDinner').textContent = grandSums[2];
+      document.getElementById('grandTotal').textContent = grandTotal;
     }
-  },
-  load(){
-    try{
-      const raw=localStorage.getItem(STORAGE_KEY);
-      if(!raw){setStatus("لا توجد بيانات محفوظة محلياً");return;}
-      const all=JSON.parse(raw);
-      const data=all[periodId()];
-      if(!data){setStatus(`لا توجد بيانات محلية لهذه الفترة: ${periodId()}`);return;}
-      applyData(data);
-      setStatus(`تم تحميل البيانات المحلية للفترة ${periodId()}`);
-    }catch(error){
-      setStatus(`فشل التحميل: ${error.message}`);
-    }
-  },
-  async saveOnline() {
-    const data = serialize();
-    data._meta = { period: currentPeriod, month: getMonth(), year: getYear(), savedAt: new Date().toISOString() };
-    try {
-        setStatus("جاري الحفظ أونلاين...");
-        await db.collection("meal_tables").doc(`page2_${periodId()}`).set(data);
-        setStatus(`✅ تم الحفظ أونلاين للفترة ${periodId()}`);
-    } catch (e) {
-        console.error(e);
-        setStatus("❌ فشل الحفظ أونلاين: " + e.message);
-    }
-  },
-  async loadOnline() {
-      try {
-          setStatus("جاري التحميل أونلاين...");
-          const docRef = db.collection("meal_tables").doc(`page2_${periodId()}`);
-          const docSnap = await docRef.get();
-          
-          if (docSnap.exists) {
-              const d = docSnap.data();
-              applyData(d);
-              setStatus(`✅ تم تحميل الفترة ${periodId()} أونلاين بنجاح`);
-          } else {
-              setStatus(`⚠️ لا توجد بيانات محفوظة أونلاين لهذه الفترة: ${periodId()}`);
-          }
-      } catch (e) {
-          console.error(e);
-          setStatus("❌ فشل التحميل أونلاين: " + e.message);
-      }
-  },
-  clear(){
-    if(!confirm("هل تريد مسح جميع البيانات؟"))return;
-    grid.querySelectorAll("tbody tr").forEach((row,i)=>{
-      if(i===ROWS-3||i===ROWS-1)return;
-      row.querySelectorAll("td").forEach(c=>c.textContent="");
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildTable();
+      Page.init(PAGE_ID, {
+        tableSelector: TABLE_SELECTOR,
+        calculator: calculateTotals,
+        reportBuilder: buildReport
+      });
+
+      setTimeout(() => {
+        const saved = Store.get(PAGE_ID);
+        if (saved) buildReport(document.getElementById('reportSection'), saved);
+      }, 100);
     });
-    const total=grid.querySelectorAll("tbody tr")[ROWS-3];
-    if(total) total.children[0].textContent="الإجمالي";
-    const price=grid.querySelectorAll("tbody tr")[ROWS-2];
-    if(price){
-      price.children[0].textContent="السعر";
-      // Restore the default price for every column after clearing
-      for(let c=1;c<=COLS.length;c++) price.children[c].textContent=String(DEFAULT_PRICE);
-    }
-    const final=grid.querySelectorAll("tbody tr")[ROWS-1];
-    if(final){
-      final.children[0].textContent="الإجمالي النهائي";
-      for(let c=1;c<=COLS.length;c++) final.children[c].textContent="";
-    }
-    localStorage.removeItem(STORAGE_KEY);
-    calculateTotals();
-    setStatus("تم المسح");
-  },
-  applyPeriod(period){
-    currentPeriod = period;
-    const month=getMonth(),year=getYear();
-    if(!month||!year){setStatus("يرجى اختيار الشهر والسنة أولاً");return;}
-    const start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate();
-    let count=0;
-    grid.querySelectorAll("tbody tr").forEach((row,index)=>{
-      if(index>=ROWS-3)return;
-      const day=start+index;
-      if(day<=end){row.children[0].textContent=`${day}/${month}/${year}`;count++;}
-      else row.children[0].textContent="";
-    });
-    updateTitle(period);
-    setStatus(`تم تطبيق الفترة ${period} على ${count} صف — ${periodId()}`);
-  },
-  goToPage6(){
-    const month=getMonth(),year=getYear();
-    if(!month||!year){setStatus("يرجى اختيار الشهر والسنة أولاً");return;}
-    sessionStorage.setItem("autoFetchPage", "page6");
-    sessionStorage.setItem("autoFetchPeriod", currentPeriod);
-    sessionStorage.setItem("autoFetchMonth", month);
-    sessionStorage.setItem("autoFetchYear", year);
-    window.location.href = "page6.html?autoFetch=1";
-  },
-  goToPage7(){
-    const month=getMonth(),year=getYear();
-    if(!month||!year){setStatus("يرجى اختيار الشهر والسنة أولاً");return;}
-    sessionStorage.setItem("autoFetchPage", "page7");
-    sessionStorage.setItem("autoFetchPeriod", currentPeriod);
-    sessionStorage.setItem("autoFetchMonth", month);
-    sessionStorage.setItem("autoFetchYear", year);
-    window.location.href = "page7.html?autoFetch=1";
-  },
-  printSheet(){
-    const printWindow=window.open("","_blank");
-    if(!printWindow){setStatus("يرجى السماح بالنوافذ المنبثقة للطباعة");return;}
-    printWindow.document.open();
-    printWindow.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title>
-<style>
-  @page { size: A4 landscape; margin: 6mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 8pt; }
-  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; direction: ltr; }
-  .header-logo img { max-height: 50px; }
-  .header-info { text-align: right; font-size: 8pt; color: #0d47a1; font-weight: 800; line-height: 1.25; }
-  h2 { text-align: center; font-size: 11pt; margin: 2px 0 5px; }
-  table { border-collapse: collapse; width: 100%; table-layout: fixed; page-break-inside: avoid; }
-  th, td { border: 1px solid #444; padding: 1px 2px; text-align: center; font-size: 8pt; height: 16px; line-height: 1.15; overflow: hidden; }
-  th { background: #eef3f8; font-weight: bold; }
-  .th-dept { background: #1565c0 !important; color: #fff !important; font-size: 9pt !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 3px 2px; }
-  .th-shift { background: #e8f0fe !important; color: #1a73e8 !important; font-size: 8pt !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .date-head { background: #eef3f8 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  tr.total-row td { background: #d9e2f3 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .group-sep-right { border-right: 3px solid #0d47a1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .group-sep-left { border-left: 3px solid #0d47a1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .report { margin-top: 8px; border: 1px solid #1565c0; border-radius: 4px; overflow: hidden; page-break-inside: avoid; }
-  .report h3 { margin: 0; padding: 3px 8px; background: #1565c0; color: #fff; font-size: 9pt; text-align: center; }
-  .report table { width: 100%; border-collapse: collapse; font-size: 8pt; }
-  .report th, .report td { border: 1px solid #999; padding: 2px 4px; text-align: center; }
-  .report th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  .report td.report-name { text-align: right; font-weight: bold; }
-  .report td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
-  .report tr.report-footer td { background: #d9e2f3; font-weight: bold; }
-  .footer { margin-top: 6px; padding: 4px 0; font-size: 8pt; border-top: 1px solid #1565c0; text-align: center; color: #000; line-height: 1.3; }
-  .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 9pt; }
-  .footer .footer-copy { font-size: 7.5pt; color: #333; margin-top: 1px; }
-<\/style><\/head><body><\/body><\/html>`);
-    const logoContainer=document.querySelector('.header-logo');
-    if(logoContainer){printWindow.document.body.appendChild(logoContainer.cloneNode(true));}
-    const headerInfo=document.querySelector('.header-info');
-    if(headerInfo){printWindow.document.body.appendChild(headerInfo.cloneNode(true));}
-    const title=printWindow.document.createElement("h2");
-    title.textContent=sheetTitle.textContent;
-    printWindow.document.body.appendChild(title);
-    const copy=grid.querySelector("table").cloneNode(true);
-    copy.querySelectorAll("[contenteditable]").forEach(cell=>cell.removeAttribute("contenteditable"));
-    printWindow.document.body.appendChild(copy);
-    // Include both generated reports in the printed page
-    document.querySelectorAll('.report').forEach(rep=>{
-      printWindow.document.body.appendChild(rep.cloneNode(true));
-    });
-    const footerCopy=document.querySelector('.footer').cloneNode(true);
-    printWindow.document.body.appendChild(footerCopy);
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.onload = function(){ printWindow.print(); };
-    setTimeout(function(){ printWindow.print(); }, 300);
-  }
-};
-
-function applyPermissions(perms, isAdmin){
-  if (!isAdmin && !perms.edit) {
-    document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.removeAttribute('contenteditable'));
-  }
-  if (!isAdmin && !perms.save) {
-    const saveBtn = document.getElementById('saveOnlineBtn');
-    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; saveBtn.style.cursor = 'not-allowed'; }
-  }
-}
-</script>
+  </script>
 </body>
 </html>

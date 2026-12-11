@@ -1,58 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدارة الوجبات (العمال) | مستشفى أجا المركزي</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-serif;background:#f4f6f8;color:#1a1a1a;direction:rtl}
-.invoice-page{width:100%;min-height:100vh;padding:14px}
-.invoice-header{border-bottom:3px solid #0d47a1;padding:12px 10px 14px;margin-bottom:16px;background:#fff}
-.inv-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
-.inv-logo{display:flex;align-items:center;gap:10px}
-.inv-logo img{width:56px;height:56px;object-fit:contain;border:1px solid #c4c7c5;border-radius:6px;background:#fff}
-.inv-logo-text{font-size:12pt;font-weight:800;color:#0d47a1;line-height:1.2}
-.inv-agency{font-size:12pt;font-weight:800;color:#0d47a1;line-height:1.3;max-width:45%}
-.inv-doc-title{font-size:22pt;font-weight:900;color:#0d47a1;margin:0 0 4px;text-align:center}
-.inv-period{font-size:12pt;color:#333;margin:0 0 8px;text-align:center}
-.inv-meta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:11pt;color:#444}
-.inv-meta b{color:#0d47a1}
-.toolbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0 6px;padding:8px;background:#fff;border:1px solid #c4c7c5;border-radius:8px}
-.btn{padding:6px 12px;border:1px solid #c4c7c5;border-radius:6px;background:#fff;color:#1a73e8;font-weight:700;cursor:pointer;font-size:12px}
-.btn:hover{background:#e8f0fe}
-.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
-.btn.cloud{background:#e8f5e9;color:#2e7d32;border-color:#c8e6c9}
-.btn.danger{color:#c62828}
-.status{margin:6px 0 8px;font-size:12px;color:#555;text-align:center;min-height:18px}
-.meal-table{border-collapse:collapse;width:100%;min-width:700px;background:#fff;margin:0 auto;font-size:11pt}
-.meal-table th,.meal-table td{border:1px solid #444;padding:8px 6px;text-align:center;vertical-align:middle}
-.meal-table th{background:#e9eef6;font-weight:800;color:#0d47a1}
-.meal-table td{background:#fff}
-.meal-table td[contenteditable="true"]:focus{outline:2px solid #1a73e8;background:#e8f0fe}
-.meal-table td.desc{text-align:right;padding-right:10px}
-.meal-table td.num{direction:ltr}
-.meal-table tr.total-row td{background:#d9e2f3;font-weight:800}
-.meal-table .auto-cell{background:#f1f8e9;font-weight:800;color:#1b5e20}
-.note{margin-top:6px;font-size:11px;color:#666;text-align:center}
-.signature{display:flex;gap:40px;justify-content:center;margin-top:22px;font-size:11pt;color:#333}
-.sign-box{border-top:1px solid #333;width:200px;text-align:center;padding-top:6px}
-.sign-box b{display:block;color:#0d47a1}
-.stamp{border:2px solid #0d47a1;width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:12px auto 0;font-size:9pt;color:#0d47a1;font-weight:700;padding:4px;line-height:1.3}
-.footer{margin-top:20px;padding:12px 10px;text-align:center;font-size:9.5pt;color:#444;border-top:1px solid #c4c7c5}
-.footer .dev{font-size:9pt;color:#666;direction:ltr;unicode-bidi:embed}
-@media print{
-  .invoice-page{padding:0}
-  .toolbar,.status,.note{display:none!important}
-  body{background:#fff}
-  .invoice-header{border-bottom:2px solid #000}
-  .meal-table{min-width:0;width:100%}
-  .meal-table th,.meal-table td{padding:4px 2px;font-size:10pt}
-  .signature{display:none}
-  .stamp{display:none}
-  .footer{margin-top:0}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>إدارة الوجبات (العمال) | مستشفى أجا المركزي</title>
 </head>
 <body>
   <div class="invoice-page">
@@ -70,17 +24,17 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
       <div class="inv-doc-title">بيان فاتورة</div>
       <div class="inv-period" id="invPeriodDisplay"></div>
       <div class="inv-meta">
-        <span><span><b>القسم:</b> العمال</span>
+        <span><b>القسم:</b> العمال</span>
         <span><b>النوع:</b> بيان فاتورة</span>
       </div>
     </div>
 
-    <div class="toolbar">
-      <button class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁ حفظ أونلاين</button>
-      <button class="btn cloud" onclick="app.loadOnline()">☁ تحميل أونلاين</button>
-      <button class="btn primary" id="fetchBtn" onclick="app.fetchFromPage1AndPage2()">↻ جلب من الصفحة 1 و 2</button>
-      <button class="btn" onclick="window.print()">طباعة / PDF</button>
-      <button class="btn" id="logoutBtn" onclick="app.logout()">تسجيل الخروج</button>
+    <div class="toolbar invoice-toolbar">
+      <button class="btn cloud" id="saveOnlineBtn">☁ حفظ أونلاين</button>
+      <button class="btn cloud" id="loadOnlineBtn">☁ تحميل أونلاين</button>
+      <button class="btn primary" id="fetchBtn">↻ جلب من الصفحة 1 و 2</button>
+      <button class="btn" id="printBtn">🖨 طباعة / PDF</button>
+      <button class="btn danger" id="logoutBtn">تسجيل الخروج</button>
     </div>
 
     <div id="status" class="status">جاري التحميل...</div>
@@ -102,363 +56,253 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
           <th>الإجمالي</th>
         </tr>
       </thead>
-      <tbody id="tbody"></tbody>
+      <tbody id="invoiceBody"></tbody>
       <tfoot>
         <tr class="total-row">
-          <td colspan="4" style="text-align:left;padding-left:16px">الإجمالي</td>
-          <td id="grandTotal" class="num">0</td>
+          <td colspan="2" class="desc"><strong>الإجمالي العام</strong></td>
+          <td class="num auto-cell" id="totalQty">0</td>
+          <td class="num"></td>
+          <td class="num auto-cell" id="totalAmount">0</td>
         </tr>
       </tfoot>
     </table>
 
-    <div class="note">يتم جلب بيانات الصفحة 1 (وجبات العاملين) والصفحة 2 (كلى والوحدات) تلقائياً. يمكنك تعديل أي خلية يدوياً.</div>
+    <div class="note">يتم احتساب الإجمالي تلقائياً (الكمية × السعر)</div>
 
-    <div class="footer">
-      <div>مستشفى أجا المركزي | AL-Moatsem Bellah Mohammed</div>
-      <div class="dev">Developed by: Al-Moatsem Bellah Mohammed</div>
-      <div>جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span></div>
+    <div class="signature">
+      <div class="sign-box"><b>مدير التغذية</b><br>التوقيع: _______________</div>
+      <div class="sign-box"><b>مدير المستشفى</b><br>التوقيع: _______________</div>
     </div>
+
+    <div class="stamp">ختم المستشفى</div>
+
+    <footer class="footer">
+      <div>مستشفى أجا المركزي - قسم التغذية</div>
+      <div class="dev" dir="ltr">Developed by AGA Team</div>
+    </footer>
   </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
-  authDomain: "agahospital-ba7d1.firebaseapp.com",
-  projectId: "agahospital-ba7d1",
-  storageBucket: "agahospital-ba7d1.firebasestorage.app",
-  messagingSenderId: "173841586038",
-  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
-  measurementId: "G-TE0Y8DZENP"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const CURRENT_PAGE = 'workers';
-const STORAGE_KEY = 'aga_workers_data';
-const tbody = document.getElementById('tbody');
-const statusEl = document.getElementById('status');
-const grandTotalEl = document.getElementById('grandTotal');
-let dirty = false;
+  <div id="loading" aria-hidden="true">جارٍ التحميل...</div>
 
-const KALY_PRICE = 90;
-const NAMED_ROWS = ["بلهارسيا", "ناقلات", "ملاريا", "وحدات", "أشعة", "لبن تعقيم"];
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
 
-document.getElementById('currentYear').textContent = new Date().getFullYear();
-function setStatus(m){ statusEl.textContent = m; }
+  <script type="module" src="/src/js/main.js"></script>
 
-auth.onAuthStateChanged(async (user) => {
-  if (!user) {
-    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
-    return;
-  }
-  try {
-    const userDoc = await db.collection('users').doc(user.uid).get();
-    if (!userDoc.exists) { await auth.signOut(); window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`; return; }
-    const data = userDoc.data();
-    if (data.status === 'disabled') { await auth.signOut(); alert('الحساب معطل من قبل المسؤول'); window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`; return; }
-    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
-    const isAdmin = data.role === 'admin';
-    if (!perms.view && !isAdmin) {
-      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
-      return;
+  <script type="module">
+    import { AGA } from '/src/js/shared.js';
+
+    const { Auth, Store, Sync, UI } = AGA;
+
+    const PAGE_ID = 'workers';
+    const INVOICE_ITEMS = [
+      { id: 'employees_breakfast', label: 'العاملين - فطار', defaultPrice: 0 },
+      { id: 'employees_lunch', label: 'العاملين - غداء', defaultPrice: 0 },
+      { id: 'employees_dinner', label: 'العاملين - عشاء', defaultPrice: 0 },
+      { id: 'kidney_breakfast', label: 'الكلى والوحدات - فطار', defaultPrice: 0 },
+      { id: 'kidney_lunch', label: 'الكلى والوحدات - غداء', defaultPrice: 0 },
+      { id: 'kidney_dinner', label: 'الكلى والوحدات - عشاء', defaultPrice: 0 }
+    ];
+
+    function buildInvoice() {
+      const tbody = document.getElementById('invoiceBody');
+      INVOICE_ITEMS.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.dataset.itemId = item.id;
+        tr.innerHTML = `
+          <td class="num">${i + 1}</td>
+          <td class="desc" contenteditable="true">${item.label}</td>
+          <td class="num qty" contenteditable="true" inputmode="numeric">0</td>
+          <td class="num price" contenteditable="true" inputmode="decimal">${item.defaultPrice}</td>
+          <td class="num total auto-cell">0</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
-    initDefaultRows();
-    app.loadLocalSilent();
-    const urlParams = new URLSearchParams(window.location.search);
-    const autoFetch = urlParams.get('autoFetch') === '1' || sessionStorage.getItem('autoFetchPage') === 'workers';
-    if(autoFetch){
-      const sm = Number(sessionStorage.getItem('autoFetchMonth'));
-      const sy = Number(sessionStorage.getItem('autoFetchYear'));
-      const sp = Number(sessionStorage.getItem('autoFetchPeriod'));
-      sessionStorage.removeItem('autoFetchPage');
-      sessionStorage.removeItem('autoFetchPeriod');
-      sessionStorage.removeItem('autoFetchMonth');
-      sessionStorage.removeItem('autoFetchYear');
-      await app.fetchFromPage1AndPage2(false, sm, sy, sp);
-      updatePeriodDisplay(sm, sy, sp);
-    } else {
-      await app.fetchFromPage1AndPage2(true);
+
+    function recalc() {
+      let grandQty = 0, grandTotal = 0;
+      document.querySelectorAll('#invoiceBody tr').forEach(tr => {
+        const qty = parseFloat(tr.querySelector('.qty').textContent) || 0;
+        const price = parseFloat(tr.querySelector('.price').textContent) || 0;
+        const total = qty * price;
+        tr.querySelector('.total').textContent = total.toFixed(2);
+        grandQty += qty;
+        grandTotal += total;
+      });
+      document.getElementById('totalQty').textContent = grandQty;
+      document.getElementById('totalAmount').textContent = grandTotal.toFixed(2);
     }
-    applyPermissions(perms, isAdmin);
-  } catch (e) {
-    console.error(e);
-    setStatus('حدث خطأ أثناء التحميل: ' + e.message);
-    initDefaultRows();
-  }
-});
 
-function makeCell(tag, text, cls, editable){
-  const el = document.createElement(tag);
-  if (cls) el.className = cls;
-  el.textContent = text ?? '';
-  if (editable) { el.contentEditable = 'true'; el.spellcheck = false; }
-  return el;
-}
+    function attachAutoRecalc() {
+      document.getElementById('invoiceBody').addEventListener('input', e => {
+        if (e.target.matches('.qty, .price')) recalc();
+      });
+    }
 
-function renumber(){
-  Array.from(tbody.querySelectorAll('tr')).forEach((tr,i)=>{ tr.children[0].textContent = String(i+1); });
-}
+    function getInvoiceData() {
+      const items = [];
+      document.querySelectorAll('#invoiceBody tr').forEach(tr => {
+        items.push({
+          id: tr.dataset.itemId,
+          label: tr.querySelector('.desc').textContent.trim(),
+          qty: parseFloat(tr.querySelector('.qty').textContent) || 0,
+          price: parseFloat(tr.querySelector('.price').textContent) || 0,
+          total: parseFloat(tr.querySelector('.total').textContent) || 0
+        });
+      });
+      return {
+        items,
+        totals: { qty: parseFloat(document.getElementById('totalQty').textContent) || 0, amount: parseFloat(document.getElementById('totalAmount').textContent) || 0 },
+        period: document.getElementById('invPeriodDisplay').textContent,
+        generatedAt: new Date().toISOString()
+      };
+    }
 
-function toNum(v){ const n = parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return Number.isNaN(n)?0:n; }
-function fmt(n){ return Number.isFinite(n) ? (Math.round(n*100)/100).toString() : '0'; }
-
-function recalc(){
-  let sum = 0;
-  Array.from(tbody.querySelectorAll('tr')).forEach(tr=>{
-    const qty = toNum(tr.children[2].textContent);
-    const price = toNum(tr.children[3].textContent);
-    const total = qty * price;
-    tr.children[4].textContent = fmt(total);
-    sum += total;
-  });
-  grandTotalEl.textContent = fmt(sum);
-}
-
-function attachRowEvents(tr){
-  [1,2,3].forEach(i=>{
-    const td = tr.children[i];
-    td.addEventListener('input', ()=>{ dirty=true; recalc(); setStatus('تم التعديل - لم يتم الحفظ بعد'); });
-    td.addEventListener('keydown', e=>{
-      if(e.key==='Tab' || e.key==='+'){
-        e.preventDefault();
-        const cells = Array.from(tbody.querySelectorAll('td[contenteditable="true"]'));
-        const idx = cells.indexOf(td);
-        const next = cells[idx+1];
-        if(next){ next.focus(); const s=window.getSelection(); if(s) s.selectAllChildren(next); }
-      }
-    });
-  });
-  tr.children[2].addEventListener('dblclick', ()=>{ const s=window.getSelection(); if(s) s.selectAllChildren(tr.children[2]); });
-  tr.children[3].addEventListener('dblclick', ()=>{ const s=window.getSelection(); if(s) s.selectAllChildren(tr.children[3]); });
-}
-
-function addRow(desc='', qty='', price='', editable=true){
-  const tr = document.createElement('tr');
-  tr.appendChild(makeCell('td', String(tbody.children.length+1), 'num', false));
-  tr.appendChild(makeCell('td', desc, 'desc', editable));
-  tr.appendChild(makeCell('td', qty, 'num', editable));
-  tr.appendChild(makeCell('td', price, 'num', editable));
-  tr.appendChild(makeCell('td', '0', 'num', false));
-  tr.children[4].classList.add('auto-cell');
-  tbody.appendChild(tr);
-  attachRowEvents(tr);
-  recalc();
-  return tr;
-}
-
-let currentPeriod = 1;
-function periodId(){
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const year = now.getFullYear();
-  return 'workers_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
-}
-
-function initDefaultRows(){
-  tbody.innerHTML='';
-  const rowData = [
-    {desc:'فطار24 ساعة', price:'55'},
-    {desc:'غداء24 ساعة', price:'105'},
-    {desc:'عشاء24 ساعة', price:'55'},
-    {desc:'فطار أطباء+تمريض+عمال', price:'140'},
-    {desc:'عشاء أطباء+تمريض+عمال', price:'105'},
-    {desc:'فطار أطباء+تمريض+عمال', price:'140'},
-    {desc:'عشاء أطباء+تمريض+عمال', price:'105'},
-    {desc:'', price:'140'},
-    {desc:'', price:'105'},
-    {desc:'', price:'100'},
-    {desc:'', price:'100'},
-    {desc:'', price:'100'},
-    {desc:'', price:'100'},
-    {desc:'', price:'10'},
-    {desc:'', price:'0'}
-  ];
-  rowData.forEach(rd=>{
-    addRow(rd.desc, '0', rd.price, true);
-  });
-}
-
-function serialize(){
-  return {
-    rows: Array.from(tbody.querySelectorAll('tr')).map(tr=>({
-      desc: tr.children[1].textContent.trim(),
-      qty: tr.children[2].textContent.trim(),
-      price: tr.children[3].textContent.trim()
-    }))
-  };
-}
-
-function findRowByName(name){
-  return Array.from(tbody.querySelectorAll('tr')).find(tr => (tr.children[1].textContent||'').trim() === name);
-}
-
-function applyData(data){
-  const rows = Array.isArray(data?.rows) ? data.rows : [];
-  tbody.innerHTML='';
-  if(rows.length===0){ initDefaultRows(); return; }
-  rows.forEach(r=> addRow(r.desc||'', r.qty||'', r.price||'', true));
-  renumber();
-  recalc();
-}
-
-function updatePeriodDisplay(month, year, period){
-  const el = document.getElementById('invPeriodDisplay');
-  if(!el) return;
-  if(!month||!year){ el.textContent = ''; return; }
-  const start = period === 1 ? 1 : 16;
-  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  el.textContent = 'الفترة من ' + start + '/' + month + '/' + year + ' إلى ' + end + '/' + month + '/' + year;
-}
-
-const app = {
-  canEdit: true,
-  canSave: true,
-  addRow(){ if(app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; } addRow('', '0', String(KALY_PRICE), true); setStatus('تمت إضافة صف'); },
-  save(){
-    try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serialize()));
-      dirty=false; setStatus('تم الحفظ محلياً');
-    }catch(e){ setStatus('فشل الحفظ المحلي: '+e.message); }
-  },
-  load(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(!raw){ setStatus('لا توجد بيانات محفوظة محلياً'); return; }
-      applyData(JSON.parse(raw)); dirty=false; recalc(); setStatus('تم تحميل البيانات المحلية');
-    }catch(e){ setStatus('فشل التحميل المحلي: '+e.message); }
-  },
-  loadLocalSilent(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){ applyData(JSON.parse(raw)); recalc(); }
-    }catch(e){ /* ignore */ }
-  },
-  async saveOnline(){
-    if(app.canSave === false){ setStatus('غير مسموح لك بحفظ بيانات هذه الصفحة'); return; }
-    try{
-      setStatus('جاري الحفظ أونلاين...');
-      const data = serialize();
-      const now = new Date();
-      const month = now.getMonth() + 1;
-      const year = now.getFullYear();
-      data._meta = { period: currentPeriod, month: month, year: year, savedAt: new Date().toISOString() };
-      await db.collection('meal_tables').doc(`workers_${periodId()}`).set(data);
-      dirty=false; setStatus('✅ تم الحفظ أونلاين بنجاح');
-    }catch(e){ console.error(e); setStatus('❌ فشل الحفظ أونلاين: '+e.message); }
-  },
-  async loadOnline(){
-    try{
-      setStatus('جاري التحميل أونلاين...');
-      const snap = await db.collection('meal_tables').doc(`workers_${periodId()}`).get();
-      if(snap.exists){ applyData(snap.data()); recalc(); dirty=false; setStatus('✅ تم التحميل أونلاين بنجاح'); }
-      else { setStatus('⚠️ لا توجد بيانات محفوظة أونلاين لهذه الصفحة'); }
-    }catch(e){ console.error(e); setStatus('❌ فشل التحميل أونلاين: '+e.message); }
-  },
-  async fetchFromPage1AndPage2(silent, sm=null, sy=null, sp=null){
-    if(!silent && app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; }
-    try{
-      if(!silent) setStatus('جاري جلب البيانات من الصفحتين 1 و 2...');
-      let data1 = null;
-      let data2 = null;
-      let usePage1Id = null;
-      let usePage2Id = null;
-      if(sm && sy && sp){
-        currentPeriod = sp;
-        usePage1Id = 'page1_' + sy + '_' + String(sm).padStart(2,'0') + '_P' + sp;
-        usePage2Id = 'page2_' + sy + '_' + String(sm).padStart(2,'0') + '_P' + sp;
-      } else {
-        const now = new Date();
-        const m = now.getMonth() + 1;
-        const y = now.getFullYear();
-        usePage1Id = 'page1_' + y + '_' + String(m).padStart(2,'0') + '_P' + currentPeriod;
-        usePage2Id = 'page2_' + y + '_' + String(m).padStart(2,'0') + '_P' + currentPeriod;
-      }
-      try {
-        const snap1 = await db.collection('meal_tables').doc(usePage1Id).get();
-        if(snap1.exists) data1 = snap1.data();
-      } catch(e) { /* ignore */ }
-      try {
-        const snap2 = await db.collection('meal_tables').doc(usePage2Id).get();
-        if(snap2.exists) data2 = snap2.data();
-      } catch(e) { /* ignore */ }
-      if(!data1){
-        const raw1 = localStorage.getItem('sheet_data');
-        if(raw1){
-          const all1 = JSON.parse(raw1);
-          const pid1 = usePage1Id || ('page1_' + new Date().getFullYear() + '_' + String(new Date().getMonth()+1).padStart(2,'0') + '_P' + currentPeriod);
-          data1 = all1[pid1] || null;
+    function setInvoiceData(data) {
+      if (!data?.items) return;
+      data.items.forEach(item => {
+        const tr = document.querySelector(`#invoiceBody tr[data-item-id="${item.id}"]`);
+        if (tr) {
+          tr.querySelector('.desc').textContent = item.label;
+          tr.querySelector('.qty').textContent = item.qty;
+          tr.querySelector('.price').textContent = item.price;
+          tr.querySelector('.total').textContent = item.total.toFixed(2);
         }
+      });
+      if (data.totals) {
+        document.getElementById('totalQty').textContent = data.totals.qty;
+        document.getElementById('totalAmount').textContent = data.totals.amount.toFixed(2);
       }
-      if(!data2){
-        const raw2 = localStorage.getItem('sheet2_data');
-        if(raw2){
-          const all2 = JSON.parse(raw2);
-          const pid2 = usePage2Id || ('page2_' + new Date().getFullYear() + '_' + String(new Date().getMonth()+1).padStart(2,'0') + '_P' + currentPeriod);
-          data2 = all2[pid2] || null;
-        }
-      }
-      if(!data1 && !data2){ if(!silent) setStatus('⚠️ لا توجد بيانات في الصفحتين 1 و 2'); else setStatus('جاهز (لا توجد بيانات)'); return; }
-      initDefaultRows();
-      if(data1){
-        const cols1 = 'ABCDEFGHIJKLMNOPQRSTUV';
-        for(let r=0;r<9;r++){
-          const rowIdx = r;
-          const colKey = cols1[0] + (r+1); // column A for each row
-          const val = data1[colKey] || '0';
-          if(tbody.children[rowIdx]){
-            tbody.children[rowIdx].children[2].textContent = val;
-          }
-        }
-      }
-      if(data2){
-        const cols2 = 'ABCDEFGHIJKL';
-        for(let r=0;r<6;r++){
-          const rowIdx = 9 + r;
-          const colKey = cols2[0] + (r+1); // column A for each row
-          const val = data2[colKey] || '0';
-          if(tbody.children[rowIdx]){
-            tbody.children[rowIdx].children[2].textContent = val;
-          }
-        }
-      }
-      renumber();
+      if (data.period) document.getElementById('invPeriodDisplay').textContent = data.period;
       recalc();
-      if(!silent){ dirty=true; setStatus(`✅ تم الجلب من الصفحتين 1 و 2 (السعر ${KALY_PRICE})`); }
-      else setStatus(`جاهز — تم الجلب من الصفحتين 1 و 2`);
-    }catch(e){ console.error(e); if(!silent) setStatus('❌ فشل جلب البيانات: '+e.message); else setStatus('جاهز (تعذر جلب البيانات تلقائياً)'); }
-  },
-  clear(){
-    if(app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; }
-    if(!confirm('هل تريد مسح جميع البيانات؟')) return;
-    initDefaultRows(); dirty=false; setStatus('تم المسح');
-  },
-  async logout(){
-    if(dirty && !confirm('هناك تعديلات غير محفوظة. هل تريد تسجيل الخروج؟')) return;
-    await auth.signOut();
-    window.location.href = 'auth.html';
-  }
-};
+    }
 
-function applyPermissions(perms, isAdmin){
-  const canEdit = isAdmin || !!perms.edit;
-  const canSave = isAdmin || !!perms.save;
-  app.canEdit = canEdit;
-  app.canSave = canSave;
-  if(!canEdit){
-    tbody.querySelectorAll('td[contenteditable="true"]').forEach(td=>td.removeAttribute('contenteditable'));
-    ['fetchBtn'].forEach(id => {
-      const btn = document.getElementById(id);
-      if(btn){ btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; }
+    // Fetch from page1 (employees) and page2 (kidneyUnits)
+    async function fetchFromPage1AndPage2() {
+      const user = Auth.getUser();
+      if (!user) return UI.showStatus('يجب تسجيل الدخول أولاً', 'error');
+
+      UI.showStatus('جاري جلب البيانات...', 'loading');
+      try {
+        const [page1Data, page2Data] = await Promise.all([
+          Sync.loadOnline('employees', user.uid),
+          Sync.loadOnline('kidneyUnits', user.uid)
+        ]);
+
+        if (!page1Data && !page2Data) throw new Error('لا توجد بيانات في الصفحة 1 أو 2');
+
+        // Sum all depts for each shift across all days
+        let empBreakfast = 0, empLunch = 0, empDinner = 0;
+        let kidBreakfast = 0, kidLunch = 0, kidDinner = 0;
+
+        // Page1: employees - 9 depts × 3 shifts = 27 cols
+        // Each dept has shifts at col offsets: dept0(0,1,2), dept1(3,4,5), etc.
+        if (page1Data) {
+          page1Data.forEach(row => {
+            // Sum breakfast (cols 0,3,6,9,12,15,18,21,24)
+            for (let d = 0; d < 9; d++) {
+              const b = row.find(c => c.col === d * 3);
+              const l = row.find(c => c.col === d * 3 + 1);
+              const di = row.find(c => c.col === d * 3 + 2);
+              if (b) empBreakfast += parseInt(b.value) || 0;
+              if (l) empLunch += parseInt(l.value) || 0;
+              if (di) empDinner += parseInt(di.value) || 0;
+            }
+          });
+        }
+
+        // Page2: kidneyUnits - 9 depts × 3 shifts
+        if (page2Data) {
+          page2Data.forEach(row => {
+            for (let d = 0; d < 9; d++) {
+              const b = row.find(c => c.col === d * 3);
+              const l = row.find(c => c.col === d * 3 + 1);
+              const di = row.find(c => c.col === d * 3 + 2);
+              if (b) kidBreakfast += parseInt(b.value) || 0;
+              if (l) kidLunch += parseInt(l.value) || 0;
+              if (di) kidDinner += parseInt(di.value) || 0;
+            }
+          });
+        }
+
+        // Populate
+        const tbody = document.getElementById('invoiceBody');
+        const rows = tbody.querySelectorAll('tr');
+        if (rows[0]) rows[0].querySelector('.qty').textContent = empBreakfast;
+        if (rows[1]) rows[1].querySelector('.qty').textContent = empLunch;
+        if (rows[2]) rows[2].querySelector('.qty').textContent = empDinner;
+        if (rows[3]) rows[3].querySelector('.qty').textContent = kidBreakfast;
+        if (rows[4]) rows[4].querySelector('.qty').textContent = kidLunch;
+        if (rows[5]) rows[5].querySelector('.qty').textContent = kidDinner;
+
+        const today = new Date();
+        const period = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+        document.getElementById('invPeriodDisplay').textContent = period;
+
+        recalc();
+        UI.showStatus('تم جلب الإجماليات من الصفحة 1 و 2', 'success');
+      } catch (e) {
+        console.error(e);
+        UI.showStatus('فشل الجلب: ' + e.message, 'error');
+      }
+    }
+
+    async function saveOnline() {
+      const user = Auth.getUser();
+      if (!user) return UI.showStatus('يجب تسجيل الدخول أولاً', 'error');
+      UI.showStatus('جاري الحفظ...', 'loading');
+      try {
+        const data = getInvoiceData();
+        await Sync.saveInvoice(PAGE_ID, data, user.uid);
+        Store.set(PAGE_ID, data);
+        UI.showStatus('تم الحفظ', 'success');
+      } catch (e) {
+        console.error(e);
+        UI.showStatus('فشل الحفظ: ' + e.message, 'error');
+      }
+    }
+
+    async function loadOnline() {
+      const user = Auth.getUser();
+      if (!user) return UI.showStatus('يجب تسجيل الدخول أولاً', 'error');
+      UI.showStatus('جاري التحميل...', 'loading');
+      try {
+        const data = await Sync.loadInvoice(PAGE_ID, user.uid);
+        if (data) {
+          setInvoiceData(data);
+          Store.set(PAGE_ID, data);
+          UI.showStatus('تم التحميل', 'success');
+        } else {
+          UI.showStatus('لا توجد بيانات محفوظة', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        UI.showStatus('فشل التحميل: ' + e.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildInvoice();
+      attachAutoRecalc();
+
+      const local = Store.get(PAGE_ID);
+      if (local) setInvoiceData(local);
+
+      document.getElementById('saveOnlineBtn').onclick = saveOnline;
+      document.getElementById('loadOnlineBtn').onclick = loadOnline;
+      document.getElementById('fetchBtn').onclick = fetchFromPage1AndPage2;
+      document.getElementById('printBtn').onclick = () => window.print();
+      document.getElementById('logoutBtn').onclick = async () => {
+        await Auth.signOut();
+        window.location.href = 'auth.html';
+      };
+
+      const today = new Date();
+      const period = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+      document.getElementById('invPeriodDisplay').textContent = period;
     });
-  }
-  if(!canSave){
-    const saveBtn = document.getElementById('saveOnlineBtn');
-    if(saveBtn){ saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; saveBtn.style.cursor = 'not-allowed'; }
-  }
-}
-</script>
+  </script>
 </body>
 </html>

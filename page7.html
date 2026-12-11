@@ -1,60 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بيان فاتورة - كلى تأمين | مستشفى أجا المركزي</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-serif;background:#f4f6f8;color:#1a1a1a;direction:rtl}
-.invoice-page{width:100%;min-height:100vh;padding:14px}
-.invoice-header{border-bottom:3px solid #0d47a1;padding:12px 10px 14px;margin-bottom:16px;background:#fff}
-.inv-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;direction:ltr}
-.inv-logo{display:flex;align-items:center;gap:10px}
-.inv-logo img{width:56px;height:56px;object-fit:contain;border:1px solid #c4c7c5;border-radius:6px;background:#fff}
-.inv-logo-text{font-size:12pt;font-weight:800;color:#0d47a1;line-height:1.2}
-.inv-agency{font-size:12pt;font-weight:800;color:#0d47a1;line-height:1.3;max-width:45%}
-.inv-doc-title{font-size:22pt;font-weight:900;color:#0d47a1;margin:0 0 4px;text-align:center}
-.inv-period{font-size:12pt;color:#333;margin:0 0 8px;text-align:center}
-.inv-hospital{font-size:14pt;font-weight:800;color:#0d47a1;margin:0 0 2px;text-align:center}
-.inv-service{font-size:11.5pt;color:#333;margin:0 0 8px;text-align:center}
-.inv-meta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:11pt;color:#444}
-.inv-meta b{color:#0d47a1}
-.toolbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0 6px;padding:10px;background:#fff;border:1px solid #c4c7c5;border-radius:8px}
-.btn{padding:7px 14px;border:1px solid #c4c7c5;border-radius:6px;background:#fff;color:#1a73e8;font-weight:700;cursor:pointer;font-size:12px}
-.btn:hover{background:#e8f0fe}
-.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
-.btn.cloud{background:#e8f5e9;color:#2e7d32;border-color:#c8e6c9}
-.btn.danger{color:#c62828}
-.status{margin:6px 0 10px;font-size:12px;color:#555;text-align:center;min-height:18px}
-.invoice-table{border-collapse:collapse;width:100%;min-width:640px;background:#fff;margin:0 auto}
-.invoice-table th, .invoice-table td{border:1px solid #444;padding:8px 6px;text-align:center;vertical-align:middle;font-size:11pt}
-.invoice-table th{background:#e9eef6;font-weight:800;color:#0d47a1}
-.invoice-table td{background:#fff}
-.invoice-table td[contenteditable="true"]:focus{outline:2px solid #1a73e8;background:#e8f0fe}
-.invoice-table td.desc{text-align:right;padding-right:10px}
-.invoice-table td.num{direction:ltr}
-.invoice-table tr.total-row td{background:#d9e2f3;font-weight:800}
-.invoice-table .auto-cell{background:#f1f8e9;font-weight:800;color:#1b5e20}
-.note{margin-top:8px;font-size:11px;color:#666;text-align:center}
-.signature{display:flex;gap:40px;justify-content:center;margin-top:26px;font-size:11pt;color:#333}
-.sign-box{border-top:1px solid #333;width:220px;text-align:center;padding-top:6px}
-.sign-box b{display:block;color:#0d47a1}
-.stamp{border:2px solid #0d47a1;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:14px auto 0;font-size:10pt;color:#0d47a1;font-weight:700;padding:4px;line-height:1.4}
-.footer{margin-top:24px;padding:14px 10px;text-align:center;font-size:10pt;color:#444;border-top:1px solid #c4c7c5}
-.footer .dev{font-size:9pt;color:#666;direction:ltr;unicode-bidi:embed}
-@media print{
-  .invoice-page{padding:0}
-  .toolbar,.status,.note{display:none!important}
-  body{background:#fff}
-  .invoice-header{border-bottom:2px solid #000}
-  .invoice-table{min-width:0;width:100%}
-  .invoice-table th,.invoice-table td{padding:5px 4px;font-size:10pt}
-  .signature{display:none}
-  .stamp{display:none}
-  .footer{margin-top:0}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>بيان فاتورة - كلى تأمين | مستشفى أجا المركزي</title>
 </head>
 <body>
   <div class="invoice-page">
@@ -62,7 +14,6 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
       <div class="inv-topbar">
         <div class="inv-logo">
           <img src="logo.png" alt="شعار مستشفى أجا المركزي" onerror="this.style.display='none'">
-          <div class="inv-logo-text">مستشفى أجا المركزي</div>
         </div>
         <div class="inv-agency">
           <div>وزارة الصحة والسكان</div>
@@ -72,14 +23,21 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
       </div>
       <div class="inv-doc-title">بيان فاتورة</div>
       <div class="inv-period" id="invPeriodDisplay"></div>
+      <div class="inv-hospital">مستشفى أجا المركزي</div>
+      <div class="inv-service">كلى تأمين</div>
+      <div class="inv-meta">
+        <span><b>القسم:</b> الكلى</span>
+        <span><b>النوع:</b> تأمين</span>
+        <span><b>الفترة:</b> <span id="periodMeta"></span></span>
+      </div>
     </div>
 
-    <div class="toolbar">
-      <button class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁ حفظ أونلاين</button>
-      <button class="btn cloud" onclick="app.loadOnline()">☁ تحميل أونلاين</button>
-      <button class="btn primary" id="fetchBtn" onclick="app.fetchKalyTameenTotal()">↻ جلب إجماليات كلى تأمين</button>
-      <button class="btn" onclick="window.print()">طباعة / PDF</button>
-      <button class="btn" id="logoutBtn" onclick="app.logout()">تسجيل الخروج</button>
+    <div class="toolbar invoice-toolbar">
+      <button class="btn cloud" id="saveOnlineBtn">☁ حفظ أونلاين</button>
+      <button class="btn cloud" id="loadOnlineBtn">☁ تحميل أونلاين</button>
+      <button class="btn primary" id="fetchBtn">↻ جلب إجماليات كلى تأمين</button>
+      <button class="btn" id="printBtn">🖨 طباعة / PDF</button>
+      <button class="btn danger" id="logoutBtn">تسجيل الخروج</button>
     </div>
 
     <div id="status" class="status">جاري التحميل...</div>
@@ -101,374 +59,233 @@ html,body{margin:0;padding:0;font-family:"Segoe UI","Amiri",Tahoma,Arial,sans-se
           <th>الإجمالي</th>
         </tr>
       </thead>
-      <tbody id="tbody"></tbody>
+      <tbody id="invoiceBody"></tbody>
       <tfoot>
         <tr class="total-row">
-          <td colspan="4" style="text-align:left;padding-left:16px">الإجمالي</td>
-          <td id="grandTotal" class="num">0</td>
+          <td colspan="2" class="desc"><strong>الإجمالي العام</strong></td>
+          <td class="num auto-cell" id="totalQty">0</td>
+          <td class="num"></td>
+          <td class="num auto-cell" id="totalAmount">0</td>
         </tr>
       </tfoot>
     </table>
 
-    <div class="note">يتم جلب إجمالي "كلى تأمين" تلقائياً من صفحة جدول الكلى والوحدات (page2، أعمدة D/E/F، الصفوف 1-16). يمكنك تعديل أي خلية يدوياً.</div>
+    <div class="note">يتم احتساب الإجمالي تلقائياً (الكمية × السعر)</div>
 
-    <div class="footer">
-      <div>مستشفى أجا المركزي | AL-Moatsem Bellah Mohammed</div>
-      <div class="dev">Developed by: Al-Moatsem Bellah Mohammed</div>
-      <div>جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span></div>
+    <div class="signature">
+      <div class="sign-box"><b>مدير التغذية</b><br>التوقيع: _______________</div>
+      <div class="sign-box"><b>مدير المستشفى</b><br>التوقيع: _______________</div>
     </div>
+
+    <div class="stamp">ختم المستشفى</div>
+
+    <footer class="footer">
+      <div>مستشفى أجا المركزي - قسم التغذية</div>
+      <div class="dev" dir="ltr">Developed by AGA Team</div>
+    </footer>
   </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
-  authDomain: "agahospital-ba7d1.firebaseapp.com",
-  projectId: "agahospital-ba7d1",
-  storageBucket: "agahospital-ba7d1.firebasestorage.app",
-  messagingSenderId: "173841586038",
-  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
-  measurementId: "G-TE0Y8DZENP"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const CURRENT_PAGE = 'page7';
-const STORAGE_KEY = 'aga_page7_kaly_tameen_data';
-let currentPeriod = 1;
-function periodId(){
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const year = now.getFullYear();
-  return 'page7_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
-}
+  <div id="loading" aria-hidden="true">جارٍ التحميل...</div>
 
-const tbody = document.getElementById('tbody');
-const statusEl = document.getElementById('status');
-const grandTotalEl = document.getElementById('grandTotal');
-let dirty = false;
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
 
-document.getElementById('currentYear').textContent = new Date().getFullYear();
-function setStatus(m){ statusEl.textContent = m; }
-function updatePeriodDisplay(month, year, period){
-  const el = document.getElementById('invPeriodDisplay');
-  if(!el) return;
-  if(!month||!year){ el.textContent = ''; return; }
-  const start = period === 1 ? 1 : 16;
-  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  el.textContent = 'الفترة من ' + start + '/' + month + '/' + year + ' إلى ' + end + '/' + month + '/' + year;
-}
+  <script type="module" src="/src/js/main.js"></script>
 
-auth.onAuthStateChanged(async (user) => {
-  if (!user) {
-    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
-    return;
-  }
-  try {
-    const userDoc = await db.collection('users').doc(user.uid).get();
-    if (!userDoc.exists) { await auth.signOut(); window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`; return; }
-    const data = userDoc.data();
-    if (data.status === 'disabled') { await auth.signOut(); alert('الحساب معطل من قبل المسؤول'); window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`; return; }
-    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
-    const isAdmin = data.role === 'admin';
-    if (!perms.view && !isAdmin) {
-      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
-      return;
-    }
-    initDefaultRows();
-    app.loadLocalSilent();
-    const urlParams = new URLSearchParams(window.location.search);
-    const autoFetch = urlParams.get('autoFetch') === '1' || sessionStorage.getItem('autoFetchPage') === 'page7';
-    if(autoFetch){
-      const sm = Number(sessionStorage.getItem('autoFetchMonth'));
-      const sy = Number(sessionStorage.getItem('autoFetchYear'));
-      const sp = Number(sessionStorage.getItem('autoFetchPeriod'));
-      sessionStorage.removeItem('autoFetchPage');
-      sessionStorage.removeItem('autoFetchPeriod');
-      sessionStorage.removeItem('autoFetchMonth');
-      sessionStorage.removeItem('autoFetchYear');
-      await app.fetchKalyTameenTotal(false, sm, sy, sp);
-      updatePeriodDisplay(sm, sy, sp);
-    } else {
-      await app.fetchKalyTameenTotal(true);
-    }
-    applyPermissions(perms, isAdmin);
-  } catch (e) {
-    console.error(e);
-    setStatus('حدث خطأ أثناء التحميل: ' + e.message);
-    initDefaultRows();
-  }
-});
+  <script type="module">
+    import { AGA } from '/src/js/shared.js';
 
-function makeCell(tag, text, cls, editable){
-  const el = document.createElement(tag);
-  if (cls) el.className = cls;
-  el.textContent = text ?? '';
-  if (editable) { el.contentEditable = 'true'; el.spellcheck = false; }
-  return el;
-}
+    const { Auth, Store, Sync, UI } = AGA;
 
-function renumber(){
-  Array.from(tbody.querySelectorAll('tr')).forEach((tr,i)=>{ tr.children[0].textContent = String(i+1); });
-}
+    const PAGE_ID = 'kidneyInsuranceInvoice';
+    const SHEET_SELECTOR = '#sheet';
 
-function toNum(v){ const n = parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return Number.isNaN(n)?0:n; }
-function fmt(n){ return Number.isFinite(n) ? (Math.round(n*100)/100).toString() : '0'; }
+    const INVOICE_ITEMS = [
+      { id: 'breakfast', label: 'وجبة فطار', defaultPrice: 0 },
+      { id: 'lunch', label: 'وجبة غداء', defaultPrice: 0 },
+      { id: 'dinner', label: 'وجبة عشاء', defaultPrice: 0 },
+      { id: 'snacks', label: 'وجبات خفيفة', defaultPrice: 0 },
+      { id: 'special', label: 'وجبات خاصة', defaultPrice: 0 },
+      { id: 'other', label: 'أخرى', defaultPrice: 0 }
+    ];
 
-function recalc(){
-  let sum = 0;
-  Array.from(tbody.querySelectorAll('tr')).forEach(tr=>{
-    const qty = toNum(tr.children[2].textContent);
-    const price = toNum(tr.children[3].textContent);
-    const total = qty * price;
-    tr.children[4].textContent = fmt(total);
-    sum += total;
-  });
-  grandTotalEl.textContent = fmt(sum);
-}
-
-function attachRowEvents(tr){
-  [1,2,3].forEach(i=>{
-    const td = tr.children[i];
-    td.addEventListener('input', ()=>{ dirty=true; recalc(); setStatus('تم التعديل - لم يتم الحفظ بعد'); });
-    td.addEventListener('keydown', e=>{
-      if(e.key==='Tab' || e.key==='+'){
-        e.preventDefault();
-        const cells = Array.from(tbody.querySelectorAll('td[contenteditable="true"]'));
-        const idx = cells.indexOf(td);
-        const next = cells[idx+1];
-        if(next){ next.focus(); const s=window.getSelection(); if(s) s.selectAllChildren(next); }
-      }
-    });
-  });
-  tr.children[2].addEventListener('dblclick', ()=>{ const s=window.getSelection(); if(s) s.selectAllChildren(tr.children[2]); });
-  tr.children[3].addEventListener('dblclick', ()=>{ const s=window.getSelection(); if(s) s.selectAllChildren(tr.children[3]); });
-}
-
-function addRow(desc='', qty='', price='', editable=true){
-  const tr = document.createElement('tr');
-  tr.appendChild(makeCell('td', String(tbody.children.length+1), 'num', false));
-  tr.appendChild(makeCell('td', desc, 'desc', editable));
-  tr.appendChild(makeCell('td', qty, 'num', editable));
-  tr.appendChild(makeCell('td', price, 'num', editable));
-  tr.appendChild(makeCell('td', '0', 'num', false));
-  tr.children[4].classList.add('auto-cell');
-  tbody.appendChild(tr);
-  attachRowEvents(tr);
-  recalc();
-  return tr;
-}
-
-const KALY_SHIFTS = [
-  { col: 'D', name: 'كلى تأمين - شفت أول' },
-  { col: 'E', name: 'كلى تأمين - شفت ثاني' },
-  { col: 'F', name: 'كلى تأمين - شفت ثالث' }
-];
-const KALY_PRICE = 90;
-
-function initDefaultRows(){
-  tbody.innerHTML='';
-  KALY_SHIFTS.forEach(s => addRow(s.name, '0', String(KALY_PRICE), true));
-}
-
-function serialize(){
-  return {
-    rows: Array.from(tbody.querySelectorAll('tr')).map(tr=>({
-      desc: tr.children[1].textContent.trim(),
-      qty: tr.children[2].textContent.trim(),
-      price: tr.children[3].textContent.trim()
-    }))
-  };
-}
-
-function findRowByName(name){
-  return Array.from(tbody.querySelectorAll('tr')).find(tr => (tr.children[1].textContent||'').trim() === name);
-}
-
-function applyData(data){
-  const rows = Array.isArray(data?.rows) ? data.rows : [];
-  tbody.innerHTML='';
-  if(rows.length===0){ initDefaultRows(); return; }
-  rows.forEach(r=> addRow(r.desc||'', r.qty||'', r.price||'', app.canEdit !== false));
-  const oldCombined = Array.from(tbody.querySelectorAll('tr')).find(tr => (tr.children[1].textContent||'').trim() === 'كلى تأمين');
-  const missing = KALY_SHIFTS.filter(s => !findRowByName(s.name));
-  if(missing.length){
-    const anchor = tbody.firstChild;
-    if(oldCombined){
-      const combinedQty = oldCombined.children[2].textContent.trim() || '0';
-      const combinedPrice = oldCombined.children[3].textContent.trim() || String(KALY_PRICE);
-      oldCombined.remove();
-      KALY_SHIFTS.forEach((s, idx) => {
-        if(!findRowByName(s.name)){
-          const tr = addRow(s.name, idx===0 ? combinedQty : '0', (combinedPrice && toNum(combinedPrice)!==0) ? combinedPrice : String(KALY_PRICE), app.canEdit !== false);
-          tbody.insertBefore(tr, tbody.querySelectorAll('tr')[idx] || null);
-        }
-      });
-    } else {
-      KALY_SHIFTS.forEach((s, idx) => {
-        if(!findRowByName(s.name)){
-          const tr = addRow(s.name,'0',String(KALY_PRICE), app.canEdit !== false);
-          tbody.insertBefore(tr, tbody.querySelectorAll('tr')[idx] || null);
-        }
+    function buildInvoice() {
+      const tbody = document.getElementById('invoiceBody');
+      INVOICE_ITEMS.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.dataset.itemId = item.id;
+        tr.innerHTML = `
+          <td class="num">${i + 1}</td>
+          <td class="desc" contenteditable="true">${item.label}</td>
+          <td class="num qty" contenteditable="true" inputmode="numeric">0</td>
+          <td class="num price" contenteditable="true" inputmode="decimal">${item.defaultPrice}</td>
+          <td class="num total auto-cell">0</td>
+        `;
+        tbody.appendChild(tr);
       });
     }
-    renumber();
-    recalc();
-  }
-}
 
-function computeKalyShiftTotalsFromPage2Data(data){
-  const totals = {};
-  KALY_SHIFTS.forEach(s => { totals[s.col] = 0; });
-  for(let r=1;r<=16;r++){
-    KALY_SHIFTS.forEach(s => {
-      const key = `${s.col}${r}`;
-      const val = parseFloat(String(data?.[key] ?? '').replace(/[^0-9.\-]/g,''));
-      if(!Number.isNaN(val)) totals[s.col] += val;
-    });
-  }
-  return totals;
-}
-
-const app = {
-  canEdit: true,
-  canSave: true,
-  addRow(){ if(app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; } addRow('', '', String(KALY_PRICE), true); setStatus('تمت إضافة صف'); },
-  save(){
-    try{
-      let all={};
-      try{ all=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); }catch(e){ all={}; }
-      all[periodId()]=serialize();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-      dirty=false; setStatus('تم الحفظ محلياً للفترة ' + periodId());
-    }
-    catch(e){ setStatus('فشل الحفظ المحلي: '+e.message); }
-  },
-  load(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(!raw){ setStatus('لا توجد بيانات محفوظة محلياً'); return; }
-      const all=JSON.parse(raw);
-      const data=all[periodId()];
-      if(!data){ setStatus('لا توجد بيانات محلية لهذه الفترة: ' + periodId()); return; }
-      applyData(data); dirty=false; recalc(); setStatus('تم تحميل البيانات المحلية للفترة ' + periodId());
-    }catch(e){ setStatus('فشل التحميل المحلي: '+e.message); }
-  },
-  loadLocalSilent(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){ const all=JSON.parse(raw); const data=all[periodId()]; if(data){ applyData(data); recalc(); } }
-    }catch(e){ /* ignore */ }
-  },
-
-  async saveOnline(){
-    if(app.canSave === false){ setStatus('غير مسموح لك بحفظ بيانات هذه الصفحة'); return; }
-    try{
-      setStatus('جاري الحفظ أونلاين...');
-      const data = serialize();
-const now = new Date();
-      const month = now.getMonth() + 1;
-      const year = now.getFullYear();
-      data._meta = { period: currentPeriod, month: month, year: year, savedAt: new Date().toISOString() };
-await db.collection('meal_tables').doc(`page7_${periodId()}`).set(data);
-      dirty=false; setStatus('✅ تم الحفظ أونلاين بنجاح');
-    }catch(e){ console.error(e); setStatus('❌ فشل الحفظ أونلاين: '+e.message); }
-  },
-  async loadOnline(){
-    try{
-      setStatus('جاري التحميل أونلاين...');
-      const snap = await db.collection('meal_tables').doc(`page7_${periodId()}`).get();
-      if(snap.exists){ applyData(snap.data()); recalc(); dirty=false; setStatus('✅ تم التحميل أونلاين بنجاح'); }
-      else { setStatus('⚠️ لا توجد بيانات محفوظة أونلاين لهذه الصفحة'); }
-    }catch(e){ console.error(e); setStatus('❌ فشل التحميل أونلاين: '+e.message); }
-  },
-  async fetchKalyTameenTotal(silent, sm=null, sy=null, sp=null){
-    if(!silent && app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; }
-    try{
-      if(!silent) setStatus('جاري جلب إجماليات كلى تأمين (3 شفتات) من صفحة الكلى والوحدات...');
-      let data = null;
-      let usePeriodId = null;
-      if(sm && sy && sp){
-        currentPeriod = sp;
-        usePeriodId = 'page2_' + sy + '_' + String(sm).padStart(2,'0') + '_P' + sp;
-        updatePeriodDisplay(sm, sy, sp);
-      } else {
-        const now = new Date();
-        const m = now.getMonth() + 1;
-        const y = now.getFullYear();
-        usePeriodId = 'page2_' + y + '_' + String(m).padStart(2,'0') + '_P' + currentPeriod;
-      }
-      try {
-        const snap = await db.collection('meal_tables').doc(usePeriodId).get();
-        if(snap.exists) data = snap.data();
-      } catch(e) { /* ignore online error, fallback below */ }
-      if(!data){
-        try {
-          const snap = await db.collection('meal_tables').doc('page2').get();
-          if(snap.exists) data = snap.data();
-        } catch(e) { /* ignore */ }
-      }
-      if(!data){
-        const now = new Date();
-        const raw = localStorage.getItem('sheet2_data');
-        if(raw){
-          const all = JSON.parse(raw);
-          const pid = usePeriodId || ('page2_' + now.getFullYear() + '_' + String(now.getMonth() + 1).padStart(2,'0') + '_P' + currentPeriod);
-          data = all[pid] || null;
-        }
-      }
-      if(!data){ if(!silent) setStatus('⚠️ لا توجد بيانات محفوظة لصفحة الكلى والوحدات (page2)'); else setStatus('جاهز (لا توجد بيانات كلى تأمين بعد)'); return; }
-      const totals = computeKalyShiftTotalsFromPage2Data(data);
-      const oldCombined = Array.from(tbody.querySelectorAll('tr')).find(tr => (tr.children[1].textContent||'').trim() === 'كلى تأمين');
-      if(oldCombined) oldCombined.remove();
-      KALY_SHIFTS.forEach((s, idx) => {
-        let row = findRowByName(s.name);
-        if(!row){
-          row = addRow(s.name, '0', String(KALY_PRICE), app.canEdit !== false);
-          const ref = tbody.querySelectorAll('tr')[idx];
-          if(ref && ref !== row) tbody.insertBefore(row, ref); else tbody.appendChild(row);
-        }
-        row.children[2].textContent = fmt(totals[s.col]);
-        row.children[3].textContent = String(KALY_PRICE);
+    function recalc() {
+      let grandQty = 0, grandTotal = 0;
+      document.querySelectorAll('#invoiceBody tr').forEach(tr => {
+        const qty = parseFloat(tr.querySelector('.qty').textContent) || 0;
+        const price = parseFloat(tr.querySelector('.price').textContent) || 0;
+        const total = qty * price;
+        tr.querySelector('.total').textContent = total.toFixed(2);
+        grandQty += qty;
+        grandTotal += total;
       });
-      renumber();
+      document.getElementById('totalQty').textContent = grandQty;
+      document.getElementById('totalAmount').textContent = grandTotal.toFixed(2);
+    }
+
+    function attachAutoRecalc() {
+      const tbody = document.getElementById('invoiceBody');
+      tbody.addEventListener('input', e => {
+        if (e.target.matches('.qty, .price')) recalc();
+      });
+    }
+
+    function getInvoiceData() {
+      const items = [];
+      document.querySelectorAll('#invoiceBody tr').forEach(tr => {
+        items.push({
+          id: tr.dataset.itemId,
+          label: tr.querySelector('.desc').textContent.trim(),
+          qty: parseFloat(tr.querySelector('.qty').textContent) || 0,
+          price: parseFloat(tr.querySelector('.price').textContent) || 0,
+          total: parseFloat(tr.querySelector('.total').textContent) || 0
+        });
+      });
+      return {
+        items,
+        totals: {
+          qty: parseFloat(document.getElementById('totalQty').textContent) || 0,
+          amount: parseFloat(document.getElementById('totalAmount').textContent) || 0
+        },
+        period: document.getElementById('invPeriodDisplay').textContent,
+        generatedAt: new Date().toISOString()
+      };
+    }
+
+    function setInvoiceData(data) {
+      if (!data?.items) return;
+      data.items.forEach((item, i) => {
+        const tr = document.querySelector(`#invoiceBody tr[data-item-id="${item.id}"]`);
+        if (tr) {
+          tr.querySelector('.desc').textContent = item.label;
+          tr.querySelector('.qty').textContent = item.qty;
+          tr.querySelector('.price').textContent = item.price;
+          tr.querySelector('.total').textContent = item.total.toFixed(2);
+        }
+      });
+      if (data.totals) {
+        document.getElementById('totalQty').textContent = data.totals.qty;
+        document.getElementById('totalAmount').textContent = data.totals.amount.toFixed(2);
+      }
+      if (data.period) {
+        document.getElementById('invPeriodDisplay').textContent = data.period;
+        document.getElementById('periodMeta').textContent = data.period;
+      }
       recalc();
-      const summary = KALY_SHIFTS.map(s => `${s.name.replace('كلى تأمين - ','')}: ${fmt(totals[s.col])}`).join(' | ');
-      if(!silent){ dirty=true; setStatus(`✅ تم الجلب — ${summary} (السعر ${KALY_PRICE})`); }
-      else setStatus(`جاهز — ${summary}`);
-    }catch(e){ console.error(e); if(!silent) setStatus('❌ فشل جلب إجماليات كلى تأمين: '+e.message); else setStatus('جاهز (تعذر جلب إجماليات كلى تأمين تلقائياً)'); }
-  },
-  clear(){
-    if(app.canEdit === false){ setStatus('غير مسموح لك بتعديل هذه الصفحة'); return; }
-    if(!confirm('هل تريد مسح جميع البيانات؟')) return;
-    initDefaultRows(); dirty=false; setStatus('تم المسح');
-  },
-  async logout(){
-    if(dirty && !confirm('هناك تعديلات غير محفوظة. هل تريد تسجيل الخروج؟')) return;
-    await auth.signOut();
-    window.location.href = 'auth.html';
-  }
-};
+    }
 
-function applyPermissions(perms, isAdmin){
-  const canEdit = isAdmin || !!perms.edit;
-  const canSave = isAdmin || !!perms.save;
-  app.canEdit = canEdit;
-  app.canSave = canSave;
-  if(!canEdit){
-    tbody.querySelectorAll('td[contenteditable="true"]').forEach(td=>td.removeAttribute('contenteditable'));
-    ['fetchBtn'].forEach(id => {
-      const btn = document.getElementById(id);
-      if(btn){ btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; }
+    // Fetch totals from page4 (insurancePatients) - kidney dept
+    async function fetchKalyInsuranceTotal() {
+      const user = Auth.getUser();
+      if (!user) return UI.showStatus('يجب تسجيل الدخول أولاً', 'error');
+
+      UI.showStatus('جاري جلب البيانات...', 'loading');
+      try {
+        const page4Data = await Sync.loadOnline('insurancePatients', user.uid);
+        if (!page4Data) throw new Error('لا توجد بيانات في صفحة التأمين');
+
+        // Calculate kidney totals (first dept = renal, 3 shifts)
+        let breakfast = 0, lunch = 0, dinner = 0;
+        page4Data.forEach(row => {
+          const b = row.find(c => c.col === 0);
+          const l = row.find(c => c.col === 1);
+          const d = row.find(c => c.col === 2);
+          if (b) breakfast += parseInt(b.value) || 0;
+          if (l) lunch += parseInt(l.value) || 0;
+          if (d) dinner += parseInt(d.value) || 0;
+        });
+
+        const tbody = document.getElementById('invoiceBody');
+        const rows = tbody.querySelectorAll('tr');
+        if (rows[0]) rows[0].querySelector('.qty').textContent = breakfast;
+        if (rows[1]) rows[1].querySelector('.qty').textContent = lunch;
+        if (rows[2]) rows[2].querySelector('.qty').textContent = dinner;
+
+        const today = new Date();
+        const period = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+        document.getElementById('invPeriodDisplay').textContent = period;
+        document.getElementById('periodMeta').textContent = period;
+
+        recalc();
+        UI.showStatus('تم جلب الإجماليات', 'success');
+      } catch (e) {
+        console.error(e);
+        UI.showStatus('فشل الجلب: ' + e.message, 'error');
+      }
+    }
+
+    async function saveOnline() {
+      const user = Auth.getUser();
+      if (!user) return UI.showStatus('يجب تسجيل الدخول أولاً', 'error');
+      UI.showStatus('جاري الحفظ...', 'loading');
+      try {
+        const data = getInvoiceData();
+        await Sync.saveInvoice(PAGE_ID, data, user.uid);
+        Store.set(PAGE_ID, data);
+        UI.showStatus('تم الحفظ', 'success');
+      } catch (e) {
+        console.error(e);
+        UI.showStatus('فشل الحفظ: ' + e.message, 'error');
+      }
+    }
+
+    async function loadOnline() {
+      const user = Auth.getUser();
+      if (!user) return UI.showStatus('يجب تسجيل الدخول أولاً', 'error');
+      UI.showStatus('جاري التحميل...', 'loading');
+      try {
+        const data = await Sync.loadInvoice(PAGE_ID, user.uid);
+        if (data) {
+          setInvoiceData(data);
+          Store.set(PAGE_ID, data);
+          UI.showStatus('تم التحميل', 'success');
+        } else {
+          UI.showStatus('لا توجد بيانات محفوظة', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        UI.showStatus('فشل التحميل: ' + e.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildInvoice();
+      attachAutoRecalc();
+
+      const local = Store.get(PAGE_ID);
+      if (local) setInvoiceData(local);
+
+      document.getElementById('saveOnlineBtn').onclick = saveOnline;
+      document.getElementById('loadOnlineBtn').onclick = loadOnline;
+      document.getElementById('fetchBtn').onclick = fetchKalyInsuranceTotal;
+      document.getElementById('printBtn').onclick = () => window.print();
+      document.getElementById('logoutBtn').onclick = async () => {
+        await Auth.signOut();
+        window.location.href = 'auth.html';
+      };
+
+      const today = new Date();
+      const period = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+      document.getElementById('invPeriodDisplay').textContent = period;
+      document.getElementById('periodMeta').textContent = period;
     });
-  }
-  if(!canSave){
-    const saveBtn = document.getElementById('saveOnlineBtn');
-    if(saveBtn){ saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; saveBtn.style.cursor = 'not-allowed'; }
-  }
-}
-</script>
+  </script>
 </body>
 </html>
