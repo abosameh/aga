@@ -11,9 +11,12 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 13px; background: #fff; color: #1f1f1f; overflow: auto; direction: rtl; }
 .app { padding: 20px 20px 0; max-width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
-.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; direction: ltr; }
-.header-logo { margin-bottom: 0; }
-.header-logo img { max-height: 120px; max-width: 100%; object-fit: contain; }
+
+/* Header: no logo, new org name + subtitle */
+.header-top { text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #1565c0; }
+.header-top .org-name { font-size: 20px; font-weight: 800; color: #0d47a1; margin-bottom: 4px; }
+.header-top .sheet-subtitle { font-size: 14px; color: #334155; font-weight: 600; }
+
 .title { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 12px; color: #222; }
 .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
 .btn { padding: 6px 12px; border: 1px solid #c4c7c5; background: #f5f5f5; color: #1f1f1f; cursor: pointer; font-size: 13px; border-radius: 3px; }
@@ -35,57 +38,130 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
 .th-col { background: #fff; color: #191919; font-family: "Segoe UI", Tahoma, Arial, sans-serif; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid #72787e; }
 .status { margin-top: 8px; font-size: 12px; color: #555; text-align: center; }
 
-/* ---------- Report Section ---------- */
+/* ---------- Report Section (professional) ---------- */
 .report {
   margin-top: 18px;
-  border: 2px solid #1565c0;
-  border-radius: 6px;
-  overflow: hidden;
   background: #fff;
+  border: 1px solid #b8c6d8;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(13, 71, 161, 0.08);
+  page-break-inside: avoid;
 }
-.report h3 {
-  margin: 0;
-  padding: 8px 12px;
-  background: #1565c0;
+.report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #0d47a1 0%, #1565c0 100%);
   color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  text-align: center;
 }
+.report-header .rh-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.report-header .rh-title .rh-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  font-size: 14px;
+}
+.report-header .rh-meta {
+  font-size: 11px;
+  opacity: 0.92;
+  font-weight: 600;
+}
+.report-body { padding: 0; }
 .report table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+  table-layout: fixed;
 }
-.report th, .report td {
-  border: 1px solid #c4c7c5;
-  padding: 6px 8px;
-  text-align: center;
-  vertical-align: middle;
-}
-.report th {
-  background: #e3ecf7;
+.report thead th {
+  background: #e8f0fe;
   color: #0d47a1;
   font-weight: 800;
-  font-size: 12px;
-}
-.report td.report-name { text-align: right; font-weight: 700; color: #1f1f1f; }
-.report td.report-total { background: #e8f5e9; font-weight: 800; color: #1b5e20; }
-.report .report-note { padding: 6px 12px; font-size: 11px; color: #666; text-align: center; background: #f7f9fc; }
-.report .report-gas td { background: #fff8e1; }
-.report .report-gas td.report-total { background: #ffe082; color: #6d4c00; }
-
-/* Print-report button lives under the report table */
-.report-actions {
-  padding: 10px 12px;
-  background: #f7f9fc;
-  border-top: 1px solid #c4c7c5;
+  font-size: 11.5px;
+  letter-spacing: 0.2px;
+  padding: 9px 8px;
+  border-bottom: 2px solid #1565c0;
   text-align: center;
 }
+.report thead th.col-name { text-align: right; width: 46%; }
+.report thead th.col-qty  { width: 14%; }
+.report thead th.col-price{ width: 14%; }
+.report thead th.col-total{ width: 18%; }
+.report thead th.col-num  { width: 8%; }
 
-@media print { .report-actions { display: none !important; } }
+.report tbody td {
+  padding: 8px;
+  border-bottom: 1px solid #e3eaf3;
+  text-align: center;
+  vertical-align: middle;
+  color: #1f2a3a;
+}
+.report tbody tr:nth-child(even) td { background: #f8fafd; }
+.report tbody tr:hover td { background: #eef4fb; }
+.report tbody td.report-num {
+  font-weight: 700;
+  color: #64748b;
+}
+.report tbody td.report-name {
+  text-align: right;
+  font-weight: 600;
+  color: #0f172a;
+}
+.report tbody td.report-total {
+  font-weight: 800;
+  color: #0d47a1;
+  background: #eaf2fb;
+}
+.report tbody tr.report-gas td.report-name::before {
+  content: "● ";
+  color: #f9a825;
+  font-size: 9px;
+  vertical-align: middle;
+}
+.report tbody tr.report-gas td.report-total {
+  background: #fff7e0;
+  color: #6d4c00;
+}
+.report tfoot td {
+  padding: 10px 12px;
+  font-weight: 800;
+  font-size: 13px;
+  background: #0d47a1;
+  color: #fff;
+  border-top: 2px solid #062e6b;
+}
+.report tfoot td.tf-label { text-align: right; letter-spacing: 0.3px; }
+.report tfoot td.tf-value { text-align: center; font-size: 14px; }
+.report .report-actions {
+  padding: 10px 12px;
+  background: #f5f8fd;
+  border-top: 1px solid #d6e2f0;
+  text-align: center;
+}
+@media print {
+  .report { border-color: #0d47a1; box-shadow: none; }
+  .report-actions { display: none !important; }
+  .report thead th { background: #e8f0fe !important; color: #0d47a1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report tfoot td { background: #0d47a1 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report tbody tr.report-gas td.report-total { background: #fff7e0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 
-/* ---------- Clearer Footer Styles ---------- */
+/* ---------- Footer ---------- */
 .footer {
   margin-top: 24px;
   padding: 20px 10px 24px;
@@ -115,27 +191,23 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
 
 @media print { 
   table.waffle th.th-dept, table.waffle th.th-dept-final { background: #1565c0 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } 
-  .header-logo img { max-height: 70px; }
   .footer { margin-top: 15px; padding: 10px 0; font-size: 11pt; border-top: 2px solid #1565c0; color: #000; }
   .footer .footer-brand { font-size: 12pt; color: #0d47a1; }
   .footer .footer-copy { font-size: 10pt; color: #333; }
 }
 
-.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
+/* Header info (top-right block under org name) */
+.header-info{text-align:center;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="app">
+  <!-- New header: org name + period subtitle, no logo -->
   <div class="header-top">
-    <div class="header-logo">
-        <a href="index.html"><img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'"></a>
-    </div>
-    <div class="header-info">
-        <div>وزارة الصحة والسكان</div>
-        <div>مستشفى أجا المركزي</div>
-        <div>قسم التغذية</div>
-    </div>
-</div>
+    <div class="org-name">جهاز مستقبل مصر للتنمية المستدامة</div>
+    <div class="sheet-subtitle" id="headerSubtitle">بيان فاتورة مستشفى أجا النموذجي عن الفترة: من ١ إلى ١٥</div>
+  </div>
+
   <div class="title" id="sheetTitle">جدول تفريغ وجبات العاملين</div>
   <div class="toolbar">
     <!-- الأزرار المحلية -->
@@ -163,107 +235,133 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
 
   <!-- Report Section -->
   <div class="report" id="report">
-    <h3>تقرير الفطار والعشاء</h3>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:40%">البيان</th>
-          <th>السعر</th>
-          <th>الكمية</th>
-          <th>الإجمالي</th>
-        </tr>
-      </thead>
-      <tbody id="reportBody">
-        <!-- عمال غاز (24 ساعة) — first -->
-        <tr class="report-gas">
-          <td class="report-name">فطار 24 ساعة — عمال غاز</td>
-          <td id="reportPriceGas1">55</td>
-          <td id="reportQtyGas1">0</td>
-          <td class="report-total" id="reportTotalGas1">0</td>
-        </tr>
-        <tr class="report-gas">
-          <td class="report-name">غداء 24 ساعة — عمال غاز</td>
-          <td id="reportPriceGas2">105</td>
-          <td id="reportQtyGas2">0</td>
-          <td class="report-total" id="reportTotalGas2">0</td>
-        </tr>
-        <tr class="report-gas">
-          <td class="report-name">عشاء 24 ساعة — عمال غاز</td>
-          <td id="reportPriceGas3">55</td>
-          <td id="reportQtyGas3">0</td>
-          <td class="report-total" id="reportTotalGas3">0</td>
-        </tr>
+    <div class="report-header">
+      <div class="rh-title">
+        <span class="rh-badge">🍽️</span>
+        <span>تقرير الفطار والعشاء</span>
+      </div>
+      <div class="rh-meta">جهاز مستقبل مصر للتنمية المستدامة</div>
+    </div>
+    <div class="report-body">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num">م</th>
+            <th class="col-name">البيان</th>
+            <th class="col-qty">الكمية</th>
+            <th class="col-price">السعر</th>
+            <th class="col-total">الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody">
+          <!-- عمال غاز (24 ساعة) -->
+          <tr class="report-gas">
+            <td class="report-num">1</td>
+            <td class="report-name">فطار 24 ساعة — عمال غاز</td>
+            <td id="reportQtyGas1">0</td>
+            <td id="reportPriceGas1">55</td>
+            <td class="report-total" id="reportTotalGas1">0</td>
+          </tr>
+          <tr class="report-gas">
+            <td class="report-num">2</td>
+            <td class="report-name">غداء 24 ساعة — عمال غاز</td>
+            <td id="reportQtyGas2">0</td>
+            <td id="reportPriceGas2">105</td>
+            <td class="report-total" id="reportTotalGas2">0</td>
+          </tr>
+          <tr class="report-gas">
+            <td class="report-num">3</td>
+            <td class="report-name">عشاء 24 ساعة — عمال غاز</td>
+            <td id="reportQtyGas3">0</td>
+            <td id="reportPriceGas3">55</td>
+            <td class="report-total" id="reportTotalGas3">0</td>
+          </tr>
 
-        <tr>
-          <td class="report-name">فطار أطباء+تمريض+عمال</td>
-          <td id="reportPrice1">140</td>
-          <td id="reportQty1">0</td>
-          <td class="report-total" id="reportTotal1">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">عشاء أطباء+تمريض+عمال</td>
-          <td id="reportPrice2">105</td>
-          <td id="reportQty2">0</td>
-          <td class="report-total" id="reportTotal2">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">فطار معمل+بنك دم+كاتب استقبال+تخدير</td>
-          <td id="reportPrice3">140</td>
-          <td id="reportQty3">0</td>
-          <td class="report-total" id="reportTotal3">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">عشاء معمل+بنك دم+كاتب استقبال+تخدير</td>
-          <td id="reportPrice4">105</td>
-          <td id="reportQty4">0</td>
-          <td class="report-total" id="reportTotal4">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">فطار ماكينة+طوارئ+صيدلي طوارئ+صيانة+اشعة</td>
-          <td id="reportPrice5">140</td>
-          <td id="reportQty5">0</td>
-          <td class="report-total" id="reportTotal5">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">عشاء ماكينة+طوارئ+صيدلي طوارئ+صيانة+اشعة</td>
-          <td id="reportPrice6">105</td>
-          <td id="reportQty6">0</td>
-          <td class="report-total" id="reportTotal6">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">فطار وحدات+أشعة</td>
-          <td id="reportPrice7">100</td>
-          <td id="reportQty7">0</td>
-          <td class="report-total" id="reportTotal7">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">فطار بلهارسيا</td>
-          <td id="reportPrice8">100</td>
-          <td id="reportQty8">0</td>
-          <td class="report-total" id="reportTotal8">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">فطار ناقلات</td>
-          <td id="reportPrice9">100</td>
-          <td id="reportQty9">0</td>
-          <td class="report-total" id="reportTotal9">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">فطار ملاريا</td>
-          <td id="reportPrice10">100</td>
-          <td id="reportQty10">0</td>
-          <td class="report-total" id="reportTotal10">0</td>
-        </tr>
-        <tr>
-          <td class="report-name">لبن تعقيم</td>
-          <td id="reportPrice11">10</td>
-          <td id="reportQty11">0</td>
-          <td class="report-total" id="reportTotal11">0</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="report-note" id="reportGrand">
-      إجمالي التقرير: <strong id="reportGrandVal">0</strong>
+          <tr>
+            <td class="report-num">4</td>
+            <td class="report-name">فطار أطباء + تمريض + عمال</td>
+            <td id="reportQty1">0</td>
+            <td id="reportPrice1">140</td>
+            <td class="report-total" id="reportTotal1">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">5</td>
+            <td class="report-name">عشاء أطباء + تمريض + عمال</td>
+            <td id="reportQty2">0</td>
+            <td id="reportPrice2">105</td>
+            <td class="report-total" id="reportTotal2">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">6</td>
+            <td class="report-name">فطار معمل + بنك دم + كاتب استقبال + تخدير</td>
+            <td id="reportQty3">0</td>
+            <td id="reportPrice3">140</td>
+            <td class="report-total" id="reportTotal3">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">7</td>
+            <td class="report-name">عشاء معمل + بنك دم + كاتب استقبال + تخدير</td>
+            <td id="reportQty4">0</td>
+            <td id="reportPrice4">105</td>
+            <td class="report-total" id="reportTotal4">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">8</td>
+            <td class="report-name">فطار ماكينة + طوارئ + صيدلي طوارئ + صيانة + أشعة</td>
+            <td id="reportQty5">0</td>
+            <td id="reportPrice5">140</td>
+            <td class="report-total" id="reportTotal5">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">9</td>
+            <td class="report-name">عشاء ماكينة + طوارئ + صيدلي طوارئ + صيانة + أشعة</td>
+            <td id="reportQty6">0</td>
+            <td id="reportPrice6">105</td>
+            <td class="report-total" id="reportTotal6">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">10</td>
+            <td class="report-name">فطار وحدات + أشعة</td>
+            <td id="reportQty7">0</td>
+            <td id="reportPrice7">100</td>
+            <td class="report-total" id="reportTotal7">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">11</td>
+            <td class="report-name">فطار بلهارسيا</td>
+            <td id="reportQty8">0</td>
+            <td id="reportPrice8">100</td>
+            <td class="report-total" id="reportTotal8">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">12</td>
+            <td class="report-name">فطار ناقلات</td>
+            <td id="reportQty9">0</td>
+            <td id="reportPrice9">100</td>
+            <td class="report-total" id="reportTotal9">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">13</td>
+            <td class="report-name">فطار ملاريا</td>
+            <td id="reportQty10">0</td>
+            <td id="reportPrice10">100</td>
+            <td class="report-total" id="reportTotal10">0</td>
+          </tr>
+          <tr>
+            <td class="report-num">14</td>
+            <td class="report-name">لبن تعقيم</td>
+            <td id="reportQty11">0</td>
+            <td id="reportPrice11">10</td>
+            <td class="report-total" id="reportTotal11">0</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="tf-label">إجمالي التقرير</td>
+            <td class="tf-value" id="reportGrandVal">0</td>
+          </tr>
+        </tfoot>
+      </table>
     </div>
     <div class="report-actions">
       <button type="button" class="btn primary" onclick="app.printReport()">🖨️ طباعة التقرير</button>
@@ -271,7 +369,7 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
   </div>
 
   <footer class="footer" role="contentinfo">
-    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-brand">جهاز مستقبل مصر للتنمية المستدامة — مستشفى أجا النموذجي</div>
     <div class="footer-sub">
       جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span>
       <span class="footer-sep">|</span>
@@ -373,8 +471,8 @@ const DEFAULT_PRICES = DEPTS.flatMap(d => d.prices);
 const TOTAL_COLS = DEPTS.reduce((s, d) => s + d.span, 0);
 // Index (0-based among data columns) of the final-sum column
 const FINAL_SUM_COL_IDX = TOTAL_COLS - 1;
-// Generate A..Z then A.. for >26 columns
-const COLS = Array.from({ length: TOTAL_COLS }, (_, i) => String.fromCharCode(65 + (i % 26))).join("");
+// Unique column keys (avoid A-Z wrap collisions when columns > 26)
+const COLS = Array.from({ length: TOTAL_COLS }, (_, i) => `C${i + 1}`);
 
 const ROWS = 19;
 let currentPeriod = 1;
@@ -385,12 +483,36 @@ function periodId(){
 const grid = document.getElementById("grid");
 const status = document.getElementById("status");
 const sheetTitle = document.getElementById("sheetTitle");
+const headerSubtitle = document.getElementById("headerSubtitle");
 
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 function setStatus(msg){ status.textContent = msg; }
 function formatTitleRange(period){ if(!period)return "جدول تفريغ وجبات العاملين"; const ms=document.getElementById("monthPicker"),ys=document.getElementById("yearPicker"); if(!ms.value||!ys.value)return "جدول تفريغ وجبات العاملين"; const month=Number(ms.value),year=Number(ys.value),start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate(); return `جدول تفريغ وجبات العاملين from ${start}/${month}/${year} to ${end}/${month}/${year}`; }
-function updateTitle(period){ sheetTitle.textContent=formatTitleRange(period); document.title=sheetTitle.textContent; }
+
+// Read the first data row's date and derive the period (1 = 1..15, 2 = 16..end).
+// Falls back to currentPeriod if the cell is empty or unparseable.
+function detectPeriodFromGrid(){
+  const firstDateCell = grid.querySelector("tbody tr td:first-child");
+  const text = firstDateCell ? firstDateCell.textContent.trim() : "";
+  const m = text.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4})/);
+  if (!m) return currentPeriod;
+  const day = Number(m[1]);
+  return day >= 16 ? 2 : 1;
+}
+
+function updateTitle(period){
+  // Use the on-screen period; if the grid already has dates, use those.
+  const resolved = detectPeriodFromGrid();
+  const effective = resolved || period;
+  sheetTitle.textContent=formatTitleRange(effective);
+  document.title=sheetTitle.textContent;
+  // Update the header subtitle under the org name
+  if (headerSubtitle) {
+    const label = effective === 2 ? "من ١٦ إلى نهاية الشهر" : "من ١ إلى ١٥";
+    headerSubtitle.textContent = `بيان فاتورة مستشفى أجا النموذجي عن الفترة: ${label}`;
+  }
+}
 
 function buildTable(){
   const table=document.createElement("table"); table.className="waffle";
@@ -659,6 +781,8 @@ function applyData(data){
     }
   }
   calculateTotals();
+  // After loading, re-sync the header/title from the visible dates
+  updateTitle(detectPeriodFromGrid());
 }
 
 const app={
@@ -755,7 +879,8 @@ const app={
       if(day<=end){td.textContent=`${day}/${month}/${year}`;count++;}
       else td.textContent="";
     });
-    updateTitle(period);
+    currentPeriod = period === 2 ? 2 : 1;
+    updateTitle(currentPeriod);
     setStatus(`تم تطبيق التاريخ على ${count} صف`);
   },
   printSheet(){
@@ -767,9 +892,9 @@ const app={
   @page { size: A4 landscape; margin: 6mm; }
   * { box-sizing: border-box; }
   body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 6pt; }
-  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; direction: ltr; }
-  .header-logo img { max-height: 40px; }
-  .header-info { text-align: right; font-size: 7pt; color: #0d47a1; font-weight: 800; line-height: 1.25; }
+  .header-top { text-align: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 2px solid #1565c0; }
+  .header-top .org-name { font-size: 12pt; font-weight: 800; color: #0d47a1; }
+  .header-top .sheet-subtitle { font-size: 9pt; color: #334155; font-weight: 600; margin-top: 2px; }
   h2 { text-align: center; font-size: 9pt; margin: 2px 0 4px; }
   table { border-collapse: collapse; width: 100%; table-layout: fixed; page-break-inside: avoid; }
   th, td { border: 1px solid #444; padding: 0 1px; text-align: center; font-size: 6pt; height: 14px; line-height: 1.1; overflow: hidden; }
@@ -790,14 +915,11 @@ const app={
   .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 7.5pt; }
   .footer .footer-copy { font-size: 6.5pt; color: #333; margin-top: 1px; }
 <\/style><\/head><body><\/body><\/html>`);
-    const logoContainer=document.querySelector('.header-logo');
-    if(logoContainer){w.document.body.appendChild(logoContainer.cloneNode(true));}
-    // Also carry the header info
-    const headerInfo=document.querySelector('.header-info');
-    if(headerInfo){
-      const hi=headerInfo.cloneNode(true);
-      w.document.body.appendChild(hi);
-    }
+    // New header (no logo)
+    const header = w.document.createElement("div");
+    header.className = "header-top";
+    header.innerHTML = '<div class="org-name">جهاز مستقبل مصر للتنمية المستدامة</div><div class="sheet-subtitle">' + (headerSubtitle ? headerSubtitle.textContent : '') + '</div>';
+    w.document.body.appendChild(header);
     const title=w.document.createElement("h2");
     title.textContent=sheetTitle.textContent;
     w.document.body.appendChild(title);
@@ -833,45 +955,155 @@ const app={
     setTimeout(function(){ w.print(); }, 300);
   },
   printReport(){
-    const w=window.open("","_blank");
-    if(!w)return;
+    const w = window.open("", "_blank");
+    if (!w) return;
+
+    // Derive the period from the visible dates so the printed label always
+    // matches what the user sees, even after a load without clicking a period button.
+    const detected = detectPeriodFromGrid();
+    const periodLabel = detected === 2 ? "من ١٦ إلى نهاية الشهر" : "من ١ إلى ١٥";
+
+    const periodEl = document.getElementById("monthPicker");
+    const yearEl   = document.getElementById("yearPicker");
+    const monthName = periodEl && periodEl.value ? periodEl.value.padStart(2, "0") : "";
+    const yearVal   = yearEl && yearEl.value ? yearEl.value : "";
+    const printedAt = new Date().toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+
     w.document.open();
     w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة التقرير</title>
 <style>
-  @page { size: A4 portrait; margin: 10mm; }
+  @page { size: A4 portrait; margin: 12mm 10mm; }
   * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 8pt; }
-  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; direction: ltr; }
-  .header-logo img { max-height: 50px; }
-  .header-info { text-align: right; font-size: 8pt; color: #0d47a1; font-weight: 800; line-height: 1.3; }
-  h2 { text-align: center; font-size: 11pt; margin: 4px 0 6px; }
-  table { border-collapse: collapse; width: 100%; page-break-inside: avoid; }
-  th, td { border: 1px solid #999; padding: 3px 5px; text-align: center; font-size: 8pt; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  td.report-name { text-align: right; font-weight: bold; }
-  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
-  .report .report-gas td { background: #fff8e1 !important; }
-  .report .report-gas td.report-total { background: #ffe082 !important; color: #6d4c00 !important; }
-  .footer { margin-top: 10px; padding: 6px 0; font-size: 7pt; border-top: 1px solid #1565c0; text-align: center; color: #000; line-height: 1.4; }
-  .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 8pt; }
-  .footer .footer-copy { font-size: 6.5pt; color: #333; margin-top: 1px; }
-<\/style><\/head><body><\/body><\/html>`);
-    const logoContainer=document.querySelector('.header-logo');
-    if(logoContainer){w.document.body.appendChild(logoContainer.cloneNode(true));}
-    const headerInfo=document.querySelector('.header-info');
-    if(headerInfo){w.document.body.appendChild(headerInfo.cloneNode(true));}
-    const title=w.document.createElement("h2");
-    title.textContent="تقرير الفطار والعشاء";
-    w.document.body.appendChild(title);
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; direction: rtl; margin: 0; padding: 0; color: #0f172a; font-size: 10pt; background: #fff; }
 
-    const reportClone = document.querySelector('.report').cloneNode(true);
-    w.document.body.appendChild(reportClone);
+  .print-header { text-align: center; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 2px solid #0d47a1; }
+  .print-header .org-name { font-size: 13pt; font-weight: 800; color: #0d47a1; margin-bottom: 2px; }
+  .print-header .sheet-subtitle { font-size: 10pt; color: #334155; font-weight: 700; margin-bottom: 4px; }
+  .print-header .meta { font-size: 8.5pt; color: #475569; }
+  .print-header .meta strong { color: #0d47a1; }
 
-    const footerCopy=document.querySelector('.footer').cloneNode(true);w.document.body.appendChild(footerCopy);
+  h1 { text-align: center; font-size: 13pt; color: #0d47a1; margin: 4px 0 2px; }
+  .subtitle { text-align: center; font-size: 9pt; color: #475569; margin-bottom: 10px; }
+
+  table.rpt { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  table.rpt thead th { background: #e8f0fe !important; color: #0d47a1; font-weight: 800;
+    border: 1px solid #94a3b8; padding: 6px 6px; text-align: center;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.rpt thead th.l { text-align: right; }
+  table.rpt tbody td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; }
+  table.rpt tbody td.rpt-name { text-align: right; font-weight: 600; }
+  table.rpt tbody td.rpt-total { font-weight: 800; color: #0d47a1; background: #eaf2fb !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.rpt tbody tr.rpt-gas td.rpt-total { background: #fff7e0 !important; color: #6d4c00;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.rpt tbody tr:nth-child(even) td { background: #f8fafd; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.rpt tfoot td { background: #0d47a1 !important; color: #fff; font-weight: 800; font-size: 11pt;
+    padding: 8px; border: 1px solid #062e6b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.rpt tfoot td.l { text-align: right; }
+
+  .signatures { display: flex; justify-content: space-between; margin-top: 22px; gap: 10px; }
+  .signatures .sig { flex: 1; text-align: center; border-top: 1px dashed #94a3b8;
+    padding-top: 6px; font-size: 9pt; color: #475569; }
+  .signatures .sig strong { display: block; color: #0d47a1; margin-bottom: 2px; }
+
+  .print-footer { margin-top: 18px; padding-top: 6px; border-top: 1px solid #cbd5e1;
+    text-align: center; font-size: 8pt; color: #64748b; }
+</style></head><body></body></html>`);
+
+    // 1) Header — org name + invoice subtitle + period meta (NO logo)
+    const header = w.document.createElement("div");
+    header.className = "print-header";
+    header.innerHTML =
+      '<div class="org-name">جهاز مستقبل مصر للتنمية المستدامة</div>' +
+      `<div class="sheet-subtitle">بيان فاتورة مستشفى أجا النموذجي عن الفترة: ${periodLabel}</div>` +
+      `<div class="meta">الشهر: <strong>${monthName} / ${yearVal}</strong> &nbsp;|&nbsp; تاريخ الطباعة: <strong>${printedAt}</strong></div>`;
+    w.document.body.appendChild(header);
+
+    // 2) Title
+    const h1 = w.document.createElement("h1");
+    h1.textContent = "تقرير الفطار والعشاء";
+    w.document.body.appendChild(h1);
+    const sub = w.document.createElement("div");
+    sub.className = "subtitle";
+    sub.textContent = "مستشفى أجا النموذجي — قسم التغذية";
+    w.document.body.appendChild(sub);
+
+    // 3) Report table (cloned from the live DOM so values are current)
+    const table = w.document.createElement("table");
+    table.className = "rpt";
+
+    const thead = w.document.createElement("thead");
+    const trh = w.document.createElement("tr");
+    [ ["م",""], ["البيان","l"], ["الكمية",""], ["السعر",""], ["الإجمالي",""] ].forEach(([text, cls]) => {
+      const th = w.document.createElement("th");
+      th.textContent = text;
+      if (cls) th.className = cls;
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    const tbody = w.document.createElement("tbody");
+    document.querySelectorAll("#reportBody tr").forEach((srcRow, idx) => {
+      const tr = w.document.createElement("tr");
+      if (srcRow.classList.contains("report-gas")) tr.className = "rpt-gas";
+      const cells = srcRow.children;
+
+      const num = w.document.createElement("td");
+      num.textContent = String(idx + 1);
+      tr.appendChild(num);
+
+      const name = w.document.createElement("td");
+      name.className = "rpt-name";
+      name.textContent = cells[1] ? cells[1].textContent : "";
+      tr.appendChild(name);
+
+      for (let i = 2; i < 5; i++) {
+        const td = w.document.createElement("td");
+        td.textContent = cells[i] ? cells[i].textContent : "0";
+        if (i === 4) td.className = "rpt-total";
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+
+    const tfoot = w.document.createElement("tfoot");
+    const trf = w.document.createElement("tr");
+    const lbl = w.document.createElement("td");
+    lbl.colSpan = 4;
+    lbl.className = "l";
+    lbl.textContent = "إجمالي التقرير";
+    trf.appendChild(lbl);
+    const grand = w.document.createElement("td");
+    const grandEl = document.getElementById("reportGrandVal");
+    grand.textContent = grandEl ? grandEl.textContent : "0";
+    trf.appendChild(grand);
+    tfoot.appendChild(trf);
+    table.appendChild(tfoot);
+    w.document.body.appendChild(table);
+
+    // 4) Signature lines
+    const sigs = w.document.createElement("div");
+    sigs.className = "signatures";
+    ["مسؤول التغذية", "مراقب المخزون", "المدير المالي", "مدير المستشفى"].forEach(role => {
+      const s = w.document.createElement("div");
+      s.className = "sig";
+      s.innerHTML = `<strong>${role}</strong>التوقيع: ____________`;
+      sigs.appendChild(s);
+    });
+    w.document.body.appendChild(sigs);
+
+    // 5) Footer
+    const footer = w.document.createElement("div");
+    footer.className = "print-footer";
+    footer.textContent = "هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط";
+    w.document.body.appendChild(footer);
+
     w.document.close();
     w.focus();
-    w.onload = function(){ w.print(); };
-    setTimeout(function(){ w.print(); }, 300);
+    w.onload = () => w.print();
+    setTimeout(() => w.print(), 300);
   }
 };
 
