@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>جدول تفريغ وجبات العاملين</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 13px; background: #fff; color: #1f1f1f; overflow: auto; direction: rtl; }
+.app { padding: 20px 20px 0; max-width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; direction: ltr; }
+.header-logo { margin-bottom: 0; }
+.header-logo img { max-height: 120px; max-width: 100%; object-fit: contain; }
+.title { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 12px; color: #222; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.btn { padding: 6px 12px; border: 1px solid #c4c7c5; background: #f5f5f5; color: #1f1f1f; cursor: pointer; font-size: 13px; border-radius: 3px; }
+.btn:hover { background: #e8e8e8; }
+.btn.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.btn.primary:hover { background: #1557b0; }
+.btn.cloud { background: #0f9d58; color: #fff; border-color: #0f9d58; }
+.btn.cloud:hover { background: #0b8043; }
+/* No scrolling: container grows with the table */
+.grid-container { overflow: visible; display: block; width: 100%; border: 1px solid #c4c7c5; }
+table.waffle { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
+table.waffle th, table.waffle td { border: 1px solid #c4c7c5; border-width: 0 1px 1px 0; vertical-align: bottom; padding: 0 1px; overflow: hidden; }
+table.waffle th { font-weight: 400; background: transparent; text-align: center; vertical-align: middle; font-size: 5.5pt; color: #1f1f1f; height: 12px; }
+table.waffle td { font-size: 7.5pt; font-family: Arial; vertical-align: middle; background: #fff; line-height: inherit; }
+table.waffle td[contenteditable="true"]:focus { outline: 2px solid #1a73e8; background: #e8f0fe; }
+table.waffle tr.total-row td { background: #d9e2f3; font-weight: bold; }
+table.waffle th.th-dept { background: #1565c0 !important; color: #fff !important; font-weight: 800 !important; text-align: center; vertical-align: middle; font-size: 9pt !important; line-height: 1.05; height: 32px; border: 1px solid #0d47a1; padding: 3px 1px; }
+table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px solid #062e6b; font-size: 10pt !important; }
+.th-col { background: #fff; color: #191919; font-family: "Segoe UI", Tahoma, Arial, sans-serif; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid #72787e; }
+.status { margin-top: 8px; font-size: 12px; color: #555; text-align: center; }
+
+/* ---------- Report Section ---------- */
+.report {
+  margin-top: 18px;
+  border: 2px solid #1565c0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+.report h3 {
+  margin: 0;
+  padding: 8px 12px;
+  background: #1565c0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.report th, .report td {
+  border: 1px solid #c4c7c5;
+  padding: 6px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+.report th {
+  background: #e3ecf7;
+  color: #0d47a1;
+  font-weight: 800;
+  font-size: 12px;
+}
+.report td.report-name { text-align: right; font-weight: 700; color: #1f1f1f; }
+.report td.report-total { background: #e8f5e9; font-weight: 800; color: #1b5e20; }
+.report .report-note { padding: 6px 12px; font-size: 11px; color: #666; text-align: center; background: #f7f9fc; }
+.report .report-gas td { background: #fff8e1; }
+.report .report-gas td.report-total { background: #ffe082; color: #6d4c00; }
+
+/* ---------- Clearer Footer Styles ---------- */
+.footer {
+  margin-top: 24px;
+  padding: 20px 10px 24px;
+  border-top: 3px solid #1565c0;
+  text-align: center;
+  font-size: 15px;
+  color: #222;
+  line-height: 1.8;
+}
+.footer .footer-brand {
+  font-weight: 800; 
+  color: #0d47a1;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.footer .footer-sub {
+  color: #333;
+  font-weight: 500;
+}
+.footer .footer-copy {
+  color: #444;
+  font-size: 13px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+.footer .footer-sep { margin: 0 8px; color: #999; }
+
+@media print { 
+  table.waffle th.th-dept, table.waffle th.th-dept-final { background: #1565c0 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } 
+  .header-logo img { max-height: 70px; }
+  .footer { margin-top: 15px; padding: 10px 0; font-size: 11pt; border-top: 2px solid #1565c0; color: #000; }
+  .footer .footer-brand { font-size: 12pt; color: #0d47a1; }
+  .footer .footer-copy { font-size: 10pt; color: #333; }
+}
+
+.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header-top">
+    <div class="header-logo">
+        <a href="index.html"><img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'"></a>
+    </div>
+    <div class="header-info">
+        <div>وزارة الصحة والسكان</div>
+        <div>مستشفى أجا المركزي</div>
+        <div>قسم التغذية</div>
+    </div>
+</div>
+  <div class="title" id="sheetTitle">جدول تفريغ وجبات العاملين</div>
+  <div class="toolbar">
+    <!-- الأزرار المحلية -->
+    <button type="button" class="btn" onclick="app.save()">حفظ محلياً</button>
+    <button type="button" class="btn" onclick="app.load()">تحميل المحلي</button>
+    
+    <!-- أزرار الأونلاين -->
+    <button type="button" class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁️ حفظ أونلاين</button>
+    <button type="button" class="btn cloud" onclick="app.loadOnline()">☁️ تحميل أونلاين</button>
+
+    <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
+    <button type="button" class="btn" onclick="app.printSheet()">طباعة</button>
+    <button type="button" class="btn" onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
+    <div id="datePickerGroup" style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;">
+        <select id="monthPicker" style="padding:6px 8px;font-size:13px;border:1px solid #c4c7c5;border-radius:3px;background:#fff;"></select>
+        <span style="color:#666;font-size:12px;">/</span>
+        <select id="yearPicker" style="padding:6px 8px;font-size:13px;border:1px solid #c4c7c5;border-radius:3px;background:#fff;"></select>
+    </div>
+    <button type="button" class="btn" onclick="app.applyPeriod(1)" style="margin-left:4px;padding:6px 8px;">من ١ إلى ١٥</button>
+    <button type="button" class="btn" onclick="app.applyPeriod(2)" style="margin-left:4px;padding:6px 8px;">من ١٦ إلى نهاية الشهر</button>
+    <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
+  </div>
+  <div class="grid-container" id="grid"></div>
+  <div class="status" id="hint">انقر مرتين على أي خلية لتعديلها</div>
+
+  <!-- Report Section -->
+  <div class="report" id="report">
+    <h3>تقرير الفطار والعشاء</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40%">البيان</th>
+          <th>السعر</th>
+          <th>الكمية</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody id="reportBody">
+        <!-- عمال غاز (24 ساعة) — first -->
+        <tr class="report-gas">
+          <td class="report-name">فطار 24 ساعة — عمال غاز</td>
+          <td id="reportPriceGas1">55</td>
+          <td id="reportQtyGas1">0</td>
+          <td class="report-total" id="reportTotalGas1">0</td>
+        </tr>
+        <tr class="report-gas">
+          <td class="report-name">غداء 24 ساعة — عمال غاز</td>
+          <td id="reportPriceGas2">105</td>
+          <td id="reportQtyGas2">0</td>
+          <td class="report-total" id="reportTotalGas2">0</td>
+        </tr>
+        <tr class="report-gas">
+          <td class="report-name">عشاء 24 ساعة — عمال غاز</td>
+          <td id="reportPriceGas3">55</td>
+          <td id="reportQtyGas3">0</td>
+          <td class="report-total" id="reportTotalGas3">0</td>
+        </tr>
+
+        <tr>
+          <td class="report-name">فطار أطباء+تمريض+عمال</td>
+          <td id="reportPrice1">140</td>
+          <td id="reportQty1">0</td>
+          <td class="report-total" id="reportTotal1">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">عشاء أطباء+تمريض+عمال</td>
+          <td id="reportPrice2">105</td>
+          <td id="reportQty2">0</td>
+          <td class="report-total" id="reportTotal2">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار معمل+بنك دم+كاتب استقبال+تخدير</td>
+          <td id="reportPrice3">140</td>
+          <td id="reportQty3">0</td>
+          <td class="report-total" id="reportTotal3">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">عشاء معمل+بنك دم+كاتب استقبال+تخدير</td>
+          <td id="reportPrice4">105</td>
+          <td id="reportQty4">0</td>
+          <td class="report-total" id="reportTotal4">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار ماكينة+طوارئ+صيدلي طوارئ+صيانة+اشعة</td>
+          <td id="reportPrice5">140</td>
+          <td id="reportQty5">0</td>
+          <td class="report-total" id="reportTotal5">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">عشاء ماكينة+طوارئ+صيدلي طوارئ+صيانة+اشعة</td>
+          <td id="reportPrice6">105</td>
+          <td id="reportQty6">0</td>
+          <td class="report-total" id="reportTotal6">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار وحدات+أشعة</td>
+          <td id="reportPrice7">100</td>
+          <td id="reportQty7">0</td>
+          <td class="report-total" id="reportTotal7">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار بلهارسيا</td>
+          <td id="reportPrice8">100</td>
+          <td id="reportQty8">0</td>
+          <td class="report-total" id="reportTotal8">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار ناقلات</td>
+          <td id="reportPrice9">100</td>
+          <td id="reportQty9">0</td>
+          <td class="report-total" id="reportTotal9">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">فطار ملاريا</td>
+          <td id="reportPrice10">100</td>
+          <td id="reportQty10">0</td>
+          <td class="report-total" id="reportTotal10">0</td>
+        </tr>
+        <tr>
+          <td class="report-name">لبن تعقيم</td>
+          <td id="reportPrice11">10</td>
+          <td id="reportQty11">0</td>
+          <td class="report-total" id="reportTotal11">0</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="report-note" id="reportGrand">
+      إجمالي التقرير: <strong id="reportGrandVal">0</strong>
+    </div>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث abosameheltholth@gmail.com
+    </div>
+    <div class="footer-copy"> هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+</div>
+
+<!-- 1. استدعاء مكتبات Firebase Web SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+// 2. إعدادات Firebase الخاصة بك
+const firebaseConfig = {
+  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
+  authDomain: "agahospital-ba7d1.firebaseapp.com",
+  projectId: "agahospital-ba7d1",
+  storageBucket: "agahospital-ba7d1.firebasestorage.app",
+  messagingSenderId: "173841586038",
+  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
+  measurementId: "G-TE0Y8DZENP"
+};
+
+// تهيئة Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const CURRENT_PAGE = "page1";
+
+// حماية الصفحة بالمصادقة والصلاحيات
+firebase.auth().onAuthStateChanged(async (user) => {
+  if (!user) {
+    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+    if (!userDoc.exists) {
+      await auth.signOut();
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const data = userDoc.data();
+    if (data.status === 'disabled') {
+      await auth.signOut();
+      alert("الحساب معطل من قبل المسؤول");
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
+    const isAdmin = data.role === 'admin';
+    if (!perms.view && !isAdmin) {
+      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><p>يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
+      return;
+    }
+    buildTable();
+    initDatePickers();
+    applyPermissions(perms, isAdmin);
+  } catch (e) {
+    console.error(e);
+  }
+});
+
+// DEPTS carries a per-department column span. "عمال غاز" gets 3 columns.
+// The 6 single-column departments after it get 1 column each.
+// "الإجمالي النهائي" is a special 1-column department whose last-row cell
+// aggregates the final-row results of all other columns.
+const DEPTS = [
+  { name: "أطباء", span: 2, prices: [140, 105] },
+  { name: "تمريض", span: 2, prices: [140, 105] },
+  { name: "عمال", span: 2, prices: [140, 105] },
+  { name: "معمل", span: 2, prices: [140, 105] },
+  { name: "بنك دم", span: 2, prices: [140, 105] },
+  { name: "كاتب استقبال", span: 2, prices: [140, 105] },
+  { name: "تخدير", span: 2, prices: [140, 105] },
+  { name: "ماكينة", span: 2, prices: [140, 105] },
+  { name: "طوارئ", span: 2, prices: [140, 105] },
+  { name: "صيدلي طوارئ", span: 2, prices: [140, 105] },
+  { name: "صيانة", span: 2, prices: [140, 105] },
+  { name: "اشعة", span: 2, prices: [140, 105] },
+  { name: "عمال غاز", span: 3, prices: [55, 105, 55] },
+  { name: "بلهارسيا", span: 1, prices: [100] },
+  { name: "ناقلات", span: 1, prices: [100] },
+  { name: "ملاريا", span: 1, prices: [100] },
+  { name: "وحدات", span: 1, prices: [100] },
+  { name: "أشعة", span: 1, prices: [100] },
+  { name: "لبن تعقيم", span: 1, prices: [10] },
+  { name: "الإجمالي النهائي", span: 1, prices: [0], finalSum: true }
+];
+
+// Flat array of default prices, in column order (length = TOTAL_COLS)
+const DEFAULT_PRICES = DEPTS.flatMap(d => d.prices);
+
+// Total data columns = sum of spans (12*2 + 1*3 + 6*1 + 1*1 = 34)
+const TOTAL_COLS = DEPTS.reduce((s, d) => s + d.span, 0);
+// Index (0-based among data columns) of the final-sum column
+const FINAL_SUM_COL_IDX = TOTAL_COLS - 1;
+// Generate A..Z then A.. for >26 columns
+const COLS = Array.from({ length: TOTAL_COLS }, (_, i) => String.fromCharCode(65 + (i % 26))).join("");
+
+const ROWS = 19;
+let currentPeriod = 1;
+function periodId(){
+  const month=Number(document.getElementById('monthPicker').value), year=Number(document.getElementById('yearPicker').value);
+  return 'page1_' + year + '_' + String(month).padStart(2,'0') + '_P' + currentPeriod;
+}
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+const sheetTitle = document.getElementById("sheetTitle");
+
+document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+function setStatus(msg){ status.textContent = msg; }
+function formatTitleRange(period){ if(!period)return "جدول تفريغ وجبات العاملين"; const ms=document.getElementById("monthPicker"),ys=document.getElementById("yearPicker"); if(!ms.value||!ys.value)return "جدول تفريغ وجبات العاملين"; const month=Number(ms.value),year=Number(ys.value),start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate(); return `جدول تفريغ وجبات العاملين from ${start}/${month}/${year} to ${end}/${month}/${year}`; }
+function updateTitle(period){ sheetTitle.textContent=formatTitleRange(period); document.title=sheetTitle.textContent; }
+
+function buildTable(){
+  const table=document.createElement("table"); table.className="waffle";
+  const caption=document.createElement("caption"); caption.textContent="جدول تفريغ وجبات العاملين"; caption.style.display="none"; table.appendChild(caption);
+
+  // colgroup: date col + one col per span unit
+  const cg=document.createElement("colgroup"); const dateCol=document.createElement("col"); dateCol.style.width="55px"; cg.appendChild(dateCol);
+  DEPTS.forEach(d=>{
+    for(let i=0;i<d.span;i++){
+      const c=document.createElement("col");
+      // Give the final-sum department column a larger width
+      c.style.width = d.finalSum ? "90px" : "36px";
+      cg.appendChild(c);
+    }
+  });
+  table.appendChild(cg);
+
+  const thead=document.createElement("thead"); const trDept=document.createElement("tr"); trDept.className="header-row";
+  const thDate=document.createElement("th"); thDate.className="th-col"; thDate.textContent="التاريخ"; trDept.appendChild(thDate);
+  DEPTS.forEach(dept=>{
+    const th=document.createElement("th");
+    th.className = dept.finalSum ? "th-dept th-dept-final" : "th-dept";
+    th.colSpan=dept.span;
+    th.textContent=dept.name;
+    th.style.setProperty("background-color","#1565c0","important");
+    th.style.setProperty("color","#ffffff","important");
+    th.style.setProperty("font-size", dept.finalSum ? "10pt" : "9pt", "important");
+    th.style.setProperty("font-weight","800","important");
+    trDept.appendChild(th);
+  });
+  thead.appendChild(trDept); table.appendChild(thead);
+
+  tbody=document.createElement("tbody");
+  for(let r=1;r<=ROWS;r++){
+    const isTotal=r===ROWS-2;
+    const isPrice=r===ROWS-1;
+    const isFinal=r===ROWS;
+    const tr=document.createElement("tr");
+    tr.className=(isTotal||isFinal)?"row-head total-row":isPrice?"row-head price-row":"row-head";
+    tr.style.height="16px";
+    const tdDate=document.createElement("td");
+    tdDate.contentEditable=!isTotal&&!isFinal;
+    tdDate.className="s1";
+    tdDate.spellcheck=false;
+    tdDate.style.textAlign="center";
+    // Last row label changed to "المجموع" since "الإجمالي النهائي" is now a department header
+    tdDate.textContent=(isTotal||isPrice||isFinal)?(r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":"المجموع"):"";
+    if(isTotal||isFinal){tdDate.style.fontWeight="bold";tdDate.style.background="#b4c6e7";}
+    tr.appendChild(tdDate);
+    for(let c=0;c<COLS.length;c++){
+      const td=document.createElement("td");
+      td.contentEditable=!isTotal&&!isFinal;
+      td.className="s1";
+      td.spellcheck=false;
+      td.setAttribute("aria-label",`الصف ${r}، عمود ${COLS[c]}`);
+      // The final-sum column is computed; never editable
+      if(c===FINAL_SUM_COL_IDX){
+        td.contentEditable=false;
+        td.style.background="#e3f2fd";
+        td.style.fontWeight="bold";
+        td.style.fontSize="9pt";
+        td.style.textAlign="center";
+      }
+      // Pre-fill the "السعر" row with the default prices (skip the final-sum column)
+      if(isPrice && c!==FINAL_SUM_COL_IDX){
+        td.textContent = DEFAULT_PRICES[c] !== undefined ? String(DEFAULT_PRICES[c]) : "";
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);grid.replaceChildren(table);
+  table.querySelectorAll("td[contenteditable]").forEach(td=>{td.addEventListener("dblclick",()=>{td.focus();const sel=window.getSelection();if(sel)sel.selectAllChildren(td);});td.addEventListener("input",()=>{setStatus("تم التعديل - لم يتم الحفظ بعد");calculateTotals();});td.addEventListener("keydown",e=>{if(e.key==="Tab"||e.key==="+"){e.preventDefault();const cells=Array.from(grid.querySelectorAll("td[contenteditable]"));const idx=cells.indexOf(td);const next=cells[idx+1];if(next){next.focus();const s=window.getSelection();if(s)s.selectAllChildren(next);}}});});calculateTotals();
+}
+function toNum(v){const n=parseFloat(String(v).replace(/[^0-9.-]/g,""));return isNaN(n)?0:n;}
+function calculateTotals(){
+  const rows=grid.querySelectorAll("tbody tr"),totalRow=rows[ROWS-3],priceRow=rows[ROWS-2],finalRow=rows[ROWS-1];
+  if(!totalRow)return;
+  totalRow.querySelectorAll("td").forEach((td,ci)=>{
+    if(ci===0)return;
+    // Skip the final-sum column in the per-column totals
+    if(ci-1===FINAL_SUM_COL_IDX){
+      td.textContent="";
+      return;
+    }
+    let sum=0;
+    for(let r=0;r<ROWS-3;r++)sum+=toNum(rows[r].children[ci]?.textContent);
+    td.textContent=sum;
+    const totalVal=toNum(td.textContent);
+    const priceVal=toNum(priceRow.children[ci]?.textContent);
+    finalRow.children[ci].textContent=totalVal*priceVal;
+  });
+  // Compute the grand total into the last row of the final-sum column
+  const finalCell = finalRow.children[FINAL_SUM_COL_IDX + 1];
+  if(finalCell){
+    let grand=0;
+    for(let ci=1; ci<=TOTAL_COLS; ci++){
+      if(ci-1===FINAL_SUM_COL_IDX) continue;
+      grand += toNum(finalRow.children[ci]?.textContent);
+    }
+    finalCell.textContent = grand;
+  }
+  // Update the report section based on the "الإجمالي" row
+  updateReport();
+}
+
+// Compute the report from the totals row of the relevant columns
+function updateReport(){
+  const rows = grid.querySelectorAll("tbody tr");
+  const totalRow = rows[ROWS-3]; // "الإجمالي" row
+  if(!totalRow) return;
+  // Column index helper: data column A is totalRow.children[1], B is [2], etc.
+  const cellVal = (colIdx) => toNum(totalRow.children[colIdx + 1]?.textContent);
+
+  // عمال غاز (3 columns): Y (24), Z (25), A (26) — 0-based among data columns
+  const GAS_COL_1 = 24, GAS_COL_2 = 25, GAS_COL_3 = 26;
+  const qtyGas1 = cellVal(GAS_COL_1); // فطار 24 ساعة
+  const qtyGas2 = cellVal(GAS_COL_2); // غداء 24 ساعة
+  const qtyGas3 = cellVal(GAS_COL_3); // عشاء 24 ساعة
+  const priceGas1 = 55, priceGas2 = 105, priceGas3 = 55;
+  const totalGas1 = priceGas1 * qtyGas1;
+  const totalGas2 = priceGas2 * qtyGas2;
+  const totalGas3 = priceGas3 * qtyGas3;
+
+  // Group 1: أطباء (A,B) + تمريض (C,D) + عمال (E,F)
+  const qtyBreakfast1 = cellVal(0) + cellVal(2) + cellVal(4); // A + C + E
+  const qtyDinner1    = cellVal(1) + cellVal(3) + cellVal(5); // B + D + F
+  const priceBreakfast1 = 140, priceDinner1 = 105;
+  const totalBreakfast1 = priceBreakfast1 * qtyBreakfast1;
+  const totalDinner1    = priceDinner1    * qtyDinner1;
+
+  // Group 2: معمل (G,H) + بنك دم (I,J) + كاتب استقبال (K,L) + تخدير (M,N)
+  const qtyBreakfast2 = cellVal(6) + cellVal(8) + cellVal(10) + cellVal(12); // G + I + K + M
+  const qtyDinner2    = cellVal(7) + cellVal(9) + cellVal(11) + cellVal(13); // H + J + L + N
+  const priceBreakfast2 = 140, priceDinner2 = 105;
+  const totalBreakfast2 = priceBreakfast2 * qtyBreakfast2;
+  const totalDinner2    = priceDinner2    * qtyDinner2;
+
+  // Group 3: ماكينة (O,P) + طوارئ (Q,R) + صيدلي طوارئ (S,T) + صيانة (U,V) + اشعة (W,X)
+  const qtyBreakfast3 = cellVal(14) + cellVal(16) + cellVal(18) + cellVal(20) + cellVal(22); // O + Q + S + U + W
+  const qtyDinner3    = cellVal(15) + cellVal(17) + cellVal(19) + cellVal(21) + cellVal(23); // P + R + T + V + X
+  const priceBreakfast3 = 140, priceDinner3 = 105;
+  const totalBreakfast3 = priceBreakfast3 * qtyBreakfast3;
+  const totalDinner3    = priceDinner3    * qtyDinner3;
+
+  // Group 4: وحدات (col 30) + أشعة (col 31) — single-column departments, price 100
+  const qtyBreakfast4 = cellVal(30) + cellVal(31); // وحدات + أشعة
+  const priceBreakfast4 = 100;
+  const totalBreakfast4 = priceBreakfast4 * qtyBreakfast4;
+
+  // Group 5: بلهارسيا (col 27), ناقلات (col 28), ملاريا (col 29), لبن تعقيم (col 32)
+  const qtyBreakfast5 = cellVal(27); // بلهارسيا
+  const qtyBreakfast6 = cellVal(28); // ناقلات
+  const qtyBreakfast7 = cellVal(29); // ملاريا
+  const qtyLabn        = cellVal(32); // لبن تعقيم
+  const priceBreakfast5 = 100, priceBreakfast6 = 100, priceBreakfast7 = 100;
+  const priceLabn = 10;
+  const totalBreakfast5 = priceBreakfast5 * qtyBreakfast5;
+  const totalBreakfast6 = priceBreakfast6 * qtyBreakfast6;
+  const totalBreakfast7 = priceBreakfast7 * qtyBreakfast7;
+  const totalLabn       = priceLabn * qtyLabn;
+
+  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  // عمال غاز
+  setText('reportPriceGas1', priceGas1);
+  setText('reportQtyGas1', qtyGas1);
+  setText('reportTotalGas1', totalGas1);
+  setText('reportPriceGas2', priceGas2);
+  setText('reportQtyGas2', qtyGas2);
+  setText('reportTotalGas2', totalGas2);
+  setText('reportPriceGas3', priceGas3);
+  setText('reportQtyGas3', qtyGas3);
+  setText('reportTotalGas3', totalGas3);
+  // Groups 1–4
+  setText('reportPrice1', priceBreakfast1);
+  setText('reportQty1', qtyBreakfast1);
+  setText('reportTotal1', totalBreakfast1);
+  setText('reportPrice2', priceDinner1);
+  setText('reportQty2', qtyDinner1);
+  setText('reportTotal2', totalDinner1);
+  setText('reportPrice3', priceBreakfast2);
+  setText('reportQty3', qtyBreakfast2);
+  setText('reportTotal3', totalBreakfast2);
+  setText('reportPrice4', priceDinner2);
+  setText('reportQty4', qtyDinner2);
+  setText('reportTotal4', totalDinner2);
+  setText('reportPrice5', priceBreakfast3);
+  setText('reportQty5', qtyBreakfast3);
+  setText('reportTotal5', totalBreakfast3);
+  setText('reportPrice6', priceDinner3);
+  setText('reportQty6', qtyDinner3);
+  setText('reportTotal6', totalDinner3);
+  setText('reportPrice7', priceBreakfast4);
+  setText('reportQty7', qtyBreakfast4);
+  setText('reportTotal7', totalBreakfast4);
+  // Group 5
+  setText('reportPrice8', priceBreakfast5);
+  setText('reportQty8', qtyBreakfast5);
+  setText('reportTotal8', totalBreakfast5);
+  setText('reportPrice9', priceBreakfast6);
+  setText('reportQty9', qtyBreakfast6);
+  setText('reportTotal9', totalBreakfast6);
+  setText('reportPrice10', priceBreakfast7);
+  setText('reportQty10', qtyBreakfast7);
+  setText('reportTotal10', totalBreakfast7);
+  setText('reportPrice11', priceLabn);
+  setText('reportQty11', qtyLabn);
+  setText('reportTotal11', totalLabn);
+  setText('reportGrandVal',
+    totalGas1 + totalGas2 + totalGas3 +
+    totalBreakfast1 + totalDinner1 + totalBreakfast2 + totalDinner2 +
+    totalBreakfast3 + totalDinner3 + totalBreakfast4 +
+    totalBreakfast5 + totalBreakfast6 + totalBreakfast7 + totalLabn
+  );
+}
+function serialize(){
+  const data={};
+  grid.querySelectorAll("tbody tr").forEach((tr,ri)=>{
+    if(ri===ROWS-3||ri===ROWS-1)return;
+    tr.querySelectorAll("td").forEach((td,ci)=>{
+      const col=ci===0?"date":COLS[ci-1],v=td.textContent.trim();
+      // Skip the computed final-sum column
+      if(ci>0 && ci-1===FINAL_SUM_COL_IDX) return;
+      if(v!=="")data[`${col}${ri+1}`]=v;
+    });
+  });
+  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
+  if(priceRow){
+    data.price=[];
+    for(let ci=1;ci<=COLS.length;ci++){
+      if(ci-1===FINAL_SUM_COL_IDX){ data.price.push(""); continue; }
+      data.price.push(priceRow.children[ci]?.textContent.trim()||"");
+    }
+  }
+  return data;
+}
+function applyData(data){
+  grid.querySelectorAll("tbody tr").forEach((tr,ri)=>{
+    if(ri===ROWS-3||ri===ROWS-1)return;
+    tr.querySelectorAll("td").forEach((td,ci)=>{
+      // Never overwrite the computed final-sum column
+      if(ci>0 && ci-1===FINAL_SUM_COL_IDX) return;
+      const col=ci===0?"date":COLS[ci-1],target=data[`${col}${ri+1}`];
+      // For the price row, fall back to default prices when no saved value exists
+      if(ri===ROWS-2 && (target===undefined || target==="")){
+        td.textContent = DEFAULT_PRICES[ci-1] !== undefined ? String(DEFAULT_PRICES[ci-1]) : "";
+      } else {
+        td.textContent=target!==undefined?target:"";
+      }
+    });
+  });
+  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
+  if(priceRow){
+    if(Array.isArray(data.price)){
+      for(let ci=1;ci<=COLS.length;ci++){
+        if(ci-1===FINAL_SUM_COL_IDX) continue;
+        priceRow.children[ci].textContent=data.price[ci-1]||"";
+      }
+    }
+    // Fill any missing price cells with defaults
+    for(let ci=1;ci<=COLS.length;ci++){
+      if(ci-1===FINAL_SUM_COL_IDX) continue;
+      if((priceRow.children[ci]?.textContent||"").trim()==="" && DEFAULT_PRICES[ci-1]!==undefined){
+        priceRow.children[ci].textContent=String(DEFAULT_PRICES[ci-1]);
+      }
+    }
+  }
+  calculateTotals();
+}
+
+const app={
+  buildTable,
+  save(){
+    const data=serialize();
+    try{
+      let all={};
+      try{ all=JSON.parse(localStorage.getItem("sheet_data")||"{}"); }catch(e){ all={}; }
+      all[periodId()]=data;
+      localStorage.setItem("sheet_data",JSON.stringify(all));
+      setStatus("تم الحفظ محلياً: "+Object.keys(data).length+" خلية");
+    }catch(e){
+      setStatus("فشل الحفظ: "+e.message);
+    }
+  },
+  load(){
+    try{
+      const raw=localStorage.getItem("sheet_data");
+      if(!raw){setStatus("لا توجد بيانات محفوظة محلياً");return;}
+      const all=JSON.parse(raw);
+      const data=all[periodId()];
+      if(!data){setStatus(`لا توجد بيانات محلية لهذه الفترة: ${periodId()}`);return;}
+      applyData(data);
+      setStatus("تم التحميل المحلي بنجاح");
+    }catch(e){
+      setStatus("فشل التحميل: "+e.message);
+    }
+  },
+  async saveOnline() {
+    const data = serialize();
+    data._meta = { period: currentPeriod, month: Number(document.getElementById('monthPicker').value), year: Number(document.getElementById('yearPicker').value), savedAt: new Date().toISOString() };
+    try {
+        setStatus("جاري الحفظ أونلاين...");
+        // نحفظ البيانات في مجموعة اسمها "meal_tables" ووثيقة اسمها "page1"
+        await db.collection("meal_tables").doc(`page1_${periodId()}`).set(data);
+        setStatus("✅ تم الحفظ أونلاين بنجاح");
+    } catch (e) {
+        console.error(e);
+        setStatus("❌ فشل الحفظ أونلاين: " + e.message);
+    }
+  },
+  async loadOnline() {
+      try {
+          setStatus("جاري التحميل أونلاين...");
+          const docRef = db.collection("meal_tables").doc(`page1_${periodId()}`);
+          const docSnap = await docRef.get();
+          
+          if (docSnap.exists) {
+              applyData(docSnap.data());
+              setStatus("✅ تم التحميل أونلاين بنجاح");
+          } else {
+              setStatus("⚠️ لا توجد بيانات محفوظة أونلاين لهذه الصفحة");
+          }
+      } catch (e) {
+          console.error(e);
+          setStatus("❌ فشل التحميل أونلاين: " + e.message);
+      }
+  },
+  clear(){
+    if(!confirm("هل تريد مسح جميع البيانات؟"))return;
+    grid.querySelectorAll("tbody tr").forEach((row,i)=>{
+      if(i===ROWS-3||i===ROWS-1)return;
+      row.querySelectorAll("td").forEach((c,ci)=>{
+        if(ci>0 && ci-1===FINAL_SUM_COL_IDX) return;
+        c.textContent="";
+      });
+    });
+    const total=grid.querySelectorAll("tbody tr")[ROWS-3];
+    if(total) total.children[0].textContent="الإجمالي";
+    const price=grid.querySelectorAll("tbody tr")[ROWS-2];
+    if(price){
+      price.children[0].textContent="السعر";
+      // Restore default prices after clearing
+      for(let ci=1;ci<=COLS.length;ci++){
+        if(ci-1===FINAL_SUM_COL_IDX) continue;
+        price.children[ci].textContent = DEFAULT_PRICES[ci-1]!==undefined ? String(DEFAULT_PRICES[ci-1]) : "";
+      }
+    }
+    const final=grid.querySelectorAll("tbody tr")[ROWS-1];
+    if(final) final.children[0].textContent="المجموع";
+    localStorage.removeItem("sheet_data");
+    calculateTotals();
+    setStatus("تم المسح");
+  },
+  applyPeriod(period){
+    const ms=document.getElementById("monthPicker"),ys=document.getElementById("yearPicker");
+    if(!ms.value||!ys.value){setStatus("يرجى اختيار الشهر والسنة أولاً");return;}
+    const year=Number(ys.value),month=Number(ms.value),start=period===1?1:16,end=period===1?15:new Date(year,month,0).getDate(),rows=grid.querySelectorAll("tbody tr");
+    let count=0;
+    rows.forEach((tr,ri)=>{
+      if(ri>=ROWS-3)return;
+      const td=tr.children[0],day=start+ri;
+      if(day<=end){td.textContent=`${day}/${month}/${year}`;count++;}
+      else td.textContent="";
+    });
+    updateTitle(period);
+    setStatus(`تم تطبيق التاريخ على ${count} صف`);
+  },
+  printSheet(){
+    const w=window.open("","_blank");
+    if(!w)return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title>
+<style>
+  @page { size: A4 landscape; margin: 6mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 6pt; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; direction: ltr; }
+  .header-logo img { max-height: 40px; }
+  .header-info { text-align: right; font-size: 7pt; color: #0d47a1; font-weight: 800; line-height: 1.25; }
+  h2 { text-align: center; font-size: 9pt; margin: 2px 0 4px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; page-break-inside: avoid; }
+  th, td { border: 1px solid #444; padding: 0 1px; text-align: center; font-size: 6pt; height: 14px; line-height: 1.1; overflow: hidden; }
+  th { background: #eef3f8; font-weight: bold; }
+  .dept { background: #1565c0 !important; color: #fff !important; font-size: 7pt !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 2px 1px; }
+  .dept-final { background: #0d47a1 !important; }
+  .report { margin-top: 6px; border: 1px solid #1565c0; border-radius: 4px; overflow: hidden; page-break-inside: avoid; }
+  .report h3 { margin: 0; padding: 3px 8px; background: #1565c0; color: #fff; font-size: 8pt; text-align: center; }
+  .report table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .report th, .report td { border: 1px solid #999; padding: 2px 4px; text-align: center; }
+  .report th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  .report td.report-name { text-align: right; font-weight: bold; }
+  .report td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  .report .report-note { padding: 3px 8px; font-size: 7pt; text-align: center; background: #f7f9fc; }
+  .report .report-gas td { background: #fff8e1 !important; }
+  .report .report-gas td.report-total { background: #ffe082 !important; color: #6d4c00 !important; }
+  .footer { margin-top: 5px; padding: 4px 0; font-size: 7pt; border-top: 1px solid #1565c0; text-align: center; color: #000; line-height: 1.3; }
+  .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 7.5pt; }
+  .footer .footer-copy { font-size: 6.5pt; color: #333; margin-top: 1px; }
+<\/style><\/head><body><\/body><\/html>`);
+    const logoContainer=document.querySelector('.header-logo');
+    if(logoContainer){w.document.body.appendChild(logoContainer.cloneNode(true));}
+    // Also carry the header info
+    const headerInfo=document.querySelector('.header-info');
+    if(headerInfo){
+      const hi=headerInfo.cloneNode(true);
+      w.document.body.appendChild(hi);
+    }
+    const title=w.document.createElement("h2");
+    title.textContent=sheetTitle.textContent;
+    w.document.body.appendChild(title);
+    const table=w.document.createElement("table"),thead=w.document.createElement("thead"),deptRow=w.document.createElement("tr");
+    const corner=w.document.createElement("th");corner.textContent="التاريخ";deptRow.appendChild(corner);
+    DEPTS.forEach(dept=>{
+      const th=w.document.createElement("th");
+      th.className = dept.finalSum ? "dept dept-final" : "dept";
+      th.colSpan=dept.span;
+      th.textContent=dept.name;
+      deptRow.appendChild(th);
+    });
+    thead.appendChild(deptRow);table.appendChild(thead);
+    const tbody=w.document.createElement("tbody");
+    for(let r=1;r<=ROWS;r++){
+      const tr=w.document.createElement("tr"),rowHead=w.document.createElement("th");
+      rowHead.textContent=r===ROWS-2?"الإجمالي":r===ROWS-1?"السعر":r===ROWS?"المجموع":String(r);tr.appendChild(rowHead);
+      const source=grid.querySelectorAll("tbody tr")[r-1];
+      for(let c=0;c<COLS.length;c++){const td=w.document.createElement("td");td.textContent=source?(source.children[c+1]?.textContent||""):"";tr.appendChild(td);}
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);w.document.body.appendChild(table);
+
+    // Add the report section to the printed page
+    const reportClone = document.querySelector('.report').cloneNode(true);
+    w.document.body.appendChild(reportClone);
+
+    const footerCopy=document.querySelector('.footer').cloneNode(true);w.document.body.appendChild(footerCopy);
+    w.document.close();
+    w.focus();
+    w.onload = function(){ w.print(); };
+    // Fallback in case onload already fired
+    setTimeout(function(){ w.print(); }, 300);
+  }
+};
+
+function initDatePickers(){
+  const ms=document.getElementById("monthPicker"),ys=document.getElementById("yearPicker");
+  for(let m=1;m<=12;m++){const o=document.createElement("option");o.value=String(m);o.textContent=String(m).padStart(2,"0");ms.appendChild(o);}
+  const now=new Date();
+  for(let y=now.getFullYear()-5;y<=now.getFullYear()+5;y++){const o=document.createElement("option");o.value=String(y);o.textContent=String(y);if(y===now.getFullYear())o.selected=true;ys.appendChild(o);}
+  ms.value=String(now.getMonth()+1);
+}
+
+function applyPermissions(perms, isAdmin){
+  if (!isAdmin && !perms.edit) {
+    document.querySelectorAll('td[contenteditable]').forEach(td => td.removeAttribute('contenteditable'));
+  }
+  if (!isAdmin && !perms.save) {
+    const saveBtn = document.getElementById('saveOnlineBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; saveBtn.style.cursor = 'not-allowed'; }
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول تفريغ وجبات مرضي المجانى</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font:13px "Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#1f1f1f;direction:rtl}
+.app{padding:20px 20px 0;max-width:100%;min-height:100vh;display:flex;flex-direction:column}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;direction:ltr}.header-logo{margin-bottom:0}
+.header-logo img{max-height:120px;max-width:100%;object-fit:contain}
+.title{text-align:center;font-size:20px;font-weight:bold;margin-bottom:12px;color:#222}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.btn{padding:6px 12px;border:1px solid #c4c7c5;background:#f5f5f5;color:#1f1f1f;cursor:pointer;font-size:13px;border-radius:4px}
+.btn:hover{background:#e8e8e8}
+.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.btn.primary:hover{background:#1557b0}
+.btn.cloud{background:#0f9d58;color:#fff;border-color:#0f9d58}
+.btn.cloud:hover{background:#0b8043}
+.grid-container{overflow:auto;max-height:85vh;border:1px solid #c4c7c5;display:block;width:100%}
+table.waffle{border-collapse:collapse;table-layout:fixed;width:100%;min-width:994px}
+table.waffle th,table.waffle td{border:1px solid #c4c7c5;padding:4px;text-align:center;vertical-align:middle;overflow:hidden}
+table.waffle td{font:9pt Arial,sans-serif;background:#fff;min-width:32px}
+table.waffle td[contenteditable="true"]{white-space:nowrap}
+table.waffle td[contenteditable="true"]:focus{outline:2px solid #1a73e8;background:#e8f0fe}
+table.waffle tr.total-row td{background:#d9e2f3;font-weight:bold}
+th.date-head{background:#eef3f8;font-weight:bold;min-width:82px}
+th.th-dept{font-size:12pt!important;font-weight:800;line-height:1.2;padding:8px 4px;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+th.th-dept.renal{background:#1565c0!important;border-color:#0d47a1}
+th.th-dept.other{background:#087f8c!important;border-color:#05636c}
+th.th-shift{background:#e8f0fe;color:#174e83;font-size:9.5pt;font-weight:bold;white-space:nowrap}
+th.th-shift.other-shift{background:#e2f5f3;color:#075b63}
+/* Class-based thick RIGHT border on every "فطار" column (first shift of each dept) */
+table.waffle .col-break{border-right:3px solid #c62828!important}
+/* Sticky header + sticky date column (screen only) */
+table.waffle thead th{position:sticky;z-index:2}
+table.waffle thead tr:nth-child(1) th{top:0}
+table.waffle thead tr:nth-child(2) th{top:var(--row1-h,34px)}
+table.waffle th.date-head{z-index:4}
+table.waffle tbody td:first-child{position:sticky;z-index:3;background:#fff}
+table.waffle tr.total-row td:first-child{background:#d9e2f3}
+.status,.hint{margin-top:8px;font-size:12px;color:#555;text-align:center}
+.hint{margin-top:6px;color:#666}
+
+/* ---------- Report Section ---------- */
+.report {
+  margin-top: 18px;
+  border: 2px solid #1565c0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+.report h3 {
+  margin: 0;
+  padding: 8px 12px;
+  background: #1565c0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.report th, .report td {
+  border: 1px solid #c4c7c5;
+  padding: 6px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+.report th {
+  background: #e3ecf7;
+  color: #0d47a1;
+  font-weight: 800;
+  font-size: 12px;
+}
+.report td.report-name { text-align: right; font-weight: 700; color: #1f1f1f; }
+.report td.report-total { background: #e8f5e9; font-weight: 800; color: #1b5e20; }
+.report tr.report-footer td { background: #d9e2f3; font-weight: 800; }
+.report .report-num { width: 40px; }
+.report .report-note { padding: 6px 12px; font-size: 11px; color: #666; text-align: center; background: #f7f9fc; }
+
+/* Print-report button lives under the report table */
+.report-actions {
+  padding: 10px 12px;
+  background: #f7f9fc;
+  border-top: 1px solid #c4c7c5;
+  text-align: center;
+}
+
+/* ---------- Clearer Footer Styles ---------- */
+.footer{
+  margin-top:24px;
+  padding:20px 10px 24px;
+  border-top:3px solid #1565c0;
+  text-align:center;
+  font-size:15px;
+  color:#222;
+  line-height:1.8;
+}
+.footer .footer-brand{
+  font-weight:800; 
+  color:#0d47a1;
+  font-size:17px;
+  margin-bottom:6px;
+}
+.footer .footer-sub{
+  color:#333;
+  font-weight:500;
+}
+.footer .footer-copy{
+  color:#444;
+  font-size:13px;
+  margin-top:4px;
+  font-weight:500;
+}
+.footer .footer-sep{margin:0 8px;color:#999}
+
+@media print{
+  .toolbar,.hint{display:none!important}
+  .grid-container{max-height:none;overflow:visible;border:0}
+  table.waffle{min-width:0;width:100%;font-size:8pt;table-layout:auto}
+  table.waffle col{width:auto!important}
+  table.waffle thead th,table.waffle tbody td:first-child{position:static!important}
+  table.waffle th,table.waffle td{padding:2px;font-size:8pt}
+  table.waffle th.th-dept{font-size:12pt!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.waffle th.th-shift{font-size:9pt}
+  tr.total-row td{background:#d9e2f3!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.waffle .col-break{border-right:3px solid #c62828!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .header-logo img{max-height:70px}
+
+  .report { page-break-inside: avoid; }
+  .report h3 { font-size: 10pt; padding: 4px 8px; }
+  .report table { font-size: 8pt; }
+  .report th, .report td { padding: 2px 4px; }
+  .report-actions { display: none !important; }
+  
+  /* Clearer Footer for Print */
+  .footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;color:#000}
+  .footer .footer-brand{font-size:12pt;color:#0d47a1}
+  .footer .footer-copy{font-size:10pt;color:#333}
+}
+
+.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header-top">
+    <div class="header-logo">
+        <a href="index.html"><img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'"></a>
+    </div>
+    <div class="header-info">
+        <div>وزارة الصحة والسكان</div>
+        <div>مستشفى أجا المركزي</div>
+        <div>قسم التغذية</div>
+    </div>
+</div>
+  <div class="title" id="sheetTitle">جدول تفريغ وجبات مرضي المجانى</div>
+  <div class="toolbar">
+    <!-- الأزرار المحلية -->
+    <button type="button" class="btn" onclick="app.save()">حفظ محلياً</button>
+    <button type="button" class="btn" onclick="app.load()">تحميل المحلي</button>
+    
+    <!-- أزرار الأونلاين -->
+    <button type="button" class="btn cloud" id="saveOnlineBtn" onclick="app.saveOnline()">☁️ حفظ أونلاين</button>
+    <button type="button" class="btn cloud" onclick="app.loadOnline()">☁️ تحميل أونلاين</button>
+
+    <button type="button" class="btn" onclick="app.clear()">مسح البيانات</button>
+    <button type="button" class="btn" onclick="app.printSheet()">طباعة</button>
+    <button type="button" class="btn" onclick="app.exportCSV()">تصدير CSV</button>
+    <button type="button" class="btn" onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
+    <div style="display:inline-flex;align-items:center;gap:6px;margin-inline:8px">
+      <select id="monthPicker" aria-label="الشهر"></select><span>/</span><select id="yearPicker" aria-label="السنة"></select>
+    </div>
+    <button type="button" class="btn" onclick="app.applyPeriod(1)">من ١ إلى ١٥</button>
+    <button type="button" class="btn" onclick="app.applyPeriod(2)">من ١٦ إلى نهاية الشهر</button>
+    <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
+  </div>
+  <div class="grid-container" id="grid"></div>
+  <div class="hint">انقر على الخلية لتعديلها — Enter للحفظ، Tab للانتقال للخلية التالية</div>
+
+  <!-- Report Section -->
+  <div class="report" id="report">
+    <h3>تقرير وجبات مرضي المجانى</h3>
+    <table>
+      <thead>
+        <tr>
+          <th class="report-num">م</th>
+          <th>البيان</th>
+          <th>السعر</th>
+          <th>الكمية</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody id="reportBody">
+        <!-- Breakfast -->
+        <tr><td>1</td><td class="report-name">فطار اعتيادي</td><td id="rp1">50</td><td id="rq1">0</td><td class="report-total" id="rt1">0</td></tr>
+        <tr><td>2</td><td class="report-name">فطار درن+سوائل+مراهق</td><td id="rp2">30</td><td id="rq2">0</td><td class="report-total" id="rt2">0</td></tr>
+        <tr><td>3</td><td class="report-name">فطار ت سكرى+كبدى+اطفال+رايل+كلوي</td><td id="rp3">30</td><td id="rq3">0</td><td class="report-total" id="rt3">0</td></tr>
+        <tr><td>4</td><td class="report-name">فطار سكرى+سهل+ضغط+صدر</td><td id="rp4">40</td><td id="rq4">0</td><td class="report-total" id="rt4">0</td></tr>
+        <!-- Lunch -->
+        <tr><td>5</td><td class="report-name">غداء اعتيادي</td><td id="rp5">150</td><td id="rq5">0</td><td class="report-total" id="rt5">0</td></tr>
+        <tr><td>6</td><td class="report-name">غداء درن+سوائل+مراهق</td><td id="rp6">35</td><td id="rq6">0</td><td class="report-total" id="rt6">0</td></tr>
+        <tr><td>7</td><td class="report-name">غداء ت سكرى+كبدى+رايل+كلوي</td><td id="rp7">40</td><td id="rq7">0</td><td class="report-total" id="rt7">0</td></tr>
+        <tr><td>8</td><td class="report-name">غداء سكرى+سهل+ضغط+صدر</td><td id="rp8">145</td><td id="rq8">0</td><td class="report-total" id="rt8">0</td></tr>
+        <tr><td>9</td><td class="report-name">غداء اطفال</td><td id="rp9">30</td><td id="rq9">0</td><td class="report-total" id="rt9">0</td></tr>
+        <!-- Dinner -->
+        <tr><td>10</td><td class="report-name">عشاء اعتيادي</td><td id="rp10">50</td><td id="rq10">0</td><td class="report-total" id="rt10">0</td></tr>
+        <tr><td>11</td><td class="report-name">عشاء درن+سوائل+مراهق</td><td id="rp11">30</td><td id="rq11">0</td><td class="report-total" id="rt11">0</td></tr>
+        <tr><td>12</td><td class="report-name">عشاء سكرى+سهل+ضغط+صدر</td><td id="rp12">40</td><td id="rq12">0</td><td class="report-total" id="rt12">0</td></tr>
+        <tr><td>13</td><td class="report-name">عشاء ت سكرى+كبدى+اطفال+رايل+كلوي</td><td id="rp13">30</td><td id="rq13">0</td><td class="report-total" id="rt13">0</td></tr>
+        <!-- Grand total -->
+        <tr class="report-footer">
+          <td colspan="3" class="report-name">إجمالي التقرير</td>
+          <td id="rqGrand">0</td>
+          <td id="rtGrand">0</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="report-actions">
+      <button type="button" class="btn primary" onclick="app.printReport()">🖨️ طباعة التقرير</button>
+    </div>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة &copy; <span id="currentYear">2024</span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث abosameheltholth@gmail.com
+    </div>
+    <div class="footer-copy"> هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+</div>
+
+<!-- 1. استدعاء مكتبات Firebase Web SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+"use strict";
+
+// 2. إعدادات Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU",
+  authDomain: "agahospital-ba7d1.firebaseapp.com",
+  projectId: "agahospital-ba7d1",
+  storageBucket: "agahospital-ba7d1.firebasestorage.app",
+  messagingSenderId: "173841586038",
+  appId: "1:173841586038:web:5dad2983d89781fa87cc57",
+  measurementId: "G-TE0Y8DZENP"
+};
+
+// تهيئة Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const CURRENT_PAGE = "page3";
+
+// حماية الصفحة بالمصادقة والصلاحيات
+firebase.auth().onAuthStateChanged(async (user) => {
+  if (!user) {
+    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+    if (!userDoc.exists) {
+      await auth.signOut();
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const data = userDoc.data();
+    if (data.status === 'disabled') {
+      await auth.signOut();
+      alert("الحساب معطل من قبل المسؤول");
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    const perms = data.permissions?.[CURRENT_PAGE] || { view: false, edit: false, save: false };
+    const isAdmin = data.role === 'admin';
+    if (!perms.view && !isAdmin) {
+      document.body.innerHTML = "<div style='text-align:center;padding:60px;font-family:Segoe UI,Tahoma,Arial,sans-serif'><h2 style='color:#c62828'>غير مسموح لك بعرض هذه الصفحة</h2><p>يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p><button onclick=\"window.location.href='auth.html'\" style='padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer'>تسجيل الخروج</button></div>";
+      return;
+    }
+    buildTable();
+    initDatePickers();
+    applyPermissions(perms, isAdmin);
+  } catch (e) {
+    console.error(e);
+  }
+});
+
+const ROWS=19;
+const DEPTS=[
+  {label:"اعتيادي",kind:"renal"},{label:"درن",kind:"renal"},
+  {label:"صدر",kind:"renal"},{label:"ضغط",kind:"renal"},
+  {label:"سكرى",kind:"renal"},{label:"كبدى",kind:"renal"},
+  {label:"ت سكرى",kind:"renal"},{label:"كلوي",kind:"renal"},
+  {label:"سوائل",kind:"renal"},{label:"رايل",kind:"renal"},
+  {label:"سهل",kind:"renal"},{label:"اطفال",kind:"renal"},
+  {label:"مراهق",kind:"renal"},{label:"متنوع",kind:"renal"}
+];
+const SHIFTS=["فطار","غداء","عشاء"];
+const COLS=Array.from({length:DEPTS.length*SHIFTS.length},(_,i)=>`C${i+1}`);
+const STORAGE_KEY="aga_page3_data";
+// currentPeriod is ALWAYS 1 or 2 — never null.
+let currentPeriod = 1;
+
+// Default price per (department label, shift) — used to pre-fill the "السعر" row.
+const DEFAULT_PRICES = {
+  "اعتيادي":   { "فطار": 50,  "غداء": 150, "عشاء": 50  },
+  "درن":       { "فطار": 30,  "غداء": 35,  "عشاء": 30  },
+  "سوائل":     { "فطار": 30,  "غداء": 35,  "عشاء": 30  },
+  "مراهق":     { "فطار": 30,  "غداء": 35,  "عشاء": 30  },
+  "ت سكرى":    { "فطار": 30,  "غداء": 40,  "عشاء": 30  },
+  "كبدى":      { "فطار": 30,  "غداء": 40,  "عشاء": 30  },
+  "اطفال":     { "فطار": 30,  "غداء": 30,  "عشاء": 30  },
+  "رايل":      { "فطار": 30,  "غداء": 40,  "عشاء": 30  },
+  "كلوي":      { "فطار": 30,  "غداء": 40,  "عشاء": 30  },
+  "سكرى":      { "فطار": 40,  "غداء": 145, "عشاء": 40  },
+  "سهل":       { "فطار": 40,  "غداء": 145, "عشاء": 40  },
+  "ضغط":       { "فطار": 40,  "غداء": 145, "عشاء": 40  },
+  "صدر":       { "فطار": 40,  "غداء": 145, "عشاء": 40  },
+  "متنوع":     { "فطار": 0,   "غداء": 0,   "عشاء": 0   }
+};
+
+function getMonth(){ return Number(monthPicker.value); }
+function getYear(){ return Number(yearPicker.value); }
+function periodId(){
+  const p = (currentPeriod === 1 || currentPeriod === 2) ? currentPeriod : 1;
+  return 'page3_' + getYear() + '_' + String(getMonth()).padStart(2,'0') + '_P' + p;
+}
+const grid=document.getElementById("grid");
+const statusEl=document.getElementById("status");
+const sheetTitle=document.getElementById("sheetTitle");
+const monthPicker=document.getElementById("monthPicker");
+const yearPicker=document.getElementById("yearPicker");
+
+let dirty=false;
+
+document.getElementById("currentYear").textContent=new Date().getFullYear();
+
+function setStatus(message){statusEl.textContent=message;}
+
+function normalizeDigits(s){
+  return String(s).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>{
+    const c=d.charCodeAt(0);
+    return String(c>=0x06F0?c-0x06F0:c-0x0660);
+  });
+}
+function numberValue(value){
+  const n=parseFloat(normalizeDigits(value).replace(/[^0-9.-]/g,""));
+  return Number.isFinite(n)?n:0;
+}
+
+function dateRangeTitle(period){
+  if(!period) return "جدول تفريغ وجبات مرضي المجانى";
+  const month=getMonth(),year=getYear();
+  if(!month||!year) return "جدول تفريغ وجبات مرضي المجانى";
+  const start=period===1?1:16;
+  const end=period===1?15:new Date(year,month,0).getDate();
+  const from=`\u2066${start}/${month}/${year}\u2069`;
+  const to=`\u2066${end}/${month}/${year}\u2069`;
+  return `جدول تفريغ وجبات مرضي المجانى من ${from} إلى ${to}`;
+}
+function updateTitle(period){
+  sheetTitle.textContent=dateRangeTitle(period);
+  document.title=sheetTitle.textContent;
+}
+
+function makeCell(tag,text,className){
+  const cell=document.createElement(tag);
+  if(text!==undefined) cell.textContent=text;
+  if(className) cell.className=className;
+  return cell;
+}
+
+function insertPlainText(text){
+  const sel=window.getSelection();
+  if(!sel||sel.rangeCount===0) return;
+  const range=sel.getRangeAt(0);
+  range.deleteContents();
+  const node=document.createTextNode(text);
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.setEndAfter(node);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+// Derive currentPeriod from the first visible date cell (1..15 → 1, 16..end → 2).
+function syncPeriodFromDates(){
+  const firstDateCell = grid.querySelector("tbody tr td:first-child");
+  const text = firstDateCell ? firstDateCell.textContent.trim() : "";
+  const m = normalizeDigits(text).match(/^(\d{1,2})\//);
+  if(m){
+    const day = Number(m[1]);
+    currentPeriod = day <= 15 ? 1 : 2;
+  }
+  updateTitle(currentPeriod);
+}
+
+function buildTable(){
+  const table=document.createElement("table");
+  table.className="waffle";
+  table.setAttribute("aria-labelledby","sheetTitle");
+  table.setAttribute("aria-colcount",DEPTS.length*SHIFTS.length+1);
+
+  const caption=makeCell("caption","جدول تفريغ وجبات مرضي المجانى");
+  caption.hidden=true;
+  table.appendChild(caption);
+
+  const colgroup=document.createElement("colgroup");
+  const dateCol=document.createElement("col");
+  dateCol.style.width="82px";
+  colgroup.appendChild(dateCol);
+  for(let i=0;i<DEPTS.length*SHIFTS.length;i++){
+    const col=document.createElement("col");
+    col.style.width="32px";
+    colgroup.appendChild(col);
+  }
+  table.appendChild(colgroup);
+
+  const thead=document.createElement("thead");
+  const groupRow=document.createElement("tr");
+  const dateHead=makeCell("th","التاريخ","date-head");
+  dateHead.rowSpan=2;
+  dateHead.scope="col";
+  groupRow.appendChild(dateHead);
+  DEPTS.forEach(dept=>{
+    const th=makeCell("th",dept.label,`th-dept ${dept.kind}`);
+    th.colSpan=3;
+    th.scope="colgroup";
+    groupRow.appendChild(th);
+  });
+  thead.appendChild(groupRow);
+
+  const shiftRow=document.createElement("tr");
+  DEPTS.forEach(dept=>SHIFTS.forEach(shift=>{
+    const th=makeCell("th",shift,`th-shift${dept.kind==="other"?" other-shift":""}`);
+    th.scope="col";
+    if(shift==="فطار") th.classList.add("col-break");
+    shiftRow.appendChild(th);
+  }));
+  thead.appendChild(shiftRow);
+  table.appendChild(thead);
+
+  const tbody=document.createElement("tbody");
+  for(let rowIndex=0;rowIndex<ROWS;rowIndex++){
+    const isTotal=rowIndex===ROWS-3;
+    const isPrice=rowIndex===ROWS-2;
+    const isFinal=rowIndex===ROWS-1;
+    const row=document.createElement("tr");
+    if(isTotal||isFinal) row.className="total-row";
+    if(isPrice) row.className="price-row";
+    const labelMap={
+      [ROWS-3]:"الإجمالي",
+      [ROWS-2]:"السعر",
+      [ROWS-1]:"الإجمالي النهائي"
+    };
+    const dateCell=makeCell("td",isTotal||isPrice||isFinal?labelMap[rowIndex]:"");
+    dateCell.contentEditable=String(rowIndex < ROWS-2);
+    dateCell.spellcheck=false;
+    dateCell.setAttribute("aria-label",labelMap[rowIndex]||`التاريخ`);
+    row.appendChild(dateCell);
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
+      const cell=makeCell("td","");
+      cell.contentEditable=String(!isTotal&&!isFinal);
+      cell.spellcheck=false;
+      cell.setAttribute("aria-label",`الصف ${rowIndex+1}، ${DEPTS[Math.floor(col/3)].label}، ${SHIFTS[col%3]}`);
+      if(col%3===0) cell.classList.add("col-break");
+      if(isPrice){
+        const deptLabel = DEPTS[Math.floor(col/3)].label;
+        const shift = SHIFTS[col%3];
+        const p = (DEFAULT_PRICES[deptLabel] && DEFAULT_PRICES[deptLabel][shift] != null) ? DEFAULT_PRICES[deptLabel][shift] : 0;
+        cell.textContent = String(p);
+      }
+      row.appendChild(cell);
+    }
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  grid.replaceChildren(table);
+
+  table.querySelectorAll('td[contenteditable="true"]').forEach(cell=>{
+    cell.addEventListener("dblclick",()=>{
+      const sel=window.getSelection();
+      if(sel) sel.selectAllChildren(cell);
+    });
+    cell.addEventListener("input",()=>{
+      dirty=true;
+      setStatus("تم التعديل - لم يتم الحفظ بعد");
+      calculateTotals();
+    });
+    cell.addEventListener("paste",e=>{
+      e.preventDefault();
+      const raw=(e.clipboardData||window.clipboardData).getData("text/plain");
+      const text=raw.replace(/[\r\n\t]+/g," ").replace(/\s+/g," ").trim();
+      insertPlainText(text);
+      dirty=true;
+      calculateTotals();
+      setStatus("تم التعديل - لم يتم الحفظ بعد");
+    });
+    cell.addEventListener("keydown",e=>{
+      if(e.key==="Enter"&&!e.shiftKey){
+        e.preventDefault();
+        cell.blur();
+      } else if(e.key==="Tab"||e.key==="+"){
+        e.preventDefault();
+        const cells=Array.from(grid.querySelectorAll('td[contenteditable="true"]'));
+        const idx=cells.indexOf(cell);
+        const next=cells[idx+1];
+        if(next){
+          next.focus();
+          const sel=window.getSelection();
+          if(sel){ sel.selectAllChildren(next); }
+        }
+      }
+    });
+  });
+
+  requestAnimationFrame(()=>{
+    const row1=table.querySelector("thead tr:nth-child(1)");
+    if(row1){
+      const h=row1.getBoundingClientRect().height;
+      table.style.setProperty("--row1-h",h+"px");
+    }
+  });
+
+  calculateTotals();
+}
+
+function calculateTotals(){
+  const rows=grid.querySelectorAll("tbody tr");
+  const totalRow=rows[ROWS-3];
+  const priceRow=rows[ROWS-2];
+  const finalRow=rows[ROWS-1];
+  if(!totalRow) return;
+  for(let col=1;col<=DEPTS.length*SHIFTS.length;col++){
+    let sum=0, any=false;
+    for(let row=0;row<ROWS-3;row++){
+      const txt=rows[row].children[col].textContent.trim();
+      if(txt!==""){
+        any=true;
+        sum+=numberValue(txt);
+      }
+    }
+    if(any){
+      totalRow.children[col].textContent=String(sum);
+      const totalVal=numberValue(totalRow.children[col].textContent);
+      const priceVal=numberValue(priceRow.children[col].textContent);
+      finalRow.children[col].textContent=String(totalVal*priceVal);
+    } else {
+      totalRow.children[col].textContent="";
+      finalRow.children[col].textContent="";
+    }
+  }
+  updateReport();
+}
+
+// Map a department label → its column indices for (فطار, غداء, عشاء)
+function deptColIndex(label){
+  const i = DEPTS.findIndex(d => d.label === label);
+  return i < 0 ? null : { breakfast: i*3 + 1, lunch: i*3 + 2, dinner: i*3 + 3 };
+}
+// Sum the totals row for a list of department/shift pairs
+function sumTotals(rows, pairs){
+  const totalRow = rows[ROWS-3];
+  if(!totalRow) return 0;
+  let total = 0;
+  for(const {label, shift} of pairs){
+    const idx = deptColIndex(label);
+    if(!idx) continue;
+    const colIdx = idx[shift];
+    total += numberValue(totalRow.children[colIdx]?.textContent);
+  }
+  return total;
+}
+
+// Report rows: each has an id suffix (1..13), label, price, and source pairs
+const REPORT_ROWS = [
+  { n:1,  label:"فطار اعتيادي",                       price:50,  pairs:[{label:"اعتيادي", shift:"breakfast"}] },
+  { n:2,  label:"فطار درن+سوائل+مراهق",               price:30,  pairs:[{label:"درن",shift:"breakfast"},{label:"سوائل",shift:"breakfast"},{label:"مراهق",shift:"breakfast"}] },
+  { n:3,  label:"فطار ت سكرى+كبدى+اطفال+رايل+كلوي",   price:30,  pairs:[{label:"ت سكرى",shift:"breakfast"},{label:"كبدى",shift:"breakfast"},{label:"اطفال",shift:"breakfast"},{label:"رايل",shift:"breakfast"},{label:"كلوي",shift:"breakfast"}] },
+  { n:4,  label:"فطار سكرى+سهل+ضغط+صدر",              price:40,  pairs:[{label:"سكرى",shift:"breakfast"},{label:"سهل",shift:"breakfast"},{label:"ضغط",shift:"breakfast"},{label:"صدر",shift:"breakfast"}] },
+  { n:5,  label:"غداء اعتيادي",                       price:150, pairs:[{label:"اعتيادي", shift:"lunch"}] },
+  { n:6,  label:"غداء درن+سوائل+مراهق",               price:35,  pairs:[{label:"درن",shift:"lunch"},{label:"سوائل",shift:"lunch"},{label:"مراهق",shift:"lunch"}] },
+  { n:7,  label:"غداء ت سكرى+كبدى+رايل+كلوي",         price:40,  pairs:[{label:"ت سكرى",shift:"lunch"},{label:"كبدى",shift:"lunch"},{label:"رايل",shift:"lunch"},{label:"كلوي",shift:"lunch"}] },
+  { n:8,  label:"غداء سكرى+سهل+ضغط+صدر",              price:145, pairs:[{label:"سكرى",shift:"lunch"},{label:"سهل",shift:"lunch"},{label:"ضغط",shift:"lunch"},{label:"صدر",shift:"lunch"}] },
+  { n:9,  label:"غداء اطفال",                         price:30,  pairs:[{label:"اطفال", shift:"lunch"}] },
+  { n:10, label:"عشاء اعتيادي",                       price:50,  pairs:[{label:"اعتيادي", shift:"dinner"}] },
+  { n:11, label:"عشاء درن+سوائل+مراهق",               price:30,  pairs:[{label:"درن",shift:"dinner"},{label:"سوائل",shift:"dinner"},{label:"مراهق",shift:"dinner"}] },
+  { n:12, label:"عشاء سكرى+سهل+ضغط+صدر",              price:40,  pairs:[{label:"سكرى",shift:"dinner"},{label:"سهل",shift:"dinner"},{label:"ضغط",shift:"dinner"},{label:"صدر",shift:"dinner"}] },
+  { n:13, label:"عشاء ت سكرى+كبدى+اطفال+رايل+كلوي",   price:30,  pairs:[{label:"ت سكرى",shift:"dinner"},{label:"كبدى",shift:"dinner"},{label:"اطفال",shift:"dinner"},{label:"رايل",shift:"dinner"},{label:"كلوي",shift:"dinner"}] }
+];
+
+function updateReport(){
+  const rows = grid.querySelectorAll("tbody tr");
+  if(!rows.length) return;
+  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  let grandQty = 0, grandTotal = 0;
+  for(const r of REPORT_ROWS){
+    const qty = sumTotals(rows, r.pairs);
+    const total = qty * r.price;
+    setText(`rp${r.n}`, r.price);
+    setText(`rq${r.n}`, qty);
+    setText(`rt${r.n}`, total);
+    grandQty += qty;
+    grandTotal += total;
+  }
+  setText('rqGrand', grandQty);
+  setText('rtGrand', grandTotal);
+}
+
+function serialize(){
+  const data={};
+  grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{
+    if(rowIndex===ROWS-3||rowIndex===ROWS-1) return;
+    data[`date${rowIndex+1}`]=row.children[0].textContent.trim();
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
+      const value=row.children[col+1].textContent.trim();
+      if(value) data[`${COLS[col]}${rowIndex+1}`]=value;
+    }
+  });
+  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
+  if(priceRow){
+    data.price=[];
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
+      data.price.push(priceRow.children[col+1].textContent.trim());
+    }
+  }
+  return data;
+}
+
+function applyData(data){
+  grid.querySelectorAll("tbody tr").forEach((row,rowIndex)=>{
+    if(rowIndex===ROWS-3||rowIndex===ROWS-1) return;
+    row.children[0].textContent=data[`date${rowIndex+1}`]||"";
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++)
+      row.children[col+1].textContent=data[`${COLS[col]}${rowIndex+1}`]||"";
+  });
+  const priceRow=grid.querySelectorAll("tbody tr")[ROWS-2];
+  if(priceRow){
+    if(Array.isArray(data.price)){
+      for(let col=0;col<DEPTS.length*SHIFTS.length;col++)
+        priceRow.children[col+1].textContent=data.price[col]||"";
+    }
+    for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
+      if((priceRow.children[col+1]?.textContent||"").trim()===""){
+        const deptLabel = DEPTS[Math.floor(col/3)].label;
+        const shift = SHIFTS[col%3];
+        const p = (DEFAULT_PRICES[deptLabel] && DEFAULT_PRICES[deptLabel][shift] != null) ? DEFAULT_PRICES[deptLabel][shift] : 0;
+        priceRow.children[col+1].textContent = String(p);
+      }
+    }
+  }
+  calculateTotals();
+}
+
+function initDatePickers(){
+  const now=new Date();
+  for(let month=1;month<=12;month++){
+    const option=document.createElement("option");
+    option.value=String(month);
+    option.textContent=String(month).padStart(2,"0");
+    monthPicker.appendChild(option);
+  }
+  for(let year=now.getFullYear()-5;year<=now.getFullYear()+5;year++){
+    const option=document.createElement("option");
+    option.value=String(year);
+    option.textContent=String(year);
+    if(year===now.getFullYear()) option.selected=true;
+    yearPicker.appendChild(option);
+  }
+  monthPicker.value=String(now.getMonth()+1);
+}
+
+function onPeriodContextChange(){
+  syncPeriodFromDates();
+  setStatus(`تم تغيير الشهر/السنة — الفترة الحالية: ${currentPeriod} (${periodId()})`);
+}
+
+function csvQuote(v){
+  if(v==null) return "";
+  const s=String(v);
+  if(/[",\r\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+
+const app={
+  save(){
+    try{
+      const payload={
+        month:monthPicker.value,
+        year:yearPicker.value,
+        period:currentPeriod,
+        cells:serialize()
+      };
+      let all={};
+      try{ all=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); }catch(e){ all={}; }
+      all[periodId()]=payload;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(all));
+      dirty=false;
+      setStatus(`تم الحفظ محلياً: ${Object.keys(payload.cells).length} خلية`);
+    }catch(error){
+      setStatus(`فشل الحفظ: ${error.message}`);
+    }
+  },
+
+  load(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw){ setStatus("لا توجد بيانات محفوظة محلياً"); return; }
+      const all=JSON.parse(raw);
+      const parsed=all[periodId()];
+      if(!parsed){ setStatus(`لا توجد بيانات محلية لهذه الفترة: ${periodId()}`); return; }
+      let data,month,year,period;
+      if(parsed&&typeof parsed==="object"&&parsed.cells&&typeof parsed.cells==="object"){
+        data=parsed.cells;
+        month=parsed.month;
+        year=parsed.year;
+        period=parsed.period;
+      } else {
+        data=parsed;
+      }
+      if(month!=null) monthPicker.value=String(month);
+      if(year!=null) yearPicker.value=String(year);
+      applyData(data);
+      currentPeriod = (period === 1 || period === 2) ? Number(period) : 1;
+      updateTitle(currentPeriod);
+      dirty=false;
+      setStatus("تم تحميل البيانات المحلية");
+    }catch(error){
+      setStatus(`فشل التحميل: ${error.message}`);
+    }
+  },
+
+  async saveOnline() {
+    try {
+        setStatus("جاري الحفظ أونلاين...");
+        const payload = {
+            month: monthPicker.value,
+            year: yearPicker.value,
+            period: currentPeriod,
+            cells: serialize(),
+            _meta: { period: currentPeriod, month: getMonth(), year: getYear(), savedAt: new Date().toISOString() }
+        };
+        await db.collection("meal_tables").doc(`page3_${periodId()}`).set(payload);
+        dirty = false;
+        setStatus("✅ تم الحفظ أونلاين بنجاح");
+    } catch (e) {
+        console.error(e);
+        setStatus("❌ فشل الحفظ أونلاين: " + e.message);
+    }
+  },
+
+  async loadOnline() {
+      try {
+          setStatus("جاري التحميل أونلاين...");
+          const docRef = db.collection("meal_tables").doc(`page3_${periodId()}`);
+          const docSnap = await docRef.get();
+          
+          if (docSnap.exists) {
+              const parsed = docSnap.data();
+              let data, month, year, period;
+              if(parsed && parsed.cells && typeof parsed.cells === "object"){
+                  data = parsed.cells;
+                  month = parsed.month;
+                  year = parsed.year;
+                  period = parsed.period;
+              } else {
+                  data = parsed;
+              }
+              if(month != null) monthPicker.value = String(month);
+              if(year != null) yearPicker.value = String(year);
+              applyData(data);
+              currentPeriod = (period === 1 || period === 2) ? Number(period) : 1;
+              updateTitle(currentPeriod);
+              dirty = false;
+              setStatus("✅ تم التحميل أونلاين بنجاح");
+          } else {
+              setStatus("⚠️ لا توجد بيانات محفوظة أونلاين لهذه الصفحة");
+          }
+      } catch (e) {
+          console.error(e);
+          setStatus("❌ فشل التحميل أونلاين: " + e.message);
+      }
+  },
+
+  clear(){
+    if(!confirm("هل تريد مسح جميع البيانات؟")) return;
+    grid.querySelectorAll("tbody tr").forEach((row,i)=>{
+      if(i===ROWS-3||i===ROWS-1) return;
+      row.querySelectorAll("td").forEach(c=>c.textContent="");
+    });
+    const total=grid.querySelectorAll("tbody tr")[ROWS-3];
+    if(total) total.children[0].textContent="الإجمالي";
+    const price=grid.querySelectorAll("tbody tr")[ROWS-2];
+    if(price){
+      price.children[0].textContent="السعر";
+      for(let col=0;col<DEPTS.length*SHIFTS.length;col++){
+        const deptLabel = DEPTS[Math.floor(col/3)].label;
+        const shift = SHIFTS[col%3];
+        const p = (DEFAULT_PRICES[deptLabel] && DEFAULT_PRICES[deptLabel][shift] != null) ? DEFAULT_PRICES[deptLabel][shift] : 0;
+        price.children[col+1].textContent = String(p);
+      }
+    }
+    const final=grid.querySelectorAll("tbody tr")[ROWS-1];
+    if(final){
+      final.children[0].textContent="الإجمالي النهائي";
+      for(let c=1;c<=DEPTS.length*SHIFTS.length;c++) final.children[c].textContent="";
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    calculateTotals();
+    currentPeriod=1;
+    updateTitle(currentPeriod);
+    dirty=false;
+    setStatus("تم المسح");
+  },
+
+  applyPeriod(period){
+    const month=getMonth(),year=getYear();
+    if(!month||!year){ setStatus("يرجى اختيار الشهر والسنة أولاً"); return; }
+    const start=period===1?1:16;
+    const end=period===1?15:new Date(year,month,0).getDate();
+    let count=0;
+    grid.querySelectorAll("tbody tr").forEach((row,index)=>{
+      if(index>=ROWS-3) return;
+      const day=start+index;
+      if(day<=end){
+        row.children[0].textContent=`${day}/${month}/${year}`;
+        count++;
+      } else {
+        row.children[0].textContent="";
+      }
+    });
+    currentPeriod=period;
+    updateTitle(period);
+    dirty=true;
+    setStatus(`تم تطبيق التاريخ على ${count} صف - لم يتم الحفظ بعد`);
+  },
+
+  exportCSV(){
+    try{
+      const lines=[];
+      const header=["التاريخ"];
+      DEPTS.forEach(d=>SHIFTS.forEach(s=>header.push(`${d.label} - ${s}`)));
+      lines.push(header.map(csvQuote).join(","));
+      grid.querySelectorAll("tbody tr").forEach(row=>{
+        const cells=Array.from(row.children).map(td=>td.textContent.trim());
+        lines.push(cells.map(csvQuote).join(","));
+      });
+      const csv="\uFEFF"+lines.join("\r\n");
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=`وجبات-${yearPicker.value}-${monthPicker.value}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setStatus("تم تصدير CSV");
+    }catch(error){
+      setStatus(`فشل التصدير: ${error.message}`);
+    }
+  },
+
+  printSheet(){
+    const w=window.open("","_blank");
+    if(!w){ setStatus("يرجى السماح بالنوافذ المنبثقة للطباعة"); return; }
+
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title></title><style>
+  @page{size:A4 landscape;margin:8mm}
+  body{font-family:Arial,sans-serif;direction:rtl;margin:0}
+  .header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:ltr}.header-logo{margin-bottom:0}
+  .header-logo img{max-height:70px}
+  h2{text-align:center;font-size:13pt;margin:0 0 6px}
+  table{border-collapse:collapse;width:100%;table-layout:auto}
+  th,td{border:1px solid #999;padding:2px;text-align:center;font-size:7pt;overflow:hidden}
+  th.th-dept{color:#fff!important;font-size:10pt!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .renal{background:#1565c0!important}
+  .other{background:#087f8c!important}
+  .th-shift{background:#e8f0fe;font-size:9pt}
+  .other-shift{background:#e2f5f3}
+  tr.total-row td{background:#d9e2f3;font-weight:bold}
+  table.waffle .col-break{border-right:3px solid #c62828!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  .report { margin-top: 8px; border: 1px solid #1565c0; border-radius: 4px; overflow: hidden; page-break-inside: avoid; }
+  .report h3 { margin: 0; padding: 3px 8px; background: #1565c0; color: #fff; font-size: 9pt; text-align: center; }
+  .report table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  .report th, .report td { border: 1px solid #999; padding: 2px 4px; text-align: center; }
+  .report th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  .report td.report-name { text-align: right; font-weight: bold; }
+  .report td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  .report tr.report-footer td { background: #d9e2f3; font-weight: bold; }
+  .report-actions { display: none !important; }
+
+  .footer{margin-top:15px;padding:10px 0;font-size:11pt;border-top:2px solid #1565c0;text-align:center;color:#000}
+  .footer .footer-brand{font-weight:bold;color:#0d47a1;font-size:12pt}
+  .footer .footer-copy{font-size:10pt;color:#333;margin-top:2px}
+
+.header-info{text-align:right;margin-top:6px;font-size:12pt;color:#0d47a1;font-weight:800;line-height:1.6}
+</style></head><body></body></html>`);
+
+    const logoContainer = document.querySelector('.header-logo');
+    if (logoContainer) {
+      w.document.body.appendChild(logoContainer.cloneNode(true));
+    }
+
+    const title=w.document.createElement("h2");
+    title.textContent=sheetTitle.textContent;
+    w.document.body.appendChild(title);
+
+    const copy=grid.querySelector("table").cloneNode(true);
+    const cg=copy.querySelector("colgroup");
+    if(cg) cg.remove();
+    copy.querySelectorAll("[contenteditable]").forEach(c=>c.removeAttribute("contenteditable"));
+    w.document.body.appendChild(copy);
+
+    const reportClone = document.querySelector('.report').cloneNode(true);
+    w.document.body.appendChild(reportClone);
+
+    const footerCopy=document.querySelector('.footer').cloneNode(true);
+    w.document.body.appendChild(footerCopy);
+
+    w.document.close();
+    w.focus();
+    setTimeout(()=>w.print(),150);
+  },
+
+  // Print ONLY the report (not the table, not the toolbar)
+  printReport(){
+    const w=window.open("","_blank");
+    if(!w){ setStatus("يرجى السماح بالنوافذ المنبثقة للطباعة"); return; }
+
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>طباعة التقرير</title><style>
+  @page{size:A4 portrait;margin:10mm}
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;direction:rtl;margin:0;padding:0;color:#000;font-size:11pt}
+  .header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;direction:ltr}
+  .header-logo img{max-height:60px}
+  .header-info{text-align:right;font-size:10pt;color:#0d47a1;font-weight:800;line-height:1.3}
+  h2{text-align:center;font-size:14pt;margin:4px 0 8px}
+  .report{border:2px solid #1565c0;border-radius:6px;overflow:hidden;page-break-inside:avoid;margin-top:6px}
+  .report h3{margin:0;padding:6px 12px;background:#1565c0;color:#fff;font-size:12pt;text-align:center;font-weight:800}
+  .report table{width:100%;border-collapse:collapse;font-size:10pt}
+  .report th,.report td{border:1px solid #999;padding:5px 6px;text-align:center;vertical-align:middle}
+  .report th{background:#e3ecf7;color:#0d47a1;font-weight:800}
+  .report td.report-name{text-align:right;font-weight:700}
+  .report td.report-total{background:#e8f5e9;font-weight:800;color:#1b5e20}
+  .report tr.report-footer td{background:#d9e2f3;font-weight:800}
+  .report .report-num{width:40px}
+  .report-actions{display:none!important}
+  .footer{margin-top:12px;padding:6px 0;font-size:10pt;border-top:2px solid #1565c0;text-align:center;color:#000;line-height:1.3}
+  .footer .footer-brand{font-weight:bold;color:#0d47a1;font-size:11pt}
+  .footer .footer-copy{font-size:9pt;color:#333;margin-top:2px}
+  @media print{ .report th,.report td{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+<\/style><\/head><body><\/body><\/html>`);
+
+    const logoContainer = document.querySelector('.header-logo');
+    if (logoContainer) {
+      w.document.body.appendChild(logoContainer.cloneNode(true));
+    }
+    const headerInfo = document.querySelector('.header-info');
+    if (headerInfo) {
+      w.document.body.appendChild(headerInfo.cloneNode(true));
+    }
+
+    const title=w.document.createElement("h2");
+    title.textContent = "تقرير وجبات مرضي المجانى";
+    w.document.body.appendChild(title);
+
+    // Clone ONLY the report (strip the print button via .report-actions removal in CSS)
+    const reportClone = document.querySelector('.report').cloneNode(true);
+    // Remove the actions block entirely from the clone (belt-and-braces)
+    reportClone.querySelectorAll('.report-actions').forEach(el => el.remove());
+    w.document.body.appendChild(reportClone);
+
+    const footerCopy=document.querySelector('.footer').cloneNode(true);
+    w.document.body.appendChild(footerCopy);
+
+    w.document.close();
+    w.focus();
+    setTimeout(()=>w.print(),150);
+  }
+};
+
+window.addEventListener("beforeunload",e=>{
+  if(dirty){ e.preventDefault(); e.returnValue=""; }
+});
+
+window.addEventListener("storage",e=>{
+  if(e.key===STORAGE_KEY&&e.newValue){
+    setStatus("تم تعديل البيانات في نافذة أخرى — اضغط تحميل لتحديث");
+  }
+});
+
+monthPicker.addEventListener("change",onPeriodContextChange);
+yearPicker.addEventListener("change",onPeriodContextChange);
+
+window.addEventListener("resize",()=>{
+  const row1=grid.querySelector("thead tr:nth-child(1)");
+  const table=grid.querySelector("table.waffle");
+  if(row1&&table){
+    table.style.setProperty("--row1-h",row1.getBoundingClientRect().height+"px");
+  }
+});
+
+function applyPermissions(perms, isAdmin){
+  if (!isAdmin && !perms.edit) {
+    document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.removeAttribute('contenteditable'));
+  }
+  if (!isAdmin && !perms.save) {
+    const saveBtn = document.getElementById('saveOnlineBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; saveBtn.style.cursor = 'not-allowed'; }
+  }
+}
+</script>
+</body>
+</html>
