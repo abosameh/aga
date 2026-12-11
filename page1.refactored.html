@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>جدول تفريغ وجبات العاملين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header-top">
+      <div class="header-logo">
+        <img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'">
+      </div>
+    </header>
+
+    <h1 class="title">جدول تفريغ وجبات العاملين</h1>
+
+    <div class="toolbar" role="toolbar" aria-label="أدوات الجدول">
+      <button class="btn primary" id="saveBtn" aria-label="حفظ محلي">💾 حفظ محلي</button>
+      <button class="btn cloud" id="saveOnlineBtn" aria-label="حفظ في السحابة">☁ حفظ أونلاين</button>
+      <button class="btn cloud" id="loadOnlineBtn" aria-label="تحميل من السحابة">☁ تحميل أونلاين</button>
+      <button class="btn" id="printBtn" aria-label="طباعة">🖨 طباعة</button>
+      <button class="btn danger" id="clearBtn" aria-label="مسح البيانات">🗑 مسح</button>
+    </div>
+
+    <div class="grid-container" role="region" aria-label="جدول الوجبات" tabindex="0">
+      <table class="waffle" id="mealTable">
+        <thead>
+          <tr>
+            <th class="date-head" rowspan="2">التاريخ</th>
+            <!-- Dept headers injected by JS -->
+          </tr>
+          <tr>
+            <!-- Shift headers injected by JS -->
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="hint">اضغط على أي خلية لتعديلها. يتم الحفظ تلقائياً عند الانتهاء.</div>
+
+    <!-- Report Section -->
+    <div class="report" id="reportSection" hidden>
+      <h3>تقرير الوجبات</h3>
+      <table id="reportTable">
+        <thead>
+          <tr>
+            <th class="report-num">م</th>
+            <th>القسم</th>
+            <th>فطار</th>
+            <th>غداء</th>
+            <th>عشاء</th>
+            <th class="report-total">إجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot>
+          <tr class="report-footer">
+            <td colspan="2"><strong>إجمالي عام</strong></td>
+            <td class="report-total" id="totalBreakfast">0</td>
+            <td class="report-total" id="totalLunch">0</td>
+            <td class="report-total" id="totalDinner">0</td>
+            <td class="report-total" id="grandTotal">0</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="report-note">يتم تحديث التقرير تلقائياً عند تعديل الجدول</div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-brand">مستشفى أجا النموذجي</div>
+      <div class="footer-sub">نظام إدارة الوجبات - قسم التغذية</div>
+      <div class="footer-copy">© 2024 جميع الحقوق محفوظة</div>
+      <div class="footer-dev" dir="ltr">Developed by AGA Team</div>
+    </footer>
+  </div>
+
+  <div id="loading" aria-hidden="true">جارٍ التحميل...</div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
+
+  <!-- App Entry -->
+  <script type="module" src="/src/js/main.js"></script>
+
+  <!-- Page-Specific Logic -->
+  <script type="module">
+    import { AGA } from '/src/js/shared.js';
+
+    const { Auth, Store, Sync, Table, UI, Page } = AGA;
+
+    // Page configuration
+    const PAGE_ID = 'employees';
+    const TABLE_SELECTOR = '#mealTable';
+
+    // Department & Shift definitions
+    const DEPTS = [
+      { key: 'admin', name: 'إدارة', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'renal' },
+      { key: 'nutrition', name: 'التغذية', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'renal' },
+      { key: 'nursing', name: 'التمريض', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'doctors', name: 'الأطباء', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'techs', name: 'الفنيين', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'workers', name: 'العمال', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'security', name: 'الأمن', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'laundry', name: 'المغسلة', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' },
+      { key: 'maintenance', name: 'الصيانة', shifts: ['فطار', 'غداء', 'عشاء'], cssClass: 'other' }
+    ];
+
+    const DAYS = 31; // Max days in month
+
+    // Build table structure
+    function buildTable() {
+      const table = document.querySelector(TABLE_SELECTOR);
+      const thead = table.querySelector('thead');
+      const tbody = table.querySelector('tbody');
+
+      // Row 1: Dept headers
+      const row1 = thead.rows[0];
+      DEPTS.forEach((dept, di) => {
+        const colspan = dept.shifts.length;
+        const th = document.createElement('th');
+        th.className = `th-dept ${dept.cssClass}`;
+        th.colSpan = colspan;
+        th.textContent = dept.name;
+        row1.appendChild(th);
+      });
+
+      // Row 2: Shift headers
+      const row2 = thead.rows[1];
+      DEPTS.forEach((dept, di) => {
+        dept.shifts.forEach((shift, si) => {
+          const th = document.createElement('th');
+          th.className = `th-shift ${dept.cssClass === 'other' ? 'other-shift' : ''}`;
+          th.textContent = shift;
+          // Mark first shift of each dept for column break
+          if (si === 0) th.classList.add('col-break');
+          row2.appendChild(th);
+        });
+      });
+
+      // Body rows (dates 1-31)
+      for (let day = 1; day <= DAYS; day++) {
+        const tr = document.createElement('tr');
+        // Date cell (sticky)
+        const dateTd = document.createElement('td');
+        dateTd.className = 'date-head';
+        dateTd.textContent = day;
+        dateTd.contentEditable = 'false';
+        tr.appendChild(dateTd);
+
+        // Data cells
+        let colIndex = 0;
+        DEPTS.forEach((dept) => {
+          dept.shifts.forEach(() => {
+            const td = document.createElement('td');
+            td.contentEditable = 'true';
+            td.inputMode = 'numeric';
+            td.dataset.col = colIndex++;
+            td.dataset.dept = dept.key;
+            tr.appendChild(td);
+          });
+        });
+
+        // Total row at the end
+        if (day === DAYS) {
+          tr.classList.add('total-row');
+        }
+
+        tbody.appendChild(tr);
+      }
+
+      // Set CSS variable for sticky header offset
+      document.documentElement.style.setProperty('--row1-h', '34px');
+    }
+
+    // Calculator for totals
+    function calculateTotals(table) {
+      const rows = table.querySelectorAll('tbody tr:not(.total-row)');
+      const totalRow = table.querySelector('tbody tr.total-row');
+      if (!totalRow) return;
+
+      const colCount = DEPTS.reduce((sum, d) => sum + d.shifts.length, 0);
+      const totals = new Array(colCount).fill(0);
+
+      rows.forEach(row => {
+        const cells = row.querySelectorAll('td[contenteditable="true"]');
+        cells.forEach((cell, ci) => {
+          const val = parseInt(cell.textContent.trim()) || 0;
+          totals[ci] += val;
+        });
+      });
+
+      // Write to total row
+      const totalCells = totalRow.querySelectorAll('td[contenteditable="true"]');
+      totals.forEach((sum, ci) => {
+        if (totalCells[ci]) totalCells[ci].textContent = sum;
+      });
+    }
+
+    // Report builder
+    function buildReport(reportEl, tableData) {
+      if (!tableData || !tableData.length) return;
+      reportEl.hidden = false;
+
+      const tbody = document.getElementById('reportBody');
+      tbody.innerHTML = '';
+
+      const shiftNames = ['فطار', 'غداء', 'عشاء'];
+      const deptTotals = DEPTS.map((dept, di) => {
+        const startCol = DEPTS.slice(0, di).reduce((sum, d) => sum + d.shifts.length, 0);
+        const sums = dept.shifts.map((_, si) => {
+          let sum = 0;
+          tableData.forEach(rowData => {
+            const cell = rowData.find(c => c.col === startCol + si);
+            if (cell) sum += parseInt(cell.value) || 0;
+          });
+          return sum;
+        });
+        const rowTotal = sums.reduce((a, b) => a + b, 0);
+        return { name: dept.name, sums, rowTotal };
+      });
+
+      deptTotals.forEach((dept, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="report-num">${i + 1}</td>
+          <td class="report-name">${dept.name}</td>
+          <td>${dept.sums[0]}</td>
+          <td>${dept.sums[1]}</td>
+          <td>${dept.sums[2]}</td>
+          <td class="report-total">${dept.rowTotal}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Update footer totals
+      const grandSums = [0, 0, 0];
+      let grandTotal = 0;
+      deptTotals.forEach(d => {
+        d.sums.forEach((v, i) => grandSums[i] += v);
+        grandTotal += d.rowTotal;
+      });
+      document.getElementById('totalBreakfast').textContent = grandSums[0];
+      document.getElementById('totalLunch').textContent = grandSums[1];
+      document.getElementById('totalDinner').textContent = grandSums[2];
+      document.getElementById('grandTotal').textContent = grandTotal;
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      buildTable();
+      Page.init(PAGE_ID, {
+        tableSelector: TABLE_SELECTOR,
+        calculator: calculateTotals,
+        reportBuilder: buildReport
+      });
+
+      // Show report after initial load
+      setTimeout(() => {
+        const saved = Store.get(PAGE_ID);
+        if (saved) buildReport(document.getElementById('reportSection'), saved);
+      }, 100);
+    });
+  </script>
+</body>
+</html>

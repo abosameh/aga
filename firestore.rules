@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ============================================================================
+    // HELPER FUNCTIONS
+    // ============================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    function isAdminOrOwner(uid) {
+      return isAdmin() || isOwner(uid);
+    }
+
+    function validMealData(data) {
+      return data.keys().hasAll(['data', 'updatedAt', 'uid']) &&
+        data.uid == request.auth.uid &&
+        data.data is list;
+    }
+
+    function validInvoiceData(data) {
+      return data.keys().hasAll(['updatedAt', 'uid']) &&
+        data.uid == request.auth.uid;
+    }
+
+    // ============================================================================
+    // USERS COLLECTION
+    // - Admins can read/write all users
+    // - Users can read/write their own document
+    // ============================================================================
+    match /users/{uid} {
+      allow read: if isAdminOrOwner(uid);
+      allow create: if isOwner(uid) && request.resource.data.keys().hasAll(['name', 'email', 'isAdmin', 'createdAt']) &&
+        request.resource.data.isAdmin == false &&  // Prevent self-admin escalation
+        request.resource.data.email == request.auth.token.email;
+      allow update: if isAdminOrOwner(uid) &&
+        // Admins can change roles; users cannot escalate themselves
+        (isAdmin() || (!request.resource.data.keys().hasAny(['isAdmin']) || request.resource.data.isAdmin == false));
+      allow delete: if isAdmin();  // Only admins can delete users
+    }
+
+    // ============================================================================
+    // MEALS COLLECTION (page grids)
+    // Structure: meals/{pageId}/data/{uid}
+    // Each user owns their own meal data per page
+    // ============================================================================
+    match /meals/{pageId}/data/{uid} {
+      allow read: if isAdminOrOwner(uid);
+      allow write: if isOwner(uid) && validMealData(request.resource.data);
+      // No delete - keep history; admin can clean via console if needed
+    }
+
+    // Page-level metadata (optional: last sync, version, etc.)
+    match /meals/{pageId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();  // Only admins manage page config
+    }
+
+    // ============================================================================
+    // INVOICES COLLECTION (workers, page6, page7)
+    // Structure: invoices/{pageId}/data/{uid}
+    // ============================================================================
+    match /invoices/{pageId}/data/{uid} {
+      allow read: if isAdminOrOwner(uid);
+      allow write: if isOwner(uid) && validInvoiceData(request.resource.data);
+    }
+
+    match /invoices/{pageId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ============================================================================
+    // SETTINGS / CONFIG (global app settings)
+    // ============================================================================
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ============================================================================
+    // AUDIT LOGS (write-only for users, read for admins)
+    // ============================================================================
+    match /auditLogs/{logId} {
+      allow create: if isSignedIn() &&
+        request.resource.data.keys().hasAll(['action', 'pageId', 'timestamp', 'uid']) &&
+        request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;  // Immutable
+    }
+
+    // ============================================================================
+    // DEFAULT DENY
+    // ============================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// ============================================================================
+// DEPLOYMENT NOTES
+// ============================================================================
+// 1. Deploy: firebase deploy --only firestore:rules
+// 2. Test in Firebase Console > Firestore > Rules > Playground
+// 3. Key test cases:
+//    - User A cannot read User B's meal data
+//    - User cannot write to another user's document
+//    - Non-admin cannot set isAdmin=true on self
+//    - Admin can read/write all
+//    - Unauthenticated requests denied
+// 4. Monitor: Firebase Console > Firestore > Usage > Rules evaluation
