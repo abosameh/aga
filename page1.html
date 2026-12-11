@@ -75,6 +75,16 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
 .report .report-gas td { background: #fff8e1; }
 .report .report-gas td.report-total { background: #ffe082; color: #6d4c00; }
 
+/* Print-report button lives under the report table */
+.report-actions {
+  padding: 10px 12px;
+  background: #f7f9fc;
+  border-top: 1px solid #c4c7c5;
+  text-align: center;
+}
+
+@media print { .report-actions { display: none !important; } }
+
 /* ---------- Clearer Footer Styles ---------- */
 .footer {
   margin-top: 24px;
@@ -254,6 +264,9 @@ table.waffle th.th-dept-final { background: #0d47a1 !important; border: 1px soli
     </table>
     <div class="report-note" id="reportGrand">
       إجمالي التقرير: <strong id="reportGrandVal">0</strong>
+    </div>
+    <div class="report-actions">
+      <button type="button" class="btn primary" onclick="app.printReport()">🖨️ طباعة التقرير</button>
     </div>
   </div>
 
@@ -681,7 +694,7 @@ const app={
     try {
         setStatus("جاري الحفظ أونلاين...");
         // نحفظ البيانات في مجموعة اسمها "meal_tables" ووثيقة اسمها "page1"
-        await db.collection("meal_tables").doc(`page1_${periodId()}`).set(data);
+        await db.collection("meal_tables").doc(periodId()).set(data);
         setStatus("✅ تم الحفظ أونلاين بنجاح");
     } catch (e) {
         console.error(e);
@@ -691,7 +704,7 @@ const app={
   async loadOnline() {
       try {
           setStatus("جاري التحميل أونلاين...");
-          const docRef = db.collection("meal_tables").doc(`page1_${periodId()}`);
+          const docRef = db.collection("meal_tables").doc(periodId());
           const docSnap = await docRef.get();
           
           if (docSnap.exists) {
@@ -817,6 +830,47 @@ const app={
     w.focus();
     w.onload = function(){ w.print(); };
     // Fallback in case onload already fired
+    setTimeout(function(){ w.print(); }, 300);
+  },
+  printReport(){
+    const w=window.open("","_blank");
+    if(!w)return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة التقرير</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 8pt; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; direction: ltr; }
+  .header-logo img { max-height: 50px; }
+  .header-info { text-align: right; font-size: 8pt; color: #0d47a1; font-weight: 800; line-height: 1.3; }
+  h2 { text-align: center; font-size: 11pt; margin: 4px 0 6px; }
+  table { border-collapse: collapse; width: 100%; page-break-inside: avoid; }
+  th, td { border: 1px solid #999; padding: 3px 5px; text-align: center; font-size: 8pt; }
+  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  td.report-name { text-align: right; font-weight: bold; }
+  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  .report .report-gas td { background: #fff8e1 !important; }
+  .report .report-gas td.report-total { background: #ffe082 !important; color: #6d4c00 !important; }
+  .footer { margin-top: 10px; padding: 6px 0; font-size: 7pt; border-top: 1px solid #1565c0; text-align: center; color: #000; line-height: 1.4; }
+  .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 8pt; }
+  .footer .footer-copy { font-size: 6.5pt; color: #333; margin-top: 1px; }
+<\/style><\/head><body><\/body><\/html>`);
+    const logoContainer=document.querySelector('.header-logo');
+    if(logoContainer){w.document.body.appendChild(logoContainer.cloneNode(true));}
+    const headerInfo=document.querySelector('.header-info');
+    if(headerInfo){w.document.body.appendChild(headerInfo.cloneNode(true));}
+    const title=w.document.createElement("h2");
+    title.textContent="تقرير الفطار والعشاء";
+    w.document.body.appendChild(title);
+
+    const reportClone = document.querySelector('.report').cloneNode(true);
+    w.document.body.appendChild(reportClone);
+
+    const footerCopy=document.querySelector('.footer').cloneNode(true);w.document.body.appendChild(footerCopy);
+    w.document.close();
+    w.focus();
+    w.onload = function(){ w.print(); };
     setTimeout(function(){ w.print(); }, 300);
   }
 };
