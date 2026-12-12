@@ -137,6 +137,17 @@ a { text-decoration: none; color: inherit; }
 footer { background: var(--primary-dark); color: var(--white); padding: 40px 0; text-align: center; }
 footer p { opacity: 0.8; margin-bottom: 10px; }
 
+/* Offline indicator */
+.offline-indicator {
+  position: fixed; bottom: 14px; left: 14px; z-index: 2000;
+  display: flex; align-items: center; gap: 8px;
+  background: #37474f; color: #fff; font-size: 12px; font-weight: 600;
+  padding: 8px 14px; border-radius: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+  opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+body.offline .offline-indicator { opacity: 1; transform: translateY(0); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
   .nav-list {

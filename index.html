@@ -147,8 +147,13 @@
   </div>
 </footer>
 
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
+
+<script src="js/app-bootstrap.js"></script>
 <script>
-document.getElementById('currentYear').textContent = new Date().getFullYear();
+AppBootstrap.init(() => {
+  /* Hub-page code */
+  document.getElementById('currentYear').textContent = new Date().getFullYear();
 
 /* Mobile menu */
 function toggleMenu() {
@@ -192,6 +197,7 @@ document.getElementById('contactForm').addEventListener('submit', function (e) {
     this.reset();
     setTimeout(() => document.getElementById('formSuccess').style.display = 'none', 5000);
   }
+});
 });
 </script>
 </body>

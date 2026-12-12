@@ -103,8 +103,10 @@
 <script src="js/utils.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/sheet-engine.js"></script>
+<script src="js/app-bootstrap.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => SheetApp.init('page1'));
+AppBootstrap.init(() => SheetApp.init('page1'));
 </script>
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
 </body>
 </html>
