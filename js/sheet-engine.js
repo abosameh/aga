@@ -576,7 +576,7 @@ const SheetApp = (() => {
 
     const head = w.document.createElement('div');
     head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div><div class="sub">${APP_CONFIG.ministryName} — قسم التغذية</div>`;
+    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
     w.document.body.appendChild(head);
 
     const h2 = w.document.createElement('h2');
@@ -597,7 +597,7 @@ const SheetApp = (() => {
     });
     table.appendChild(tbody);
     const tfoot = w.document.createElement('tfoot');
-    tfoot.innerHTML = `<tr><td colspan="4">إجمالي التقرير</td><td id="grand">${toNum(document.getElementById('reportGrandVal')?.textContent || 0)}</td></tr>`;
+    tfoot.innerHTML = `<tr><td colspan="4">إجمالي الفاتوره</td><td id="grand">${toNum(document.getElementById('reportGrandVal')?.textContent || 0)}</td></tr>`;
     table.appendChild(tfoot);
     w.document.body.appendChild(table);
 
