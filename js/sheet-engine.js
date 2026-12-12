@@ -64,6 +64,8 @@ const SheetApp = (() => {
   }
 
   async function bootstrap() {
+    if (await Auth.guardBootstrap()) return this;
+
     profile = await Auth.currentProfile();
 
     /* Firebase on but not signed in → login page */

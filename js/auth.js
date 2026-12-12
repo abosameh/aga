@@ -62,5 +62,16 @@ const Auth = (() => {
     return map;
   }
 
-  return { PERMISSIONS, guestUser, fullPerms, emptyPerms, currentProfile, can, sheetAccess };
+  /* Redirect to the first-admin setup screen when no admin exists.
+   * Returns true when the caller should stop (a redirect happened). */
+  async function guardBootstrap() {
+    if (!FirebaseInit.isConfigured()) return false;
+    if (await Cloud.needsBootstrap()) {
+      window.location.href = 'setup.html';
+      return true;
+    }
+    return false;
+  }
+
+  return { PERMISSIONS, guestUser, fullPerms, emptyPerms, currentProfile, can, sheetAccess, guardBootstrap };
 })();

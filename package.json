@@ -24,6 +24,7 @@
       "index.html",
       "auth.html",
       "admin.html",
+      "setup.html",
       "page*.html",
       "css/**/*",
       "js/**/*",

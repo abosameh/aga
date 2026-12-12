@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإعداد الأولي — نظام إدارة الوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #0d47a1 0%, #1565c0 55%, #087f8c 100%);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; direction: rtl;
+}
+.card {
+  background: #fff; border-radius: 16px; padding: 40px 32px; width: 100%; max-width: 440px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25); text-align: center;
+}
+.card img { height: 64px; margin-bottom: 12px; }
+.card h2 { color: #0d47a1; margin-bottom: 4px; font-size: 1.5rem; }
+.card p.sub { color: #64748b; margin-bottom: 22px; font-size: 14px; }
+.input-group { margin-bottom: 14px; text-align: right; }
+.input-group label { display: block; margin-bottom: 6px; font-weight: 700; color: #1e293b; font-size: 13px; }
+.input-group input {
+  width: 100%; padding: 11px 14px; border: 1px solid #c4c7c5; border-radius: 8px;
+  font-size: 14px; font-family: inherit; transition: all .2s;
+}
+.input-group input:focus { outline: none; border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
+.btn {
+  width: 100%; padding: 12px; border: none; border-radius: 8px; background: #1565c0; color: #fff;
+  font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 6px; transition: all .2s;
+}
+.btn:hover { background: #0d47a1; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+#error { color: #d32f2f; margin-top: 14px; display: none; font-size: 14px; font-weight: 600; }
+#status { color: #64748b; font-size: 13px; margin-top: 14px; min-height: 18px; }
+.note {
+  margin-top: 18px; font-size: 12px; color: #94a3b8; background: #f1f5f9; border-radius: 8px; padding: 10px; line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+  <h2>الإعداد الأولي</h2>
+  <p class="sub">إنشاء حساب المسؤول الأول</p>
+
+  <div class="input-group">
+    <label for="name">الاسم</label>
+    <input type="text" id="name" placeholder="اسم المسؤول">
+  </div>
+  <div class="input-group">
+    <label for="password">كلمة المرور</label>
+    <input type="password" id="password" placeholder="••••••••">
+  </div>
+  <div class="input-group">
+    <label for="confirm">تأكيد كلمة المرور</label>
+    <input type="password" id="confirm" placeholder="••••••••">
+  </div>
+
+  <div id="error"></div>
+  <button class="btn" id="createBtn">إنشاء حساب المسؤول</button>
+  <div id="status"></div>
+
+  <div class="note">
+    هذه الصفحة تظهر فقط عندما لا يوجد أي مسؤول في النظام.
+    بعد الإنشاء، ستُفتح لوحة المسؤول مباشرة، ولن تظهر هذه الصفحة مرة أخرى.
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
+<script>
+(function () {
+  const nameEl = document.getElementById('name');
+  const passwordEl = document.getElementById('password');
+  const confirmEl = document.getElementById('confirm');
+  const errorEl = document.getElementById('error');
+  const statusEl = document.getElementById('status');
+  const createBtn = document.getElementById('createBtn');
+
+  /* If an admin already exists, this screen is not needed */
+  (async () => {
+    if (FirebaseInit.isConfigured() && !(await Cloud.needsBootstrap())) {
+      window.location.href = 'index.html';
+      return;
+    }
+  })();
+
+  function showError(msg) { errorEl.textContent = msg; errorEl.style.display = 'block'; }
+  function hideError() { errorEl.style.display = 'none'; }
+
+  /* full permissions for all sheets */
+  function fullPerms() {
+    const perms = {};
+    SHEETS.forEach(s => {
+      perms[s.id] = { create: true, read: true, update: true, delete: true, save: true, search: true };
+    });
+    return perms;
+  }
+
+  createBtn.onclick = async () => {
+    hideError();
+    const name = nameEl.value.trim();
+    const password = passwordEl.value;
+    const confirm = confirmEl.value;
+
+    if (!name || !password || !confirm) { showError('الرجاء إدخال جميع البيانات'); return; }
+    if (password !== confirm) { showError('كلمتا المرور غير متطابقتين'); return; }
+    if (password.length < 6) { showError('كلمة المرور يجب أن تكون 6 أحرف على الأقل'); return; }
+
+    const normalized = String(name).trim().toLowerCase().replace(/[^a-z0-9\u0621-\u064A]/g, '');
+    if (!normalized) { showError('الاسم يجب أن يحتوي على حروف عربية أو إنجليزية أو أرقام'); return; }
+    const email = normalized + '@hospital.local';
+
+    statusEl.textContent = 'جاري إنشاء الحساب...';
+    createBtn.disabled = true;
+    const result = await Cloud.completeBootstrap({
+      name, email, password, permissions: fullPerms()
+    });
+    if (!result.ok) {
+      showError('تعذر إنشاء الحساب: ' + result.error);
+      createBtn.disabled = false;
+      statusEl.textContent = '';
+      return;
+    }
+    statusEl.textContent = 'تم إنشاء الحساب بنجاح — جاري الدخول...';
+    window.location.href = 'admin.html';
+  };
+
+  passwordEl.addEventListener('keydown', e => { if (e.key === 'Enter') createBtn.click(); });
+  confirmEl.addEventListener('keydown', e => { if (e.key === 'Enter') createBtn.click(); });
+})();
+</script>
+</body>
+</html>

@@ -136,6 +136,8 @@ body {
       setTimeout(() => { window.location.href = returnUrl; }, 400);
       return;
     }
+    /* No admin yet → setup screen */
+    if (await Auth.guardBootstrap()) return;
     const email = emailForName(name);
     if (!email) { showError('الاسم يجب أن يحتوي على حروف أو أرقام'); return; }
     try {

@@ -315,7 +315,12 @@ const admin = (() => {
 
 auth.onAuthStateChanged(async user => {
   showLoading(true);
-  if (!user) { window.location.href = 'auth.html'; return; }
+  /* No admin yet → setup screen (before login) */
+  if (!user) {
+    if (await Auth.guardBootstrap()) return;
+    window.location.href = 'auth.html';
+    return;
+  }
   try {
     const doc = await db.collection('users').doc(user.uid).get();
     if (!doc.exists) { await auth.signOut(); window.location.href = 'auth.html'; return; }

@@ -166,6 +166,7 @@ AppBootstrap.init(async () => {
   const adminLink = document.getElementById('adminLink');
   let profile = null;
   if (FirebaseInit.isConfigured()) {
+    if (await Auth.guardBootstrap()) return;
     profile = await Auth.currentProfile();
     if (profile) {
       authArea.innerHTML = `<a href="auth.html" id="logoutLink" style="color:#d32f2f;">تسجيل الخروج (${profile.name || ''})</a>`;

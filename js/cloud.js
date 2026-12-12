@@ -136,9 +136,54 @@ const Cloud = (() => {
     }
   }
 
+  /* ---------------- bootstrap (first admin) ---------------- */
+
+  /* True when no admin exists yet (system/status.hasAdmin != true) */
+  async function needsBootstrap() {
+    const d = db();
+    if (!d) return false;
+    try {
+      const snap = await d.collection('system').doc('status').get();
+      return !(snap.exists && snap.data().hasAdmin === true);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* Creates the first admin: auth account + users doc + status flag.
+   * Caller must be signed out or signed in; the account is created
+   * on the primary app (setup page is pre-login by design). */
+  async function completeBootstrap({ name, email, password, permissions }) {
+    const app = FirebaseInit.init();
+    if (!app) return { ok: false, error: 'الوضع المحلي — لا يمكن إنشاء حساب' };
+    try {
+      const d = app.firestore();
+      const a = app.auth();
+      const cred = await a.createUserWithEmailAndPassword(email, password);
+      await cred.user.updateProfile({ displayName: name });
+      await d.collection('users').doc(cred.user.uid).set({
+        uid: cred.user.uid,
+        name,
+        email,
+        role: 'admin',
+        status: 'active',
+        permissions: permissions || {},
+        createdAt: FirebaseInit.serverTimestamp()
+      });
+      await d.collection('system').doc('status').set({
+        hasAdmin: true,
+        createdAt: FirebaseInit.serverTimestamp()
+      });
+      return { ok: true, uid: cred.user.uid };
+    } catch (e) {
+      return { ok: false, error: e.message || 'فشل إنشاء الحساب' };
+    }
+  }
+
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
     getGrid, saveGrid,
-    listReports, saveReport, deleteReport
+    listReports, saveReport, deleteReport,
+    needsBootstrap, completeBootstrap
   };
 })();
