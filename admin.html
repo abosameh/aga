@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم المسؤول — نظام إدارة الوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; direction: rtl; }
+.topbar {
+  background: #0d47a1; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.topbar h2 { font-size: 1.2rem; }
+.topbar .user-info { font-size: .9rem; opacity: .95; }
+.topbar a, .topbar button {
+  color: #bbdefb; text-decoration: none; font-family: inherit; font-size: 13px; font-weight: 700;
+  background: none; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-inline: 4px;
+}
+.topbar a:hover, .topbar button:hover { background: rgba(255,255,255,.12); }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.card { background: #fff; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); padding: 20px; margin-bottom: 20px; }
+.card h3 { color: #0d47a1; font-size: 1.05rem; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 700; font-size: 13px; color: #334155; }
+.form-group input, .form-group select {
+  width: 100%; padding: 9px 12px; border: 1px solid #c4c7c5; border-radius: 8px; font-size: 13px; font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21,101,192,.12); }
+.btn {
+  padding: 8px 16px; border: none; border-radius: 8px; background: #1565c0; color: #fff; font-weight: 800;
+  font-size: 13px; cursor: pointer; font-family: inherit;
+}
+.btn:hover { background: #0d47a1; }
+.btn-secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+.btn-secondary:hover { background: #e2e8f0; }
+.btn-danger { background: #d32f2f; }
+.btn-danger:hover { background: #b71c1c; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.user-list { list-style: none; }
+.user-list li {
+  padding: 10px 12px; border-bottom: 1px solid #eef2f5; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.user-list li:hover { background: #e8f0fe; }
+.user-list li.selected { background: #bbdefb; font-weight: 700; }
+.user-name { font-weight: 700; color: #1e293b; }
+.user-meta { font-size: .8rem; color: #64748b; }
+.badge { font-size: .75rem; padding: 2px 8px; border-radius: 10px; }
+.badge-admin { background: #e3f2fd; color: #1565c0; }
+.badge-user { background: #f1f5f9; color: #475569; }
+.badge-active { background: #e8f5e9; color: #2e7d32; }
+.badge-disabled { background: #ffebee; color: #c62828; }
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 12px; }
+.perm-item { border: 1px solid #c4c7c5; border-radius: 8px; padding: 12px; background: #fff; }
+.perm-item h4 { margin-bottom: 10px; font-size: .9rem; color: #1565c0; }
+.perm-item label { display: flex; align-items: center; gap: 8px; font-size: .85rem; margin-bottom: 5px; cursor: pointer; }
+.perm-item input[type="checkbox"] { accent-color: #1565c0; }
+#msg { margin-top: 12px; font-size: .9rem; padding: 10px; border-radius: 8px; display: none; }
+.msg-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+.msg-error { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+.empty { text-align: center; color: #64748b; padding: 30px; font-size: 14px; }
+#loading {
+  position: fixed; inset: 0; background: rgba(255,255,255,.85); display: none;
+  justify-content: center; align-items: center; z-index: 1000; font-size: 1.1rem; color: #1565c0;
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h2>لوحة تحكم المسؤول</h2>
+    <div class="user-info" id="currentUserDisplay">جاري التحقق...</div>
+  </div>
+  <div>
+    <a href="index.html">الرئيسية</a>
+    <button onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
+  </div>
+</div>
+
+<div id="loading">جارٍ التحميل...</div>
+
+<div class="container">
+  <div class="grid-2">
+    <div class="card">
+      <h3>إنشاء مستخدم جديد</h3>
+      <div class="form-group">
+        <label>الاسم</label>
+        <input type="text" id="newName" placeholder="أدخل الاسم الكامل">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="newPassword" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>الدور</label>
+        <select id="newRole">
+          <option value="user">مستخدم</option>
+          <option value="admin">مسؤول</option>
+        </select>
+      </div>
+      <button class="btn" style="width:100%;" onclick="admin.createUser()">إنشاء المستخدم</button>
+    </div>
+
+    <div class="card">
+      <h3>قائمة المستخدمين</h3>
+      <ul class="user-list" id="userList"></ul>
+      <div class="empty" id="emptyList" style="display:none;">لا يوجد مستخدمون بعد.</div>
+    </div>
+  </div>
+
+  <div class="card" id="editorCard" style="display:none;">
+    <h3>تعديل الصلاحيات: <span id="editUserName" style="color:#1565c0;"></span></h3>
+    <p style="color:#64748b;font-size:.85rem;margin-bottom:4px;">
+      الصلاحيات لكل جدول: إنشاء (Create) — عرض (Read) — تعديل (Update) — حذف (Delete) — حفظ (Save) — بحث (Search)
+    </p>
+    <div class="perm-grid" id="permGrid"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;">
+      <label style="font-weight:700;font-size:.85rem;">تفعيل الحساب
+        <input type="checkbox" id="editStatus" checked style="accent-color:#1565c0;margin-inline:6px;">
+      </label>
+      <button class="btn" onclick="admin.saveUser()">حفظ التغييرات</button>
+      <button class="btn btn-danger btn-sm" onclick="admin.deleteUser()">حذف المستخدم</button>
+      <button class="btn btn-secondary btn-sm" onclick="admin.cancelEdit()">إلغاء</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const admin = (() => {
+  let users = [];
+  let currentEditUid = null;
+
+  const $ = id => document.getElementById(id);
+
+  function showLoading(show) { $('loading').style.display = show ? 'flex' : 'none'; }
+  function showMsg(text, type) {
+    const el = $('msg');
+    el.textContent = text;
+    el.className = type === 'success' ? 'msg-success' : 'msg-error';
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 5000);
+  }
+
+  async function loadUsers() {
+    try {
+      users = await Cloud.listUsers();
+      renderUserList();
+    } catch (e) {
+      showMsg('فشل تحميل المستخدمين: ' + e.message, 'error');
+    }
+  }
+
+  function renderUserList() {
+    const list = $('userList');
+    list.innerHTML = '';
+    if (!users.length) { $('emptyList').style.display = 'block'; return; }
+    $('emptyList').style.display = 'none';
+    users.forEach(u => {
+      const li = document.createElement('li');
+      li.className = currentEditUid === u.uid ? 'selected' : '';
+      li.onclick = () => openEditor(u.uid);
+      const roleBadge = u.role === 'admin' ? 'badge-admin' : 'badge-user';
+      const roleText = u.role === 'admin' ? 'مسؤول' : 'مستخدم';
+      const statusBadge = u.status === 'disabled' ? 'badge-disabled' : 'badge-active';
+      const statusText = u.status === 'disabled' ? 'معطل' : 'نشط';
+      li.innerHTML = `
+        <div>
+          <div class="user-name">${u.name || u.email}</div>
+          <div class="user-meta">${u.email}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+          <span class="badge ${roleBadge}">${roleText}</span>
+          <span class="badge ${statusBadge}">${statusText}</span>
+        </div>`;
+      list.appendChild(li);
+    });
+  }
+
+  function openEditor(uid) {
+    const u = users.find(x => x.uid === uid);
+    if (!u) return;
+    currentEditUid = uid;
+    $('editorCard').style.display = 'block';
+    $('editUserName').textContent = u.name || u.email;
+    $('editStatus').checked = u.status !== 'disabled';
+    renderPermGrid(u.permissions || {});
+    renderUserList();
+  }
+
+  function renderPermGrid(perms) {
+    const grid = $('permGrid');
+    grid.innerHTML = '';
+    Auth.PERMISSIONS.forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'perm-item';
+      const title = { create: 'إنشاء (Create)', read: 'عرض (Read)', update: 'تعديل (Update)', delete: 'حذف (Delete)', save: 'حفظ (Save)', search: 'بحث (Search)' }[p] || p;
+      let inner = `<h4>${title}</h4>`;
+      SHEETS.forEach(s => {
+        const checked = perms[s.id] && perms[s.id][p] ? 'checked' : '';
+        inner += `<label><input type="checkbox" class="perm-chk" data-perm="${p}" data-sheet="${s.id}" ${checked}> ${s.title}</label>`;
+      });
+      item.innerHTML = inner;
+      grid.appendChild(item);
+    });
+  }
+
+  function collectPerms() {
+    const perms = {};
+    SHEETS.forEach(s => { perms[s.id] = {}; });
+    document.querySelectorAll('.perm-chk').forEach(chk => {
+      perms[chk.dataset.sheet][chk.dataset.perm] = chk.checked;
+    });
+    return perms;
+  }
+
+  async function saveUser() {
+    if (!currentEditUid) return;
+    try {
+      await Cloud.updateUser(currentEditUid, {
+        permissions: collectPerms(),
+        status: $('editStatus').checked ? 'active' : 'disabled'
+      });
+      showMsg('تم حفظ الصلاحيات بنجاح', 'success');
+      loadUsers();
+    } catch (e) {
+      showMsg('فشل الحفظ: ' + e.message, 'error');
+    }
+  }
+
+  async function deleteUser() {
+    if (!currentEditUid) return;
+    if (auth.currentUser && currentEditUid === auth.currentUser.uid) {
+      showMsg('لا يمكنك تعطيل حسابك الحالي', 'error');
+      return;
+    }
+    if (!confirm('سيتم تعطيل الحساب وإلغاء جميع صلاحياته. متابعة؟')) return;
+    try {
+      await Cloud.updateUser(currentEditUid, {
+        status: 'disabled', role: 'user', permissions: Auth.emptyPerms()
+      });
+      showMsg('تم تعطيل الحساب وإلغاء صلاحياته', 'success');
+      currentEditUid = null;
+      $('editorCard').style.display = 'none';
+      loadUsers();
+    } catch (e) {
+      showMsg('فشل التعطيل: ' + e.message, 'error');
+    }
+  }
+
+  function cancelEdit() {
+    currentEditUid = null;
+    $('editorCard').style.display = 'none';
+    renderUserList();
+  }
+
+  async function createUser() {
+    const name = $('newName').value.trim();
+    const password = $('newPassword').value;
+    const role = $('newRole').value;
+    if (!name || !password) { showMsg('الرجاء إدخال الاسم وكلمة المرور', 'error'); return; }
+    const normalized = String(name).trim().toLowerCase().replace(/[^a-z0-9\u0621-\u064A]/g, '');
+    if (!normalized) { showMsg('الاسم يجب أن يحتوي على حروف عربية أو إنجليزية أو أرقام', 'error'); return; }
+    const email = normalized + '@hospital.local';
+    if (users.some(u => u.email === email)) { showMsg('يوجد مستخدم بهذا الاسم بالفعل', 'error'); return; }
+
+    /* second app instance so the admin can create users */
+    const secondaryName = 'userCreator_' + Date.now();
+    let secondaryApp = null;
+    try {
+      secondaryApp = firebase.apps.find(a => a.name === secondaryName) ||
+        firebase.initializeApp(FIREBASE_CONFIG, secondaryName);
+      const secondaryAuth = secondaryApp.auth();
+      const userCred = await secondaryAuth.createUserWithEmailAndPassword(email, password);
+      await userCred.user.updateProfile({ displayName: name });
+      const perms = role === 'admin'
+        ? Auth.fullPerms()
+        : (() => { const p = Auth.emptyPerms(); SHEETS.forEach(s => { p[s.id].read = true; }); return p; })();
+      await db.collection('users').doc(userCred.user.uid).set({
+        uid: userCred.user.uid, name, email, role, status: 'active', permissions: perms,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showMsg('تم إنشاء المستخدم بنجاح', 'success');
+      $('newName').value = ''; $('newPassword').value = '';
+      loadUsers();
+    } catch (e) {
+      showMsg('فشل الإنشاء: ' + e.message, 'error');
+    } finally {
+      if (secondaryApp) {
+        try { await secondaryApp.auth().signOut(); } catch (_) {}
+        try { await secondaryApp.delete(); } catch (_) {}
+      }
+    }
+  }
+
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor };
+})();
+
+auth.onAuthStateChanged(async user => {
+  showLoading(true);
+  if (!user) { window.location.href = 'auth.html'; return; }
+  try {
+    const doc = await db.collection('users').doc(user.uid).get();
+    if (!doc.exists) { await auth.signOut(); window.location.href = 'auth.html'; return; }
+    const data = doc.data();
+    if (data.role !== 'admin') { alert('غير مسموح بدخول لوحة المسؤولين'); window.location.href = 'index.html'; return; }
+    if (data.status === 'disabled') { await auth.signOut(); alert('الحساب معطل'); window.location.href = 'auth.html'; return; }
+    $('currentUserDisplay').textContent = 'مرحباً، ' + (data.name || data.email) + ' (المسؤول)';
+    admin.loadUsers();
+  } catch (e) {
+    console.error(e);
+    showLoading(false);
+  }
+});
+</script>
+</body>
+</html>

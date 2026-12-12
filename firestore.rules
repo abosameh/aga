@@ -1,0 +1,71 @@
+/* ============================================================
+ * firestore.rules — Firestore security rules
+ * ------------------------------------------------------------
+ * Three logical "databases" (collections):
+ *   - users   : user profiles; read by self/admins, write by admins
+ *   - grids   : sheet data; read/write per user permissions
+ *   - reports : saved invoices; read all signed-in, write signed-in
+ * Upload via Firebase CLI:
+ *   firebase deploy --only firestore:rules
+ * ============================================================ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- helpers ---------- */
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(userDoc(request.auth.uid))
+        && get(userDoc(request.auth.uid)).data.role == 'admin';
+    }
+
+    function profile() {
+      return get(userDoc(request.auth.uid)).data;
+    }
+
+    function hasPerm(perm, sheetId) {
+      return signedIn()
+        && exists(userDoc(request.auth.uid))
+        && profile().data.permissions[sheetId][perm] == true;
+    }
+
+    /* sheetId may be 'page1' or 'page1_2026_12_P1' (grids doc ids) */
+    function basePage(docId) {
+      return docId.split('_')[0];
+    }
+
+    /* ---------- users ---------- */
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow update, delete: if isAdmin();
+    }
+
+    /* ---------- grids ---------- */
+
+    match /grids/{docId} {
+      allow read: if signedIn() && hasPerm('read', basePage(docId));
+      allow create, update: if signedIn() && hasPerm('update', basePage(docId));
+      allow delete: if signedIn() && hasPerm('delete', basePage(docId));
+    }
+
+    /* ---------- reports ---------- */
+
+    match /reports/{reportId} {
+      allow read: if signedIn() && hasPerm('search', basePage(resource.data.sheetId));
+      allow create: if signedIn();
+      allow delete: if signedIn() && (request.auth.uid == resource.data.uid || isAdmin());
+    }
+  }
+}

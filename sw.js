@@ -12,13 +12,15 @@
  * ============================================================ */
 'use strict';
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE_NAME = `aga-meal-${VERSION}`;
 
 /* Everything the app needs to run fully offline */
 const PRECACHE = [
   './',
   './index.html',
+  './auth.html',
+  './admin.html',
   './page1.html',
   './page2.html',
   './page3.html',
@@ -28,6 +30,9 @@ const PRECACHE = [
   './css/sheet.css',
   './js/config.js',
   './js/utils.js',
+  './js/firebase-init.js',
+  './js/cloud.js',
+  './js/auth.js',
   './js/storage.js',
   './js/sheet-engine.js',
   './js/app-bootstrap.js',

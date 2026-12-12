@@ -27,6 +27,8 @@
         <li><a href="#services">الجداول</a></li>
         <li><a href="#about">عن النظام</a></li>
         <li><a href="#contact">اتصل بنا</a></li>
+        <li id="adminLink" style="display:none;"><a href="admin.html">⚙️ لوحة المسؤول</a></li>
+        <li id="authArea"></li>
       </ul>
     </nav>
   </div>
@@ -149,9 +151,57 @@
 
 <div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/app-bootstrap.js"></script>
 <script>
-AppBootstrap.init(() => {
+AppBootstrap.init(async () => {
+  /* Auth-aware hub chrome */
+  const authArea = document.getElementById('authArea');
+  const adminLink = document.getElementById('adminLink');
+  let profile = null;
+  if (FirebaseInit.isConfigured()) {
+    profile = await Auth.currentProfile();
+    if (profile) {
+      authArea.innerHTML = `<a href="auth.html" id="logoutLink" style="color:#d32f2f;">تسجيل الخروج (${profile.name || ''})</a>`;
+      document.getElementById('logoutLink').addEventListener('click', async e => {
+        e.preventDefault();
+        await firebase.auth().signOut();
+        window.location.reload();
+      });
+      if (profile.role === 'admin') adminLink.style.display = '';
+    } else {
+      authArea.innerHTML = `<a href="auth.html">تسجيل الدخول</a>`;
+    }
+  } else {
+    authArea.innerHTML = `<a href="auth.html">تسجيل الدخول</a>`;
+  }
+
+  /* Gate service cards by permission */
+  document.querySelectorAll('.service-card').forEach(card => {
+    const file = card.querySelector('a.btn')?.getAttribute('href');
+    if (!file || !file.startsWith('page')) return;
+    const sheetId = file.replace('.html', '');
+    const allowed = profile
+      ? Auth.can(profile, sheetId, 'read')
+      : true; /* local mode: everyone */
+    if (!allowed) {
+      card.style.opacity = '0.45';
+      const link = card.querySelector('a.btn');
+      if (link) {
+        link.textContent = 'غير متاح';
+        link.style.pointerEvents = 'none';
+        link.style.cursor = 'not-allowed';
+        link.removeAttribute('href');
+      }
+    }
+  });
+
   /* Hub-page code */
   document.getElementById('currentYear').textContent = new Date().getFullYear();
 

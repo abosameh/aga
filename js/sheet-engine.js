@@ -1,27 +1,26 @@
 /* ============================================================
  * sheet-engine.js — Config-driven meal sheet renderer
- * ============================================================
+ * ------------------------------------------------------------
  * Builds a spreadsheet-like grid from SHEETS config, wires up
  * editing/totals/report aggregation, and delegates persistence
- * to Storage. One engine serves all five pages — each page
- * loads the same engine with its own sheet id.
+ * to Storage (local) + Cloud (Firestore, when configured).
  *
- * The engine exposes a single global `SheetApp` instance for
- * the current sheet, with the toolbar-facing actions:
- *   build, save, load, clear, printSheet, printReport,
- *   applyPeriod, nextPage
+ * Auth: each action is gated by the logged-in user's permissions
+ * (create / read / update / delete / save / search). In local
+ * mode (Firebase off) everyone is a guest with full access.
  * ============================================================ */
 
 const SheetApp = (() => {
   let sheet = null;
-  let grid, statusEl, titleEl, subtitleEl;
+  let profile = null;
+  let grid, statusEl, titleEl, subtitleEl, userChipEl;
   let monthPicker, yearPicker;
   let currentPeriod = 1;
   let dirty = false;
+  let savedReports = [];
 
   const colKeys = [];
-  const deptOffset = [];        // first data column index per dept
-  const deptColCount = [];      // spans
+  const deptOffset = [];
   let totalCols = 0;
   let reportRows = [];
 
@@ -35,15 +34,14 @@ const SheetApp = (() => {
     statusEl = document.getElementById('status');
     titleEl = document.getElementById('sheetTitle');
     subtitleEl = document.getElementById('headerSubtitle');
+    userChipEl = document.getElementById('userChip');
 
     totalCols = sheet.depts.reduce((sum, d) => sum + d.span, 0);
     colKeys.length = 0;
     deptOffset.length = 0;
-    deptColCount.length = 0;
     let offset = 0;
     sheet.depts.forEach(d => {
       deptOffset.push(offset);
-      deptColCount.push(d.span);
       for (let i = 0; i < d.span; i++) colKeys.push(`C${offset + i + 1}`);
       offset += d.span;
     });
@@ -62,13 +60,55 @@ const SheetApp = (() => {
 
     document.getElementById('currentYear').textContent = new Date().getFullYear();
 
+    return bootstrap();
+  }
+
+  async function bootstrap() {
+    profile = await Auth.currentProfile();
+
+    /* Firebase on but not signed in → login page */
+    if (FirebaseInit.isConfigured() && !profile) {
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return this;
+    }
+
+    /* Permission gate: read/view required */
+    if (!Auth.can(profile, sheet.id, 'read')) {
+      document.body.innerHTML = forbiddenHtml();
+      return this;
+    }
+
+    if (userChipEl) {
+      userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+    }
+
     setStatusEl('جاهز');
     buildGrid();
     buildReportRows();
     updateHeader();
     bindToolbar();
     wirePeriodSync();
+    applyPermissions();
+    await refreshSavedReports();
+    if (FirebaseInit.isConfigured()) {
+      await loadOnlineSilent();
+    }
     return this;
+  }
+
+  function forbiddenHtml() {
+    return `
+      <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
+        <h2 style="color:#c62828">غير مسموح لك بعرض هذه الصفحة</h2>
+        <p style="color:#64748b;margin:12px 0 24px">يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p>
+        <a href="index.html" style="padding:10px 22px;background:#1565c0;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">العودة للرئيسية</a>
+      </div>`;
+  }
+
+  function resolveReports(sheetId) {
+    const def = REPORTS[sheetId];
+    if (typeof def === 'string') return resolveReports(def);
+    return def || [];
   }
 
   /* Build the static report rows once; updateReport() then only
@@ -90,14 +130,6 @@ const SheetApp = (() => {
     });
   }
 
-  /* Report definitions: pages may reference another page's
-   * report (page4/page5 reuse page3's). */
-  function resolveReports(sheetId) {
-    const def = REPORTS[sheetId];
-    if (typeof def === 'string') return resolveReports(def);
-    return def || [];
-  }
-
   /* ---------- grid building ---------- */
 
   function buildGrid() {
@@ -114,7 +146,7 @@ const SheetApp = (() => {
     const dateCol = document.createElement('col');
     dateCol.style.width = '60px';
     colgroup.appendChild(dateCol);
-    sheet.depts.forEach((d, di) => {
+    sheet.depts.forEach(d => {
       for (let i = 0; i < d.span; i++) {
         const col = document.createElement('col');
         col.style.width = d.finalSum ? '88px' : '36px';
@@ -144,7 +176,6 @@ const SheetApp = (() => {
     if (sheet.shifts) {
       const shiftRow = document.createElement('tr');
       if (sheet.shifts.flat) {
-        /* page2-style: one row, one label per column */
         sheet.shifts.labels.forEach(label => {
           const th = document.createElement('th');
           th.className = 'th-shift';
@@ -152,7 +183,6 @@ const SheetApp = (() => {
           shiftRow.appendChild(th);
         });
       } else {
-        /* page3-5-style: labels repeat under each department */
         sheet.depts.forEach(d => {
           sheet.shifts.labels.forEach(label => {
             const th = document.createElement('th');
@@ -238,7 +268,7 @@ const SheetApp = (() => {
     const priceRow = rows[ROWS - 2];
     const finalRow = rows[ROWS - 1];
     if (!totalRow) return;
-    const finalSumCol = totalCols - 1;
+    const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
 
     for (let c = 0; c < totalCols; c++) {
       const tdTotal = totalRow.children[c + 1];
@@ -251,7 +281,6 @@ const SheetApp = (() => {
       tdFinal.textContent = tdTotal.textContent ? fmt(toNum(tdTotal.textContent) * toNum(tdPrice.textContent)) : '';
     }
 
-    /* Grand total into the final-sum column (if present) */
     const finalCell = finalRow.children[finalSumCol + 1];
     if (finalCell && sheet.depts.some(d => d.finalSum)) {
       let grand = 0;
@@ -262,7 +291,6 @@ const SheetApp = (() => {
     updateReport();
   }
 
-  /** Sum a list of (dept, shift) pairs from the totals row. */
   function sumPairs(pairs) {
     const rows = grid.querySelectorAll('tbody tr');
     const totalRow = rows[sheet.rows - 3];
@@ -370,7 +398,7 @@ const SheetApp = (() => {
       for (let c = 0; c < totalCols; c++) {
         if (c === finalSumCol) continue;
         let value = data[`${colKeys[c]}${ri + 1}`];
-        if (value === undefined) value = data[`${String.fromCharCode(65 + c)}${ri + 1}`] || ''; // legacy A..Z
+        if (value === undefined) value = data[`${String.fromCharCode(65 + c)}${ri + 1}`] || '';
         row.children[c + 1].textContent = value;
       }
     });
@@ -394,9 +422,32 @@ const SheetApp = (() => {
     updateHeader();
   }
 
-  /* ---------- record CRUD (grid management) ---------- */
+  /* ---------- permissions ---------- */
+
+  function can(perm) { return Auth.can(profile, sheet.id, perm); }
+
+  function applyPermissions() {
+    if (!can('update')) {
+      grid.querySelectorAll('td[contenteditable]').forEach(td => td.removeAttribute('contenteditable'));
+    }
+    const gated = { save: ['saveLocalBtn', 'saveOnlineBtn', 'loadLocalBtn', 'loadOnlineBtn', 'saveReportCloudBtn'], delete: ['clearBtn'], search: ['reportSearch'] };
+    Object.entries(gated).forEach(([perm, ids]) => {
+      const allowed = can(perm);
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !allowed;
+      });
+    });
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.style.display = FirebaseInit.isConfigured() && !profile.isGuest ? '' : 'none';
+    }
+  }
+
+  /* ---------- local persistence (grid management) ---------- */
 
   function save() {
+    if (!can('save')) { setStatusEl('غير مسموح لك بحفظ هذه الصفحة'); return; }
     const data = serialize();
     const key = periodKey();
     Storage.saveRecord(sheet.id, key, { cells: data, _meta: { period: currentPeriod, month: getMonth(), year: getYear() } });
@@ -407,22 +458,21 @@ const SheetApp = (() => {
   function load() {
     const key = periodKey();
     const record = Storage.getRecord(sheet.id, key);
-    if (!record) {
-      setStatusEl(`⚠️ لا توجد بيانات محفوظة لهذه الفترة: ${key}`);
-      return;
-    }
+    if (!record) { setStatusEl(`⚠️ لا توجد بيانات محفوظة لهذه الفترة: ${key}`); return; }
     applyData(record.cells || record);
     setStatusEl(`✅ تم التحميل محلياً للفترة ${key}`);
   }
 
   function clear() {
+    if (!can('delete')) { setStatusEl('غير مسموح لك بمسح هذه الصفحة'); return; }
     if (!confirm('هل تريد مسح جميع البيانات؟')) return;
     const ROWS = sheet.rows;
+    const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
     grid.querySelectorAll('tbody tr').forEach((row, ri) => {
       if (ri === ROWS - 3 || ri === ROWS - 1) return;
       row.children[0].textContent = '';
       for (let c = 1; c <= totalCols; c++) {
-        if (c - 1 === totalCols - 1 && sheet.depts.some(d => d.finalSum)) continue;
+        if (c - 1 === finalSumCol) continue;
         row.children[c].textContent = '';
       }
     });
@@ -430,7 +480,7 @@ const SheetApp = (() => {
     if (priceRow) {
       priceRow.children[0].textContent = 'السعر';
       for (let c = 0; c < totalCols; c++) {
-        if (sheet.depts.some(d => d.finalSum) && c === totalCols - 1) continue;
+        if (c === finalSumCol) continue;
         priceRow.children[c + 1].textContent = sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '';
       }
     }
@@ -456,7 +506,141 @@ const SheetApp = (() => {
     setStatusEl(`تم تطبيق التاريخ على ${count} صف — ${periodKey()}`);
   }
 
-  /* ---------- reports (search + export) ---------- */
+  /* ---------- cloud persistence (Firestore) ---------- */
+
+  async function saveOnline() {
+    if (!can('save')) { setStatusEl('غير مسموح لك بحفظ هذه الصفحة'); return; }
+    const data = serialize();
+    const key = periodKey();
+    const meta = { period: currentPeriod, month: getMonth(), year: getYear() };
+
+    /* always keep the local mirror (offline fallback) */
+    Storage.saveRecord(sheet.id, key, { cells: data, _meta: meta });
+    dirty = false;
+
+    if (!FirebaseInit.isConfigured()) {
+      setStatusEl(`✅ تم الحفظ محلياً للفترة ${key} (الوضع المحلي)`);
+      return;
+    }
+    setStatusEl('جاري الحفظ أونلاين...');
+    const ok = await Cloud.saveGrid(sheet.id, key, { cells: data, _meta: meta });
+    setStatusEl(ok ? `✅ تم الحفظ أونلاين للفترة ${key}` : '❌ فشل الحفظ أونلاين: تحقق من الاتصال والصلاحيات');
+  }
+
+  async function loadOnline() {
+    const key = periodKey();
+    let loaded = false;
+    if (FirebaseInit.isConfigured()) {
+      setStatusEl('جاري التحميل أونلاين...');
+      const rec = await Cloud.getGrid(sheet.id, key);
+      if (rec) {
+        applyData(rec.cells || rec);
+        setStatusEl(`✅ تم التحميل أونلاين للفترة ${key}`);
+        loaded = true;
+      }
+    }
+    if (!loaded) {
+      const local = Storage.getRecord(sheet.id, key);
+      if (local) {
+        applyData(local.cells || local);
+        setStatusEl(`✅ تم التحميل محلياً للفترة ${key}`);
+      } else {
+        setStatusEl(`⚠️ لا توجد بيانات محفوظة للفترة ${key}`);
+      }
+    }
+  }
+
+  async function loadOnlineSilent() {
+    if (!FirebaseInit.isConfigured()) return;
+    const rec = await Cloud.getGrid(sheet.id, periodKey());
+    if (rec) applyData(rec.cells || rec);
+  }
+
+  /* ---------- cloud reports (saved invoices) ---------- */
+
+  async function refreshSavedReports() {
+    const wrap = document.getElementById('savedReports');
+    if (!wrap) return;
+    if (!FirebaseInit.isConfigured()) {
+      wrap.innerHTML = '<div class="empty">الوضع المحلي — الفاتورات السحابية غير متاحة</div>';
+      return;
+    }
+    savedReports = await Cloud.listReports();
+    renderSavedReports();
+  }
+
+  function renderSavedReports() {
+    const wrap = document.getElementById('savedReports');
+    if (!wrap) return;
+    if (!savedReports.length) {
+      wrap.innerHTML = '<div class="empty">لا توجد فاتورات محفوظة بعد.</div>';
+      return;
+    }
+    const list = document.createElement('ul');
+    list.className = 'saved-reports-list';
+    savedReports.forEach(rep => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div>
+          <div class="sr-title">${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}</div>
+          <div class="sr-meta">${rep.userName || ''} • ${rep.createdAt ? new Date(rep.createdAt.seconds ? rep.createdAt.seconds * 1000 : rep.createdAt).toLocaleString('ar-EG') : ''}</div>
+        </div>
+        <div class="sr-actions">
+          <span class="sr-total">الإجمالي: ${rep.grandTotal ?? 0}</span>
+          <button class="btn btn-sm" data-dl="${rep.id}">⬇️ تنزيل</button>
+          <button class="btn btn-sm btn-danger" data-del="${rep.id}">🗑️</button>
+        </div>`;
+      li.querySelector('[data-dl]').onclick = () => downloadSavedReport(rep);
+      li.querySelector('[data-del]').onclick = () => deleteSavedReport(rep.id);
+      list.appendChild(li);
+    });
+    wrap.replaceChildren(list);
+  }
+
+  async function saveReportCloud() {
+    if (!can('save')) { setStatusEl('غير مسموح لك بحفظ الفاتوره'); return; }
+    if (!FirebaseInit.isConfigured()) { setStatusEl('الوضع المحلي — لا يمكن حفظ الفاتوره أونلاين'); return; }
+    const rows = reportRows.map(r => {
+      const qty = sumPairs(r.pairs);
+      return { label: r.label, price: r.price, qty, total: qty * r.price };
+    });
+    const grand = toNum(document.getElementById('reportGrandVal')?.textContent || 0);
+    setStatusEl('جاري حفظ الفاتوره...');
+    const id = await Cloud.saveReport({
+      sheetId: sheet.id,
+      sheetTitle: sheet.title,
+      periodKey: periodKey(),
+      periodLabel: periodRangeLabel(getYear(), getMonth(), currentPeriod),
+      rows,
+      grandTotal: grand,
+      uid: profile.uid,
+      userName: profile.name || (profile.email || '')
+    });
+    setStatusEl(id ? '✅ تم حفظ الفاتوره في السحابة' : '❌ فشل حفظ الفاتوره');
+    await refreshSavedReports();
+  }
+
+  function downloadSavedReport(rep) {
+    const rows = [['#', 'البيان', 'الكمية', 'السعر', 'الإجمالي']];
+    (rep.rows || []).forEach((r, i) => rows.push([i + 1, r.label, r.qty, r.price, r.total]));
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${rep.sheetId || 'report'}_${(rep.periodKey || '').replace(/[^a-z0-9_]/gi, '')}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function deleteSavedReport(id) {
+    if (!can('delete')) { setStatusEl('غير مسموح لك بحذف الفاتورات'); return; }
+    if (!confirm('حذف هذه الفاتوره؟')) return;
+    const ok = await Cloud.deleteReport(id);
+    setStatusEl(ok ? '✅ تم حذف الفاتوره' : '❌ فشل حذف الفاتوره');
+    await refreshSavedReports();
+  }
+
+  /* ---------- report search + export ---------- */
 
   function searchReport(query) {
     query = String(query || '').trim();
@@ -473,8 +657,7 @@ const SheetApp = (() => {
   }
 
   function exportCsv() {
-    const rows = [];
-    rows.push(['#', 'البيان', 'الكمية', 'السعر', 'الإجمالي']);
+    const rows = [['#', 'البيان', 'الكمية', 'السعر', 'الإجمالي']];
     reportRows.forEach((r, i) => {
       const qty = sumPairs(r.pairs);
       rows.push([i + 1, r.label, qty, r.price, qty * r.price]);
@@ -628,6 +811,7 @@ const SheetApp = (() => {
         const action = btn.dataset.action;
         const handlers = {
           save, load, clear, printSheet, printReport, exportCsv,
+          saveOnline, loadOnline, saveReportCloud,
           applyPeriod1: () => applyPeriod(1),
           applyPeriod2: () => applyPeriod(2)
         };
@@ -637,6 +821,15 @@ const SheetApp = (() => {
     const searchInput = document.getElementById('reportSearch');
     if (searchInput) {
       searchInput.addEventListener('input', e => searchReport(e.target.value));
+    }
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        if (FirebaseInit.isConfigured() && !profile.isGuest) {
+          await firebase.auth().signOut();
+        }
+        window.location.href = 'auth.html';
+      });
     }
   }
 
@@ -649,9 +842,10 @@ const SheetApp = (() => {
   return {
     init,
     save, load, clear,
-    applyPeriod,
+    saveOnline, loadOnline,
     searchReport, exportCsv,
     printSheet, printReport,
+    refreshSavedReports,
     get periodKey() { return periodKey(); },
     get sheet() { return sheet; }
   };

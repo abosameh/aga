@@ -22,10 +22,13 @@
     "productName": "نظام إدارة الوجبات",
     "files": [
       "index.html",
+      "auth.html",
+      "admin.html",
       "page*.html",
       "css/**/*",
       "js/**/*",
       "logo.png",
+      "sw.js",
       "electron/**/*"
     ],
     "win": { "target": "nsis" },

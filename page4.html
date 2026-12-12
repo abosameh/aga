@@ -30,6 +30,9 @@
       <a href="page3.html">🏥 المجاني</a>
       <a href="page4.html">💳 التأمين</a>
       <a href="page5.html">📋 النفقة</a>
+      <a href="admin.html">⚙️ لوحة المسؤول</a>
+      <span id="userChip" class="user-chip"></span>
+      <button id="logoutBtn" class="btn btn-sm" style="display:none;">تسجيل الخروج</button>
     </nav>
   </div>
 
@@ -39,9 +42,11 @@
   </div>
 
   <div class="toolbar">
-    <button type="button" class="btn" data-action="save">💾 حفظ محلياً</button>
-    <button type="button" class="btn" data-action="load">📂 تحميل المحلي</button>
-    <button type="button" class="btn danger" data-action="clear">🗑️ مسح البيانات</button>
+    <button type="button" class="btn" id="saveLocalBtn" data-action="save">💾 حفظ محلياً</button>
+    <button type="button" class="btn" id="loadLocalBtn" data-action="load">📂 تحميل المحلي</button>
+    <button type="button" class="btn danger" id="clearBtn" data-action="clear">🗑️ مسح البيانات</button>
+    <button type="button" class="btn cloud" id="saveOnlineBtn" data-action="saveOnline">☁️ حفظ أونلاين</button>
+    <button type="button" class="btn cloud" id="loadOnlineBtn" data-action="loadOnline">☁️ تحميل أونلاين</button>
     <button type="button" class="btn" data-action="printSheet">🖨️ طباعة الجدول</button>
     <select id="monthPicker" aria-label="الشهر"></select>
     <span style="color:#666;font-size:12px;">/</span>
@@ -61,6 +66,7 @@
         <input type="search" id="reportSearch" placeholder="🔍 ابحث في التقرير...">
         <button type="button" class="btn primary" data-action="exportCsv">⬇️ تصدير CSV</button>
         <button type="button" class="btn" data-action="printReport">🖨️ طباعة التقرير</button>
+        <button type="button" class="btn cloud" id="saveReportCloudBtn" data-action="saveReportCloud">☁️ حفظ الفاتوره</button>
       </div>
     </div>
     <div class="report-body">
@@ -87,6 +93,16 @@
     </div>
   </section>
 
+  <section class="report" id="savedReportsSection">
+    <div class="report-header">
+      <h3>☁️ الفاتورات المحفوظة</h3>
+      <div class="report-controls">
+        <input type="search" id="savedReportsSearch" placeholder="🔍 ابحث في الفاتورات المحفوظة...">
+      </div>
+    </div>
+    <div class="report-body" id="savedReports"></div>
+  </section>
+
   <footer class="footer" role="contentinfo">
     <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
     <div class="footer-sub">
@@ -99,14 +115,21 @@
 
 </div>
 
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/sheet-engine.js"></script>
 <script src="js/app-bootstrap.js"></script>
 <script>
 AppBootstrap.init(() => SheetApp.init('page4'));
 </script>
-<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
 </body>
 </html>

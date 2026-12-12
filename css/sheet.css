@@ -142,3 +142,21 @@ table.waffle tr.price-row td { background: #fdf6e3; }
   pointer-events: none;
 }
 body.offline .offline-indicator { opacity: 1; transform: translateY(0); }
+
+/* User chip + saved reports */
+.user-chip {
+  display: inline-block; font-size: 12px; font-weight: 700; color: #0d47a1;
+  background: #e8f0fe; border-radius: 20px; padding: 4px 12px;
+}
+.saved-reports-list { list-style: none; margin: 0; padding: 0; }
+.saved-reports-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid #eef2f5;
+}
+.saved-reports-list li:hover { background: #f8fafd; }
+.sr-title { font-weight: 700; color: #0f172a; font-size: 13px; }
+.sr-meta { font-size: 11px; color: #64748b; }
+.sr-actions { display: flex; align-items: center; gap: 8px; }
+.sr-total { font-weight: 800; color: #0d47a1; background: #eaf2fb; border-radius: 8px; padding: 3px 10px; font-size: 12px; }
+#savedReportsSection { margin-top: 14px; }
+#savedReports .empty { text-align: center; color: #64748b; padding: 24px; }
