@@ -84,6 +84,12 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   </div>
 </div>
 
+<div style="max-width:1200px;margin:14px auto 0;padding:0 24px;display:flex;gap:10px;flex-wrap:wrap;">
+  <button class="btn" id="showGridsBtn" onclick="admin.showSavedGrids()">🗂️ الجداول المحفوظة</button>
+  <button class="btn" id="showReportsBtn" onclick="admin.showSavedReports()">📄 الفاتورات المحفوظة</button>
+  <span class="status" id="dataStatus" style="font-size:12px;color:#64748b;align-self:center;"></span>
+</div>
+
 <div id="loading">جارٍ التحميل...</div>
 
 <div class="container">
@@ -130,6 +136,15 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
       <button class="btn btn-secondary btn-sm" onclick="admin.cancelEdit()">إلغاء</button>
     </div>
     <div id="msg"></div>
+  </div>
+
+  <div class="card" id="savedDataCard" style="display:none;">
+    <h3 id="savedDataTitle">الجداول المحفوظة</h3>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <input type="search" id="savedDataSearch" placeholder="🔍 بحث..." style="padding:8px 12px;border:1px solid #c4c7c5;border-radius:8px;font-family:inherit;flex:1;min-width:180px;">
+      <button class="btn btn-secondary btn-sm" onclick="admin.closeSavedData()">إغلاق</button>
+    </div>
+    <div id="savedDataList"></div>
   </div>
 </div>
 
@@ -273,6 +288,173 @@ const admin = (() => {
     renderUserList();
   }
 
+  /* ---------- saved grids & reports viewer ---------- */
+
+  const SHEET_TITLES = {};
+  SHEETS.forEach(s => { SHEET_TITLES[s.id] = s.title; });
+
+  function setDataStatus(text) {
+    const el = $('dataStatus');
+    if (el) el.textContent = text;
+  }
+
+  async function showSavedGrids() {
+    $('savedDataCard').style.display = 'block';
+    $('savedDataTitle').textContent = 'الجداول المحفوظة';
+    setDataStatus('جاري التحميل...');
+    try {
+      const grids = await Cloud.listGrids();
+      renderSavedGrids(grids);
+      setDataStatus(grids.length ? `${grids.length} جدول محفوظ` : 'لا توجد جداول محفوظة');
+    } catch (e) {
+      setDataStatus('فشل التحميل: ' + e.message);
+    }
+  }
+
+  async function showSavedReports() {
+    $('savedDataCard').style.display = 'block';
+    $('savedDataTitle').textContent = 'الفاتورات المحفوظة';
+    setDataStatus('جاري التحميل...');
+    try {
+      const reports = await Cloud.listReports();
+      renderSavedReports(reports);
+      setDataStatus(reports.length ? `${reports.length} فاتوره محفوظة` : 'لا توجد فاتورات محفوظة');
+    } catch (e) {
+      setDataStatus('فشل التحميل: ' + e.message);
+    }
+  }
+
+  function renderSavedGrids(grids) {
+    const list = $('savedDataList');
+    if (!grids.length) {
+      list.innerHTML = '<div class="empty">لا توجد جداول محفوظة بعد.</div>';
+      return;
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'user-list';
+    grids.forEach(g => {
+      const sheetTitle = SHEET_TITLES[g.sheetId] || g.sheetId;
+      const meta = g._meta || {};
+      const when = g.updatedAt ? formatDate(g.updatedAt) : (meta.savedAt ? new Date(meta.savedAt).toLocaleString('ar-EG') : '');
+      const li = document.createElement('li');
+      li.style.cursor = 'default';
+      li.innerHTML = `
+        <div>
+          <div class="user-name">${sheetTitle}</div>
+          <div class="user-meta">${g.periodKey || ''}${when ? ' • ' + when : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-sm" data-dl="${g.id}">⬇️ تنزيل</button>
+          <button class="btn btn-sm btn-danger" data-del="${g.id}">🗑️</button>
+        </div>`;
+      li.querySelector('[data-dl]').onclick = () => downloadGrid(g);
+      li.querySelector('[data-del]').onclick = () => deleteGrid(g.id);
+      ul.appendChild(li);
+    });
+    list.replaceChildren(ul);
+  }
+
+  function renderSavedReports(reports) {
+    const list = $('savedDataList');
+    if (!reports.length) {
+      list.innerHTML = '<div class="empty">لا توجد فاتورات محفوظة بعد.</div>';
+      return;
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'user-list';
+    reports.forEach(r => {
+      const when = r.createdAt ? formatDate(r.createdAt) : '';
+      const li = document.createElement('li');
+      li.style.cursor = 'default';
+      li.innerHTML = `
+        <div>
+          <div class="user-name">${r.sheetTitle || r.sheetId || ''}</div>
+          <div class="user-meta">${r.periodLabel || r.periodKey || ''}${r.userName ? ' • ' + r.userName : ''}${when ? ' • ' + when : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-weight:800;color:#0d47a1;background:#eaf2fb;border-radius:8px;padding:3px 10px;font-size:12px;">الإجمالي: ${r.grandTotal ?? 0}</span>
+          <button class="btn btn-sm" data-dl="${r.id}">⬇️ تنزيل</button>
+          <button class="btn btn-sm btn-danger" data-del="${r.id}">🗑️</button>
+        </div>`;
+      li.querySelector('[data-dl]').onclick = () => downloadReport(r);
+      li.querySelector('[data-del]').onclick = () => deleteReport(r.id);
+      ul.appendChild(li);
+    });
+    list.replaceChildren(ul);
+  }
+
+  function formatDate(ts) {
+    try {
+      const d = ts && ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts);
+      return isNaN(d) ? '' : d.toLocaleString('ar-EG');
+    } catch (e) { return ''; }
+  }
+
+  function downloadGrid(g) {
+    /* CSV: flatten grid cells — date column + per-column qty rows */
+    const cells = g.cells || {};
+    const rows = [['الخلية', 'القيمة']];
+    Object.entries(cells).forEach(([k, v]) => rows.push([k, v]));
+    downloadCsv(rows, `${g.sheetId || 'grid'}_${(g.periodKey || '').replace(/[^a-z0-9_]/gi, '')}.csv`);
+  }
+
+  function downloadReport(r) {
+    const rows = [['#', 'البيان', 'الكمية', 'السعر', 'الإجمالي']];
+    (r.rows || []).forEach((row, i) => rows.push([i + 1, row.label, row.qty, row.price, row.total]));
+    downloadCsv(rows, `${r.sheetId || 'report'}_${(r.periodKey || '').replace(/[^a-z0-9_]/gi, '')}.csv`);
+  }
+
+  function downloadCsv(rows, filename) {
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function deleteGrid(id) {
+    if (!confirm('حذف هذا الجدول المحفوظ؟')) return;
+    try {
+      const d = db;
+      await d.collection('grids').doc(id).delete();
+      setDataStatus('✅ تم حذف الجدول');
+      showSavedGrids();
+    } catch (e) {
+      setDataStatus('فشل الحذف: ' + e.message);
+    }
+  }
+
+  async function deleteReport(id) {
+    if (!confirm('حذف هذه الفاتوره؟')) return;
+    try {
+      await Cloud.deleteReport(id);
+      setDataStatus('✅ تم حذف الفاتوره');
+      showSavedReports();
+    } catch (e) {
+      setDataStatus('فشل الحذف: ' + e.message);
+    }
+  }
+
+  function closeSavedData() {
+    $('savedDataCard').style.display = 'none';
+    setDataStatus('');
+  }
+
+  /* search within the currently shown saved list */
+  function initSavedDataSearch() {
+    const input = $('savedDataSearch');
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const q = input.value.trim();
+      Array.from($('savedDataList').querySelectorAll('li')).forEach(li => {
+        const show = !q || li.textContent.includes(q);
+        li.style.display = show ? '' : 'none';
+      });
+    });
+  }
+
   async function createUser() {
     const name = $('newName').value.trim();
     const password = $('newPassword').value;
@@ -312,7 +494,7 @@ const admin = (() => {
     }
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $ };
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch };
 })();
 
 (async () => {
@@ -332,6 +514,7 @@ const admin = (() => {
     if (data.status === 'disabled') { await auth.signOut(); alert('الحساب معطل'); window.location.href = 'auth.html'; return; }
     admin.$('currentUserDisplay').textContent = 'مرحباً، ' + (data.name || data.email) + ' (المسؤول)';
     await admin.loadUsers();
+    admin.initSavedDataSearch();
   } catch (e) {
     console.error(e);
     admin.showLoading(false);

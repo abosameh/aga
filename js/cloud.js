@@ -91,6 +91,17 @@ const Cloud = (() => {
 
   /* ---------------- grids ---------------- */
 
+  async function listGrids() {
+    const d = db();
+    if (!d) return [];
+    try {
+      const snap = await d.collection('grids').orderBy('updatedAt', 'desc').get();
+      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (e) {
+      return [];
+    }
+  }
+
   async function getGrid(sheetId, periodKey) {
     const d = db();
     if (!d) return null;
@@ -203,7 +214,7 @@ const Cloud = (() => {
 
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
-    getGrid, saveGrid,
+    getGrid, saveGrid, listGrids,
     listReports, saveReport, deleteReport,
     needsBootstrap, completeBootstrap
   };
