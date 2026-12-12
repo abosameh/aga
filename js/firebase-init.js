@@ -35,5 +35,19 @@ const FirebaseInit = (() => {
     return app ? app.firestore() : null;
   }
 
-  return { init, isConfigured, serverTimestamp, auth, firestore };
+  /* Resolve the current user (or null) once auth state is settled.
+   * More reliable than onAuthStateChanged's initial callback, which
+   * can race page-load timing. */
+  function currentUser() {
+    return new Promise(resolve => {
+      const a = auth();
+      if (!a) { resolve(null); return; }
+      const unsub = a.onAuthStateChanged(user => {
+        unsub();
+        resolve(user || null);
+      });
+    });
+  }
+
+  return { init, isConfigured, serverTimestamp, auth, firestore, currentUser };
 })();

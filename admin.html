@@ -163,8 +163,10 @@ const admin = (() => {
     try {
       users = await Cloud.listUsers();
       renderUserList();
+      admin.showLoading(false);
     } catch (e) {
       showMsg('فشل تحميل المستخدمين: ' + e.message, 'error');
+      admin.showLoading(false);
     }
   }
 
@@ -310,11 +312,12 @@ const admin = (() => {
     }
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor };
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $ };
 })();
 
-auth.onAuthStateChanged(async user => {
-  showLoading(true);
+(async () => {
+  admin.showLoading(true);
+  const user = await FirebaseInit.currentUser();
   /* No admin yet → setup screen (before login) */
   if (!user) {
     if (await Auth.guardBootstrap()) return;
@@ -327,13 +330,13 @@ auth.onAuthStateChanged(async user => {
     const data = doc.data();
     if (data.role !== 'admin') { alert('غير مسموح بدخول لوحة المسؤولين'); window.location.href = 'index.html'; return; }
     if (data.status === 'disabled') { await auth.signOut(); alert('الحساب معطل'); window.location.href = 'auth.html'; return; }
-    $('currentUserDisplay').textContent = 'مرحباً، ' + (data.name || data.email) + ' (المسؤول)';
-    admin.loadUsers();
+    admin.$('currentUserDisplay').textContent = 'مرحباً، ' + (data.name || data.email) + ' (المسؤول)';
+    await admin.loadUsers();
   } catch (e) {
     console.error(e);
-    showLoading(false);
+    admin.showLoading(false);
   }
-});
+})();
 </script>
 </body>
 </html>

@@ -66,10 +66,13 @@ const SheetApp = (() => {
   async function bootstrap() {
     if (await Auth.guardBootstrap()) return this;
 
+    /* Wait for auth state to settle before reading the profile —
+     * avoids the onAuthStateChanged initial-callback race. */
+    const fbUser = FirebaseInit.isConfigured() ? await FirebaseInit.currentUser() : null;
     profile = await Auth.currentProfile();
 
     /* Firebase on but not signed in → login page */
-    if (FirebaseInit.isConfigured() && !profile) {
+    if (FirebaseInit.isConfigured() && !fbUser) {
       window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
       return this;
     }

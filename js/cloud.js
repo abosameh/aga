@@ -38,7 +38,7 @@ const Cloud = (() => {
     if (!d) return null;
     try {
       const snap = await d.collection('users').doc(uid).get();
-      return snap.exists ? { uid, ...snap.data() } : null;
+      return snap.exists ? { uid, ...normalizeProfile(snap.data()) } : null;
     } catch (e) {
       return null;
     }
@@ -49,10 +49,33 @@ const Cloud = (() => {
     if (!d) return [];
     try {
       const snap = await d.collection('users').get();
-      return snap.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
+      return snap.docs.map(doc => ({ uid: doc.id, ...normalizeProfile(doc.data()) }));
     } catch (e) {
       return [];
     }
+  }
+
+  /* Map legacy permission schema ({view,edit,save}) to the new
+   * CRUD schema ({create,read,update,delete,save,search}) for
+   * existing users created by the old app. */
+  function normalizeProfile(data) {
+    if (!data || !data.permissions) return data;
+    const legacy = data.permissions;
+    const hasNew = Object.values(legacy).some(p => p && (p.read === true || p.create === true));
+    if (hasNew) return data;
+    const mapped = {};
+    Object.keys(legacy).forEach(pageId => {
+      const p = legacy[pageId] || {};
+      mapped[pageId] = {
+        create: !!p.edit,
+        read: !!p.view,
+        update: !!p.edit,
+        delete: false,
+        save: !!p.save,
+        search: !!p.view
+      };
+    });
+    return { ...data, permissions: mapped };
   }
 
   async function updateUser(uid, patch) {
