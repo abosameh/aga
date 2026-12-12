@@ -580,7 +580,8 @@ const SheetApp = (() => {
     w.document.body.appendChild(head);
 
     const h2 = w.document.createElement('h2');
-    h2.textContent = `فاتوره ${sheet.title} — ${periodRangeLabel(getYear(), getMonth(), currentPeriod)}`;
+    const printTitle = sheet.title.replace('جدول تفريغ وجبات', 'وجبات');
+    h2.textContent = `فاتوره ${printTitle} — ${periodRangeLabel(getYear(), getMonth(), currentPeriod)}`;
     w.document.body.appendChild(h2);
 
     const table = w.document.createElement('table');
