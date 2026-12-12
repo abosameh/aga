@@ -15,6 +15,7 @@ const APP_CONFIG = {
   name: 'نظام إدارة الوجبات',
   hospitalName: 'مستشفى أجا النموذجي',
   ministryName: 'وزارة الصحة والسكان',
+  invoiceOrgName: 'جهاز مستقبل مصر للتنمية المستدامة',
   developer: 'محمد الثلث',
   developerEmail: 'abosameheltholth@gmail.com',
   logo: 'logo.png',

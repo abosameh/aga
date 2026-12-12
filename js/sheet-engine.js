@@ -576,7 +576,7 @@ const SheetApp = (() => {
 
     const head = w.document.createElement('div');
     head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.hospitalName}</div><div class="sub">${APP_CONFIG.ministryName} — قسم التغذية</div>`;
+    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div><div class="sub">${APP_CONFIG.ministryName} — قسم التغذية</div>`;
     w.document.body.appendChild(head);
 
     const h2 = w.document.createElement('h2');
@@ -602,7 +602,7 @@ const SheetApp = (() => {
 
     const sigs = w.document.createElement('div');
     sigs.className = 'signatures';
-    ['مسؤول التغذية', 'مراقب المخزون', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+    ['مسؤول التغذية', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
       const d = w.document.createElement('div');
       d.innerHTML = `<strong>${role}</strong>: ____________`;
       sigs.appendChild(d);
