@@ -26,8 +26,16 @@ const APP_CONFIG = {
 /* Storage mode: 'local' | 'firebase' (planned) */
 const STORAGE_MODE = 'local';
 
-/* Firebase config — keep empty until the backend is wired */
-const FIREBASE_CONFIG = null;
+/* Firebase config — agahospital-ba7d1 project */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAeYOjolxGDEp2JTwBndkmHks2MN8stQeU',
+  authDomain: 'agahospital-ba7d1.firebaseapp.com',
+  projectId: 'agahospital-ba7d1',
+  storageBucket: 'agahospital-ba7d1.firebasestorage.app',
+  messagingSenderId: '173841586038',
+  appId: '1:173841586038:web:5dad2983d89781fa87cc57',
+  measurementId: 'G-TE0Y8DZENP'
+};
 
 /* ------------------------------------------------------------
  * Periods: the month splits into two halves.
