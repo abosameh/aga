@@ -23,5 +23,17 @@ const FirebaseInit = (() => {
     return firebase.firestore.FieldValue.serverTimestamp();
   }
 
-  return { init, isConfigured, serverTimestamp };
+  /* Auth instance — always on the initialized default app */
+  function auth() {
+    const app = init();
+    return app ? app.auth() : null;
+  }
+
+  /* Firestore instance — always on the initialized default app */
+  function firestore() {
+    const app = init();
+    return app ? app.firestore() : null;
+  }
+
+  return { init, isConfigured, serverTimestamp, auth, firestore };
 })();

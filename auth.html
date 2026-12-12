@@ -75,6 +75,7 @@ body {
 <script>
 (function () {
   const localMode = !FirebaseInit.isConfigured();
+  const auth = FirebaseInit.auth();
   const nameEl = document.getElementById('name');
   const passwordEl = document.getElementById('password');
   const errorEl = document.getElementById('error');

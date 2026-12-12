@@ -13,13 +13,11 @@
 
 const Cloud = (() => {
   function db() {
-    const app = FirebaseInit.init();
-    return app ? app.firestore() : null;
+    return FirebaseInit.firestore();
   }
 
   function auth() {
-    const app = FirebaseInit.init();
-    return app ? app.auth() : null;
+    return FirebaseInit.auth();
   }
 
   /* ---------------- users ---------------- */
