@@ -293,6 +293,11 @@ const admin = (() => {
   const SHEET_TITLES = {};
   SHEETS.forEach(s => { SHEET_TITLES[s.id] = s.title; });
 
+  function toNum(value) {
+    const n = parseFloat(String(value).replace(/[^0-9.\-]/g, ''));
+    return Number.isNaN(n) ? 0 : n;
+  }
+
   function setDataStatus(text) {
     const el = $('dataStatus');
     if (el) el.textContent = text;
@@ -344,9 +349,11 @@ const admin = (() => {
           <div class="user-meta">${g.periodKey || ''}${when ? ' • ' + when : ''}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-sm" data-view="${g.id}">👁️ عرض</button>
           <button class="btn btn-sm" data-dl="${g.id}">⬇️ تنزيل</button>
           <button class="btn btn-sm btn-danger" data-del="${g.id}">🗑️</button>
         </div>`;
+      li.querySelector('[data-view]').onclick = () => viewGrid(g);
       li.querySelector('[data-dl]').onclick = () => downloadGrid(g);
       li.querySelector('[data-del]').onclick = () => deleteGrid(g.id);
       ul.appendChild(li);
@@ -373,9 +380,11 @@ const admin = (() => {
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <span style="font-weight:800;color:#0d47a1;background:#eaf2fb;border-radius:8px;padding:3px 10px;font-size:12px;">الإجمالي: ${r.grandTotal ?? 0}</span>
+          <button class="btn btn-sm" data-view="${r.id}">👁️ عرض</button>
           <button class="btn btn-sm" data-dl="${r.id}">⬇️ تنزيل</button>
           <button class="btn btn-sm btn-danger" data-del="${r.id}">🗑️</button>
         </div>`;
+      li.querySelector('[data-view]').onclick = () => viewReport(r);
       li.querySelector('[data-dl]').onclick = () => downloadReport(r);
       li.querySelector('[data-del]').onclick = () => deleteReport(r.id);
       ul.appendChild(li);
@@ -412,6 +421,196 @@ const admin = (() => {
     a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+
+  /* Open a printable window with the full grid (headers, data, totals)
+   * rebuilt from the sheet config + saved cells. */
+  function viewGrid(g) {
+    const sheet = SHEETS.find(s => s.id === g.sheetId);
+    const cells = g.cells || {};
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(printDocStart('جدول محفوظ'));
+    w.document.close();
+
+    const head = w.document.createElement('div');
+    head.className = 'header-top';
+    head.innerHTML = `<div class="org-name">${APP_CONFIG.hospitalName}</div>
+      <div class="sheet-subtitle">${g.periodKey || ''}</div>`;
+    w.document.body.appendChild(head);
+
+    const title = w.document.createElement('h2');
+    title.textContent = sheet ? sheet.title : g.sheetId;
+    w.document.body.appendChild(title);
+
+    const table = w.document.createElement('table');
+    table.className = 'waffle';
+
+    /* colgroup */
+    const cg = w.document.createElement('colgroup');
+    const dc = w.document.createElement('col'); dc.style.width = '60px'; cg.appendChild(dc);
+    if (sheet) {
+      sheet.depts.forEach(d => {
+        for (let i = 0; i < d.span; i++) {
+          const c = w.document.createElement('col');
+          c.style.width = d.finalSum ? '88px' : '36px';
+          cg.appendChild(c);
+        }
+      });
+    }
+    table.appendChild(cg);
+
+    /* header */
+    const thead = w.document.createElement('thead');
+    if (sheet) {
+      const deptRow = w.document.createElement('tr');
+      const dateHead = w.document.createElement('th');
+      dateHead.className = 'th-date'; dateHead.rowSpan = 2; dateHead.textContent = 'التاريخ';
+      deptRow.appendChild(dateHead);
+      sheet.depts.forEach(d => {
+        const th = w.document.createElement('th');
+        th.colSpan = d.span;
+        th.className = d.finalSum ? 'th-dept th-dept-final' : 'th-dept';
+        th.textContent = d.name;
+        deptRow.appendChild(th);
+      });
+      thead.appendChild(deptRow);
+      if (sheet.shifts) {
+        const shiftRow = w.document.createElement('tr');
+        const labels = sheet.shifts.flat
+          ? sheet.shifts.labels
+          : sheet.depts.flatMap(() => sheet.shifts.labels);
+        labels.forEach(label => {
+          const th = w.document.createElement('th');
+          th.className = 'th-shift'; th.textContent = label;
+          shiftRow.appendChild(th);
+        });
+        thead.appendChild(shiftRow);
+      }
+    }
+    table.appendChild(thead);
+
+    /* body */
+    const tbody = w.document.createElement('tbody');
+    const rowsCount = sheet ? sheet.rows : 19;
+    const colsCount = sheet ? sheet.depts.reduce((s, d) => s + d.span, 0) : 0;
+    for (let r = 1; r <= rowsCount; r++) {
+      const tr = w.document.createElement('tr');
+      const dateCell = w.document.createElement('td');
+      dateCell.textContent = cells[`date${r}`] || '';
+      tr.appendChild(dateCell);
+      for (let c = 1; c <= colsCount; c++) {
+        const td = w.document.createElement('td');
+        td.textContent = cells[`C${c}${r}`] || '';
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    /* totals row */
+    if (sheet) {
+      const totalRow = w.document.createElement('tr');
+      totalRow.className = 'total-row';
+      const tl = w.document.createElement('td'); tl.textContent = 'الإجمالي';
+      totalRow.appendChild(tl);
+      for (let c = 1; c <= colsCount; c++) {
+        const td = w.document.createElement('td');
+        let sum = 0;
+        for (let r = 1; r <= sheet.rows - 3; r++) sum += toNum(cells[`C${c}${r}`]);
+        td.textContent = sum ? String(sum) : '';
+        totalRow.appendChild(td);
+      }
+      tbody.appendChild(totalRow);
+      const priceRow = w.document.createElement('tr');
+      const pl = w.document.createElement('td'); pl.textContent = 'السعر';
+      priceRow.appendChild(pl);
+      const prices = (cells.price && Array.isArray(cells.price)) ? cells.price : (sheet.prices || []);
+      for (let c = 1; c <= colsCount; c++) {
+        const td = w.document.createElement('td');
+        const p = prices[c - 1];
+        td.textContent = (p === '' || p === undefined) && sheet.prices ? String(sheet.prices[c - 1] || '') : (p === undefined ? '' : String(p));
+        priceRow.appendChild(td);
+      }
+      tbody.appendChild(priceRow);
+    }
+    table.appendChild(tbody);
+    w.document.body.appendChild(table);
+
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
+  /* Open a printable invoice window for a saved report. */
+  function viewReport(r) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(printDocStart('فاتوره محفوظة'));
+    w.document.close();
+
+    const head = w.document.createElement('div');
+    head.className = 'header-top';
+    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>
+      <div class="sheet-subtitle">${r.periodLabel || r.periodKey || ''}</div>`;
+    w.document.body.appendChild(head);
+
+    const title = w.document.createElement('h2');
+    title.textContent = 'فاتوره ' + (r.sheetTitle || r.sheetId || '');
+    w.document.body.appendChild(title);
+
+    const table = w.document.createElement('table');
+    const thead = w.document.createElement('thead');
+    thead.innerHTML = '<tr><th>م</th><th class="name">البيان</th><th>الكمية</th><th>السعر</th><th class="total">الإجمالي</th></tr>';
+    table.appendChild(thead);
+    const tbody = w.document.createElement('tbody');
+    (r.rows || []).forEach((row, i) => {
+      const tr = w.document.createElement('tr');
+      tr.innerHTML = `<td>${i + 1}</td><td class="name">${row.label || ''}</td><td>${row.qty ?? 0}</td><td>${row.price ?? 0}</td><td class="total">${row.total ?? 0}</td>`;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    const tfoot = w.document.createElement('tfoot');
+    tfoot.innerHTML = `<tr><td colspan="4">إجمالي الفاتوره</td><td>${r.grandTotal ?? 0}</td></tr>`;
+    table.appendChild(tfoot);
+    w.document.body.appendChild(table);
+
+    const sigs = w.document.createElement('div');
+    sigs.className = 'signatures';
+    ['مسؤول التغذية', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+      const d = w.document.createElement('div');
+      d.innerHTML = `<strong>${role}</strong>: ____________`;
+      sigs.appendChild(d);
+    });
+    w.document.body.appendChild(sigs);
+
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
+  /* Shared print-window scaffolding (CSS + empty body). */
+  function printDocStart(title) {
+    return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title}</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 9pt; }
+  .header-top { text-align: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #1565c0; }
+  .header-top .org-name { font-size: 13pt; font-weight: 800; color: #0d47a1; }
+  .header-top .sheet-subtitle { font-size: 9pt; color: #334155; font-weight: 600; margin-top: 2px; }
+  h2 { text-align: center; font-size: 11pt; margin: 0 0 10px; color: #0d47a1; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; page-break-inside: avoid; }
+  th, td { border: 1px solid #666; padding: 2px 4px; text-align: center; font-size: 8.5pt; height: 17px; overflow: hidden; }
+  th { background: #eef3f8; font-weight: bold; }
+  .th-dept { background: #1565c0 !important; color: #fff !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .th-dept-final { background: #0d47a1 !important; }
+  .th-shift { background: #e8f0fe !important; color: #1a73e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .th-date { background: #e3ecf7 !important; }
+  tr.total-row td { background: #d9e2f3 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td.name { text-align: right; font-weight: bold; }
+  td.total { background: #e8f5e9 !important; font-weight: bold; color: #1b5e20; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tfoot td { background: #d9e2f3 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 34px; font-size: 9pt; }
+</style></head><body></body></html>`;
   }
 
   async function deleteGrid(id) {
@@ -494,7 +693,7 @@ const admin = (() => {
     }
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch };
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport };
 })();
 
 (async () => {
