@@ -29,14 +29,24 @@ service cloud.firestore {
         && get(userDoc(request.auth.uid)).data.role == 'admin';
     }
 
-    function profile() {
-      return get(userDoc(request.auth.uid)).data;
+    function hasPerm(perm, sheetId) {
+      return isAdmin() || (
+        signedIn()
+        && exists(userDoc(request.auth.uid))
+        && (
+          (perm == 'read'   && (permTrue(sheetId, 'read')  || permTrue(sheetId, 'view')))
+          || (perm == 'update' && (permTrue(sheetId, 'update') || permTrue(sheetId, 'edit')))
+          || (perm == 'create' && (permTrue(sheetId, 'create') || permTrue(sheetId, 'edit')))
+          || (perm == 'save'   && permTrue(sheetId, 'save'))
+          || (perm == 'delete' && permTrue(sheetId, 'delete'))
+          || (perm == 'search' && (permTrue(sheetId, 'search') || permTrue(sheetId, 'view')))
+        )
+      );
     }
 
-    function hasPerm(perm, sheetId) {
-      return signedIn()
-        && exists(userDoc(request.auth.uid))
-        && profile().data.permissions[sheetId][perm] == true;
+    function permTrue(sheetId, key) {
+      return (key in get(userDoc(request.auth.uid)).data.permissions[sheetId])
+        && get(userDoc(request.auth.uid)).data.permissions[sheetId][key] == true;
     }
 
     /* sheetId may be 'page1' or 'page1_2026_12_P1' (grids doc ids) */
@@ -46,9 +56,16 @@ service cloud.firestore {
 
     /* ---------- system (bootstrap flag) ---------- */
 
-    match /system/{docId} {
+    match /system/status {
       allow read: if true;
-      allow write: if isAdmin();
+      /* Admins can always write; a signed-in user may set hasAdmin=true
+       * only when no admin exists yet (first-run bootstrap). */
+      allow write: if isAdmin()
+        || (
+          signedIn()
+          && !(exists(/databases/$(database)/documents/system/status)
+               && get(/databases/$(database)/documents/system/status).data.hasAdmin == true)
+        );
     }
 
     /* ---------- users ---------- */
@@ -70,7 +87,7 @@ service cloud.firestore {
     /* ---------- reports ---------- */
 
     match /reports/{reportId} {
-      allow read: if signedIn() && hasPerm('search', basePage(resource.data.sheetId));
+      allow read: if isAdmin() || (signedIn() && hasPerm('search', basePage(resource.data.sheetId)));
       allow create: if signedIn();
       allow delete: if signedIn() && (request.auth.uid == resource.data.uid || isAdmin());
     }

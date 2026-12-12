@@ -106,7 +106,7 @@ const Cloud = (() => {
     const d = db();
     if (!d) return null;
     try {
-      const snap = await d.collection('grids').doc(`${sheetId}_${periodKey}`).get();
+      const snap = await d.collection('grids').doc(docId(periodKey)).get();
       return snap.exists ? { id: snap.id, ...snap.data() } : null;
     } catch (e) {
       return null;
@@ -117,8 +117,8 @@ const Cloud = (() => {
     const d = db();
     if (!d) return false;
     try {
-      await d.collection('grids').doc(`${sheetId}_${periodKey}`).set({
-        sheetId,
+      await d.collection('grids').doc(docId(periodKey)).set({
+        sheetId: sheetIdOf(periodKey),
         periodKey,
         cells: data.cells || data,
         _meta: data._meta || {},
@@ -128,6 +128,16 @@ const Cloud = (() => {
     } catch (e) {
       return false;
     }
+  }
+
+  /* periodKey already includes the sheet prefix (page1_2026_12_P1).
+   * If a caller passes the sheetId separately, never double-prefix. */
+  function docId(periodKey) {
+    return String(periodKey);
+  }
+
+  function sheetIdOf(periodKey) {
+    return String(periodKey).split('_')[0];
   }
 
   /* ---------------- reports ---------------- */
