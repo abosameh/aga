@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="description" content="جدول تفريغ وجبات العاملين — مستشفى أجا النموذجي">
+<title>جدول تفريغ وجبات العاملين — نظام إدارة الوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sheet.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
+      <div>
+        <div class="org-name">مستشفى أجا النموذجي</div>
+        <div class="org-sub">وزارة الصحة والسكان — قسم التغذية</div>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html">🏠 الرئيسية</a>
+      <a href="page1.html">👥 العاملين</a>
+      <a href="page2.html">🩺 الكلى والوحدات</a>
+      <a href="page3.html">🏥 المجاني</a>
+      <a href="page4.html">💳 التأمين</a>
+      <a href="page5.html">📋 النفقة</a>
+    </nav>
+  </div>
+
+  <div class="header-top">
+    <div class="title" id="sheetTitle">جدول تفريغ وجبات العاملين</div>
+    <div class="sheet-subtitle" id="headerSubtitle">بيان فاتورة مستشفى أجا النموذجي عن الفترة: من ١ إلى ١٥</div>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="btn" data-action="save">💾 حفظ محلياً</button>
+    <button type="button" class="btn" data-action="load">📂 تحميل المحلي</button>
+    <button type="button" class="btn danger" data-action="clear">🗑️ مسح البيانات</button>
+    <button type="button" class="btn" data-action="printSheet">🖨️ طباعة الجدول</button>
+    <select id="monthPicker" aria-label="الشهر"></select>
+    <span style="color:#666;font-size:12px;">/</span>
+    <select id="yearPicker" aria-label="السنة"></select>
+    <button type="button" class="btn" data-action="applyPeriod1">من ١ إلى ١٥</button>
+    <button type="button" class="btn" data-action="applyPeriod2">من ١٦ إلى نهاية الشهر</button>
+    <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
+  </div>
+
+  <div class="grid-container" id="grid"></div>
+  <div class="hint">انقر مرتين على أي خلية لتعديلها — استخدم Tab أو + للانتقال بين الخلايا</div>
+
+  <section class="report" id="report">
+    <div class="report-header">
+      <h3>📊 تقرير تفصيلي — جدول تفريغ وجبات العاملين</h3>
+      <div class="report-controls">
+        <input type="search" id="reportSearch" placeholder="🔍 ابحث في التقرير...">
+        <button type="button" class="btn primary" data-action="exportCsv">⬇️ تصدير CSV</button>
+        <button type="button" class="btn" data-action="printReport">🖨️ طباعة التقرير</button>
+      </div>
+    </div>
+    <div class="report-body">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num" style="width:6%">م</th>
+            <th class="col-name" style="width:46%">البيان</th>
+            <th style="width:14%">الكمية</th>
+            <th style="width:14%">السعر</th>
+            <th style="width:18%">الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" class="tf-label">إجمالي التقرير</td>
+            <td id="reportGrandQty">0</td>
+            <td>—</td>
+            <td id="reportGrandVal" class="tf-value">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة © <span id="currentYear"></span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث
+    </div>
+    <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/sheet-engine.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => SheetApp.init('page1'));
+</script>
+</body>
+</html>

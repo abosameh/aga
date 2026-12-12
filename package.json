@@ -1,0 +1,35 @@
+{
+  "name": "aga-meal-system",
+  "productName": "نظام إدارة الوجبات — مستشفى أجا",
+  "version": "1.0.0",
+  "description": "نظام إدارة وتفريغ وجبات المرضى والعاملين بمستشفى أجا النموذجي",
+  "main": "electron/main.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "build": "npm run generate && electron-builder",
+    "generate": "node scripts/generate-pages.js",
+    "test:config": "node scripts/test-config.js"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "eg.gov.aga.meal-system",
+    "productName": "نظام إدارة الوجبات",
+    "files": [
+      "index.html",
+      "page*.html",
+      "css/**/*",
+      "js/**/*",
+      "logo.png",
+      "electron/**/*"
+    ],
+    "win": { "target": "nsis" },
+    "linux": { "target": "AppImage", "category": "Office" },
+    "mac": { "target": "dmg" }
+  }
+}

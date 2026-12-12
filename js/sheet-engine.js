@@ -1,0 +1,657 @@
+/* ============================================================
+ * sheet-engine.js — Config-driven meal sheet renderer
+ * ============================================================
+ * Builds a spreadsheet-like grid from SHEETS config, wires up
+ * editing/totals/report aggregation, and delegates persistence
+ * to Storage. One engine serves all five pages — each page
+ * loads the same engine with its own sheet id.
+ *
+ * The engine exposes a single global `SheetApp` instance for
+ * the current sheet, with the toolbar-facing actions:
+ *   build, save, load, clear, printSheet, printReport,
+ *   applyPeriod, nextPage
+ * ============================================================ */
+
+const SheetApp = (() => {
+  let sheet = null;
+  let grid, statusEl, titleEl, subtitleEl;
+  let monthPicker, yearPicker;
+  let currentPeriod = 1;
+  let dirty = false;
+
+  const colKeys = [];
+  const deptOffset = [];        // first data column index per dept
+  const deptColCount = [];      // spans
+  let totalCols = 0;
+  let reportRows = [];
+
+  /* ---------- initialization ---------- */
+
+  function init(sheetId) {
+    sheet = SHEETS.find(s => s.id === sheetId);
+    if (!sheet) throw new Error('Unknown sheet: ' + sheetId);
+
+    grid = document.getElementById('grid');
+    statusEl = document.getElementById('status');
+    titleEl = document.getElementById('sheetTitle');
+    subtitleEl = document.getElementById('headerSubtitle');
+
+    totalCols = sheet.depts.reduce((sum, d) => sum + d.span, 0);
+    colKeys.length = 0;
+    deptOffset.length = 0;
+    deptColCount.length = 0;
+    let offset = 0;
+    sheet.depts.forEach(d => {
+      deptOffset.push(offset);
+      deptColCount.push(d.span);
+      for (let i = 0; i < d.span; i++) colKeys.push(`C${offset + i + 1}`);
+      offset += d.span;
+    });
+
+    reportRows = resolveReports(sheetId);
+
+    const now = currentMonthYear();
+    monthPicker = document.getElementById('monthPicker');
+    yearPicker = document.getElementById('yearPicker');
+    const initial = {
+      month: APP_CONFIG.defaultMonth || now.month,
+      year: APP_CONFIG.defaultYear || now.year
+    };
+    populateSelect(monthPicker, Array.from({ length: 12 }, (_, i) => i + 1), initial.month);
+    populateSelect(yearPicker, Array.from({ length: 11 }, (_, i) => now.year - 5 + i), initial.year);
+
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    setStatusEl('جاهز');
+    buildGrid();
+    buildReportRows();
+    updateHeader();
+    bindToolbar();
+    wirePeriodSync();
+    return this;
+  }
+
+  /* Build the static report rows once; updateReport() then only
+   * refreshes cell values. */
+  function buildReportRows() {
+    const body = document.getElementById('reportBody');
+    if (!body || !reportRows.length) return;
+    body.innerHTML = '';
+    reportRows.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      if (i < 3 && /عمال غاز/.test(row.label)) tr.className = 'report-gas';
+      tr.innerHTML = `
+        <td class="report-num">${i + 1}</td>
+        <td class="report-name">${row.label}</td>
+        <td class="report-qty">0</td>
+        <td class="report-price">${row.price}</td>
+        <td class="report-total">0</td>`;
+      body.appendChild(tr);
+    });
+  }
+
+  /* Report definitions: pages may reference another page's
+   * report (page4/page5 reuse page3's). */
+  function resolveReports(sheetId) {
+    const def = REPORTS[sheetId];
+    if (typeof def === 'string') return resolveReports(def);
+    return def || [];
+  }
+
+  /* ---------- grid building ---------- */
+
+  function buildGrid() {
+    const table = document.createElement('table');
+    table.className = 'waffle';
+    table.setAttribute('aria-labelledby', 'sheetTitle');
+
+    const caption = document.createElement('caption');
+    caption.textContent = sheet.title;
+    caption.hidden = true;
+    table.appendChild(caption);
+
+    const colgroup = document.createElement('colgroup');
+    const dateCol = document.createElement('col');
+    dateCol.style.width = '60px';
+    colgroup.appendChild(dateCol);
+    sheet.depts.forEach((d, di) => {
+      for (let i = 0; i < d.span; i++) {
+        const col = document.createElement('col');
+        col.style.width = d.finalSum ? '88px' : '36px';
+        colgroup.appendChild(col);
+      }
+    });
+    table.appendChild(colgroup);
+
+    /* Header: dept row (with colspan) + shift row */
+    const thead = document.createElement('thead');
+    const deptRow = document.createElement('tr');
+    const dateHead = document.createElement('th');
+    dateHead.className = 'th-date';
+    dateHead.textContent = 'التاريخ';
+    dateHead.rowSpan = 2;
+    deptRow.appendChild(dateHead);
+
+    sheet.depts.forEach(d => {
+      const th = document.createElement('th');
+      th.colSpan = d.span;
+      th.className = d.finalSum ? 'th-dept th-dept-final' : 'th-dept';
+      th.textContent = d.name;
+      deptRow.appendChild(th);
+    });
+    thead.appendChild(deptRow);
+
+    if (sheet.shifts) {
+      const shiftRow = document.createElement('tr');
+      if (sheet.shifts.flat) {
+        /* page2-style: one row, one label per column */
+        sheet.shifts.labels.forEach(label => {
+          const th = document.createElement('th');
+          th.className = 'th-shift';
+          th.textContent = label;
+          shiftRow.appendChild(th);
+        });
+      } else {
+        /* page3-5-style: labels repeat under each department */
+        sheet.depts.forEach(d => {
+          sheet.shifts.labels.forEach(label => {
+            const th = document.createElement('th');
+            th.className = 'th-shift';
+            th.textContent = label;
+            shiftRow.appendChild(th);
+          });
+        });
+      }
+      thead.appendChild(shiftRow);
+    }
+    table.appendChild(thead);
+
+    /* Body: data rows, then totals / price / grand-total rows */
+    const tbody = document.createElement('tbody');
+    const ROWS = sheet.rows;
+    for (let r = 1; r <= ROWS; r++) {
+      const isTotal = r === ROWS - 2;
+      const isPrice = r === ROWS - 1;
+      const isFinal = r === ROWS;
+      const tr = document.createElement('tr');
+      if (isTotal || isFinal) tr.className = 'total-row';
+      if (isPrice) tr.className = 'price-row';
+
+      const dateCell = document.createElement('td');
+      dateCell.contentEditable = !isTotal && !isFinal;
+      dateCell.spellcheck = false;
+      dateCell.textContent = isTotal ? 'الإجمالي' : isPrice ? 'السعر' : isFinal ? 'المجموع' : '';
+      if (isTotal || isFinal) { dateCell.style.fontWeight = 'bold'; dateCell.style.background = '#b4c6e7'; }
+      tr.appendChild(dateCell);
+
+      for (let c = 0; c < totalCols; c++) {
+        const td = document.createElement('td');
+        td.contentEditable = !isTotal && !isFinal;
+        td.spellcheck = false;
+        td.setAttribute('aria-label', `الصف ${r}، عمود ${colKeys[c]}`);
+
+        const isFinalCol = sheet.depts.some(d => d.finalSum) && c === totalCols - 1;
+        if (isFinalCol) {
+          td.contentEditable = false;
+          td.style.background = '#e3f2fd';
+          td.style.fontWeight = 'bold';
+        }
+        if (isPrice && !isFinalCol) {
+          td.textContent = sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '';
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    grid.replaceChildren(table);
+
+    table.querySelectorAll('td[contenteditable]').forEach(td => {
+      td.addEventListener('dblclick', () => {
+        td.focus();
+        const sel = window.getSelection();
+        if (sel) sel.selectAllChildren(td);
+      });
+      td.addEventListener('input', () => {
+        dirty = true;
+        setStatusEl('تم التعديل — لم يتم الحفظ بعد');
+        calculateTotals();
+      });
+      td.addEventListener('keydown', e => {
+        if (e.key === 'Tab' || e.key === '+') {
+          e.preventDefault();
+          const cells = Array.from(grid.querySelectorAll('td[contenteditable]'));
+          const next = cells[cells.indexOf(td) + 1];
+          if (next) { next.focus(); const s = window.getSelection(); if (s) s.selectAllChildren(next); }
+        }
+      });
+    });
+    calculateTotals();
+  }
+
+  /* ---------- totals & reports ---------- */
+
+  function calculateTotals() {
+    const rows = grid.querySelectorAll('tbody tr');
+    const ROWS = sheet.rows;
+    const totalRow = rows[ROWS - 3];
+    const priceRow = rows[ROWS - 2];
+    const finalRow = rows[ROWS - 1];
+    if (!totalRow) return;
+    const finalSumCol = totalCols - 1;
+
+    for (let c = 0; c < totalCols; c++) {
+      const tdTotal = totalRow.children[c + 1];
+      const tdPrice = priceRow.children[c + 1];
+      const tdFinal = finalRow.children[c + 1];
+      if (!tdTotal || !tdPrice || !tdFinal) continue;
+      let sum = 0;
+      for (let r = 0; r < ROWS - 3; r++) sum += toNum(rows[r].children[c + 1]?.textContent);
+      tdTotal.textContent = sum ? fmt(sum) : '';
+      tdFinal.textContent = tdTotal.textContent ? fmt(toNum(tdTotal.textContent) * toNum(tdPrice.textContent)) : '';
+    }
+
+    /* Grand total into the final-sum column (if present) */
+    const finalCell = finalRow.children[finalSumCol + 1];
+    if (finalCell && sheet.depts.some(d => d.finalSum)) {
+      let grand = 0;
+      for (let c = 0; c < totalCols - 1; c++) grand += toNum(finalRow.children[c + 1]?.textContent);
+      finalCell.textContent = grand ? fmt(grand) : '';
+    }
+
+    updateReport();
+  }
+
+  /** Sum a list of (dept, shift) pairs from the totals row. */
+  function sumPairs(pairs) {
+    const rows = grid.querySelectorAll('tbody tr');
+    const totalRow = rows[sheet.rows - 3];
+    if (!totalRow) return 0;
+    const shiftIndex = { shift1: 0, shift2: 1, shift3: 2, breakfast: 0, lunch: 1, dinner: 2 };
+    let total = 0;
+    pairs.forEach(({ dept, shift }) => {
+      const di = sheet.depts.findIndex(d => d.name === dept);
+      if (di < 0) return;
+      const col = deptOffset[di] + (shiftIndex[shift] ?? 0);
+      total += toNum(totalRow.children[col + 1]?.textContent);
+    });
+    return total;
+  }
+
+  function updateReport() {
+    const body = document.getElementById('reportBody');
+    if (!body || !reportRows.length) return;
+    let grandQty = 0, grandTotal = 0;
+    reportRows.forEach((row, i) => {
+      const qty = sumPairs(row.pairs);
+      const total = qty * row.price;
+      grandQty += qty;
+      grandTotal += total;
+      const tr = body.children[i];
+      if (!tr) return;
+      setCell(tr, 1, row.label);
+      setCell(tr, 2, qty);
+      setCell(tr, 3, row.price);
+      setCell(tr, 4, total);
+    });
+    setText('reportGrandQty', grandQty);
+    setText('reportGrandVal', grandTotal);
+  }
+
+  function setCell(row, index, value) {
+    const cell = row.children[index];
+    if (cell) cell.textContent = value;
+  }
+
+  /* ---------- header / period ---------- */
+
+  function updateHeader() {
+    if (!titleEl) return;
+    titleEl.textContent = `${sheet.title} — ${periodRangeLabel(getYear(), getMonth(), currentPeriod)}`;
+    document.title = titleEl.textContent;
+    if (subtitleEl) {
+      subtitleEl.textContent = `بيان فاتورة ${APP_CONFIG.hospitalName} عن الفترة: ${currentPeriod === 1 ? 'من ١ إلى ١٥' : 'من ١٦ إلى نهاية الشهر'}`;
+    }
+  }
+
+  function getMonth() { return Number(monthPicker.value); }
+  function getYear() { return Number(yearPicker.value); }
+  function periodKey() { return buildPeriodKey(sheet.id, getYear(), getMonth(), currentPeriod); }
+
+  function wirePeriodSync() {
+    [monthPicker, yearPicker].forEach(select => {
+      select.addEventListener('change', () => {
+        currentPeriod = detectPeriodFromDates();
+        updateHeader();
+        setStatusEl(`الفترة الحالية: ${currentPeriod} — ${periodKey()}`);
+      });
+    });
+  }
+
+  function detectPeriodFromDates() {
+    const firstDateCell = grid.querySelector('tbody tr td:first-child');
+    const text = firstDateCell ? normalizeDigits(firstDateCell.textContent.trim()) : '';
+    const m = text.match(/^(\d{1,2})\//);
+    return m ? (Number(m[1]) <= 15 ? 1 : 2) : currentPeriod;
+  }
+
+  /* ---------- serialization ---------- */
+
+  function serialize() {
+    const data = {};
+    const ROWS = sheet.rows;
+    const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
+    grid.querySelectorAll('tbody tr').forEach((row, ri) => {
+      if (ri === ROWS - 3 || ri === ROWS - 1) return;
+      data[`date${ri + 1}`] = row.children[0].textContent.trim();
+      for (let c = 0; c < totalCols; c++) {
+        if (c === finalSumCol) continue;
+        const value = row.children[c + 1].textContent.trim();
+        if (value) data[`${colKeys[c]}${ri + 1}`] = value;
+      }
+    });
+    const priceRow = grid.querySelectorAll('tbody tr')[ROWS - 2];
+    if (priceRow) {
+      data.price = [];
+      for (let c = 0; c < totalCols; c++) {
+        if (c === finalSumCol) { data.price.push(''); continue; }
+        data.price.push(priceRow.children[c + 1]?.textContent.trim() || '');
+      }
+    }
+    return data;
+  }
+
+  function applyData(data) {
+    const ROWS = sheet.rows;
+    const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
+    grid.querySelectorAll('tbody tr').forEach((row, ri) => {
+      if (ri === ROWS - 3 || ri === ROWS - 1) return;
+      row.children[0].textContent = data[`date${ri + 1}`] || '';
+      for (let c = 0; c < totalCols; c++) {
+        if (c === finalSumCol) continue;
+        let value = data[`${colKeys[c]}${ri + 1}`];
+        if (value === undefined) value = data[`${String.fromCharCode(65 + c)}${ri + 1}`] || ''; // legacy A..Z
+        row.children[c + 1].textContent = value;
+      }
+    });
+    const priceRow = grid.querySelectorAll('tbody tr')[ROWS - 2];
+    if (priceRow) {
+      if (Array.isArray(data.price)) {
+        for (let c = 0; c < totalCols; c++) {
+          if (c === finalSumCol) continue;
+          priceRow.children[c + 1].textContent = data.price[c] || '';
+        }
+      }
+      for (let c = 0; c < totalCols; c++) {
+        if (c === finalSumCol) continue;
+        if ((priceRow.children[c + 1]?.textContent || '').trim() === '' && sheet.prices && sheet.prices[c] !== undefined) {
+          priceRow.children[c + 1].textContent = String(sheet.prices[c]);
+        }
+      }
+    }
+    calculateTotals();
+    currentPeriod = detectPeriodFromDates();
+    updateHeader();
+  }
+
+  /* ---------- record CRUD (grid management) ---------- */
+
+  function save() {
+    const data = serialize();
+    const key = periodKey();
+    Storage.saveRecord(sheet.id, key, { cells: data, _meta: { period: currentPeriod, month: getMonth(), year: getYear() } });
+    dirty = false;
+    setStatusEl(`✅ تم الحفظ محلياً للفترة ${key}`);
+  }
+
+  function load() {
+    const key = periodKey();
+    const record = Storage.getRecord(sheet.id, key);
+    if (!record) {
+      setStatusEl(`⚠️ لا توجد بيانات محفوظة لهذه الفترة: ${key}`);
+      return;
+    }
+    applyData(record.cells || record);
+    setStatusEl(`✅ تم التحميل محلياً للفترة ${key}`);
+  }
+
+  function clear() {
+    if (!confirm('هل تريد مسح جميع البيانات؟')) return;
+    const ROWS = sheet.rows;
+    grid.querySelectorAll('tbody tr').forEach((row, ri) => {
+      if (ri === ROWS - 3 || ri === ROWS - 1) return;
+      row.children[0].textContent = '';
+      for (let c = 1; c <= totalCols; c++) {
+        if (c - 1 === totalCols - 1 && sheet.depts.some(d => d.finalSum)) continue;
+        row.children[c].textContent = '';
+      }
+    });
+    const priceRow = grid.querySelectorAll('tbody tr')[ROWS - 2];
+    if (priceRow) {
+      priceRow.children[0].textContent = 'السعر';
+      for (let c = 0; c < totalCols; c++) {
+        if (sheet.depts.some(d => d.finalSum) && c === totalCols - 1) continue;
+        priceRow.children[c + 1].textContent = sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '';
+      }
+    }
+    calculateTotals();
+    setStatusEl('تم المسح');
+  }
+
+  function applyPeriod(period) {
+    const year = getYear(), month = getMonth();
+    if (!month || !year) { setStatusEl('يرجى اختيار الشهر والسنة أولاً'); return; }
+    const start = period === 1 ? 1 : 16;
+    const end = period === 1 ? 15 : daysInMonth(year, month);
+    const rows = grid.querySelectorAll('tbody tr');
+    let count = 0;
+    rows.forEach((tr, ri) => {
+      if (ri >= sheet.rows - 3) return;
+      const day = start + ri;
+      if (day <= end) { tr.children[0].textContent = `${day}/${month}/${year}`; count++; }
+      else tr.children[0].textContent = '';
+    });
+    currentPeriod = period;
+    updateHeader();
+    setStatusEl(`تم تطبيق التاريخ على ${count} صف — ${periodKey()}`);
+  }
+
+  /* ---------- reports (search + export) ---------- */
+
+  function searchReport(query) {
+    query = String(query || '').trim();
+    const rows = document.querySelectorAll('#reportBody tr');
+    let matched = 0;
+    rows.forEach(tr => {
+      const label = tr.children[1]?.textContent || '';
+      const show = !query || label.includes(query);
+      tr.style.display = show ? '' : 'none';
+      if (show) matched++;
+    });
+    setStatusEl(query ? `نتائج البحث: ${matched}` : 'جاهز');
+    return matched;
+  }
+
+  function exportCsv() {
+    const rows = [];
+    rows.push(['#', 'البيان', 'الكمية', 'السعر', 'الإجمالي']);
+    reportRows.forEach((r, i) => {
+      const qty = sumPairs(r.pairs);
+      rows.push([i + 1, r.label, qty, r.price, qty * r.price]);
+    });
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${sheet.id}_${periodKey()}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatusEl('✅ تم تصدير CSV');
+  }
+
+  /* ---------- printing ---------- */
+
+  function printSheet() {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة الجدول</title>
+<style>
+  @page { size: A4 landscape; margin: 6mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 6pt; }
+  .header-top { text-align: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 2px solid #1565c0; }
+  .header-top .org-name { font-size: 12pt; font-weight: 800; color: #0d47a1; }
+  .header-top .sheet-subtitle { font-size: 9pt; color: #334155; font-weight: 600; margin-top: 2px; }
+  h2 { text-align: center; font-size: 9pt; margin: 2px 0 4px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; page-break-inside: avoid; }
+  th, td { border: 1px solid #444; padding: 0 1px; text-align: center; font-size: 6pt; height: 14px; line-height: 1.1; overflow: hidden; }
+  th { background: #eef3f8; font-weight: bold; }
+  .dept { background: #1565c0 !important; color: #fff !important; font-size: 7pt !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 2px 1px; }
+  .dept-final { background: #0d47a1 !important; }
+  .report { margin-top: 6px; border: 1px solid #1565c0; border-radius: 4px; overflow: hidden; page-break-inside: avoid; }
+  .report h3 { margin: 0; padding: 3px 8px; background: #1565c0; color: #fff; font-size: 8pt; text-align: center; }
+  .report table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .report th, .report td { border: 1px solid #999; padding: 2px 4px; text-align: center; }
+  .report th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  .report td.report-name { text-align: right; font-weight: bold; }
+  .report td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  .report .report-note { padding: 3px 8px; font-size: 7pt; text-align: center; background: #f7f9fc; }
+  .footer { margin-top: 5px; padding: 4px 0; font-size: 7pt; border-top: 1px solid #1565c0; text-align: center; color: #000; line-height: 1.3; }
+  .footer .footer-brand { font-weight: bold; color: #0d47a1; font-size: 7.5pt; }
+  .footer .footer-copy { font-size: 6.5pt; color: #333; margin-top: 1px; }
+</style></head><body></body></html>`);
+
+    const header = w.document.createElement('div');
+    header.className = 'header-top';
+    header.innerHTML = `<div class="org-name">${APP_CONFIG.hospitalName}</div><div class="sheet-subtitle">${subtitleEl ? subtitleEl.textContent : ''}</div>`;
+    w.document.body.appendChild(header);
+
+    const title = w.document.createElement('h2');
+    title.textContent = titleEl ? titleEl.textContent : sheet.title;
+    w.document.body.appendChild(title);
+
+    const copy = grid.querySelector('table').cloneNode(true);
+    copy.querySelectorAll('[contenteditable]').forEach(cell => cell.removeAttribute('contenteditable'));
+    w.document.body.appendChild(copy);
+
+    const report = document.getElementById('report');
+    if (report) w.document.body.appendChild(report.cloneNode(true));
+
+    const footer = document.createElement('div');
+    footer.className = 'footer';
+    footer.innerHTML = `<div class="footer-brand">${APP_CONFIG.hospitalName} — ${APP_CONFIG.ministryName}</div>
+      <div>جميع الحقوق محفوظة © ${new Date().getFullYear()} | تم التطوير بواسطة ${APP_CONFIG.developer}</div>
+      <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>`;
+    w.document.body.appendChild(footer);
+
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
+  function printReport() {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة التقرير</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  .head { text-align: center; margin-bottom: 10px; }
+  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  .head .sub { font-size: 10pt; color: #334155; margin-top: 4px; }
+  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  td.name { text-align: right; font-weight: bold; }
+  td.total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  .signatures div { font-size: 10pt; }
+  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
+</style></head><body></body></html>`);
+
+    const head = w.document.createElement('div');
+    head.className = 'head';
+    head.innerHTML = `<div class="org-name">${APP_CONFIG.hospitalName}</div><div class="sub">${APP_CONFIG.ministryName} — قسم التغذية</div>`;
+    w.document.body.appendChild(head);
+
+    const h2 = w.document.createElement('h2');
+    h2.textContent = `تقرير ${sheet.title} — ${periodRangeLabel(getYear(), getMonth(), currentPeriod)}`;
+    w.document.body.appendChild(h2);
+
+    const table = w.document.createElement('table');
+    const thead = w.document.createElement('thead');
+    thead.innerHTML = '<tr><th>م</th><th class="name">البيان</th><th>الكمية</th><th>السعر</th><th class="total">الإجمالي</th></tr>';
+    table.appendChild(thead);
+    const tbody = w.document.createElement('tbody');
+    reportRows.forEach((r, i) => {
+      const qty = sumPairs(r.pairs);
+      const tr = w.document.createElement('tr');
+      tr.innerHTML = `<td>${i + 1}</td><td class="name">${r.label}</td><td>${qty}</td><td>${r.price}</td><td class="total">${qty * r.price}</td>`;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    const tfoot = w.document.createElement('tfoot');
+    tfoot.innerHTML = `<tr><td colspan="4">إجمالي التقرير</td><td id="grand">${toNum(document.getElementById('reportGrandVal')?.textContent || 0)}</td></tr>`;
+    table.appendChild(tfoot);
+    w.document.body.appendChild(table);
+
+    const sigs = w.document.createElement('div');
+    sigs.className = 'signatures';
+    ['مسؤول التغذية', 'مراقب المخزون', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+      const d = w.document.createElement('div');
+      d.innerHTML = `<strong>${role}</strong>: ____________`;
+      sigs.appendChild(d);
+    });
+    w.document.body.appendChild(sigs);
+
+    const note = w.document.createElement('div');
+    note.className = 'note';
+    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
+    w.document.body.appendChild(note);
+
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
+  /* ---------- toolbar ---------- */
+
+  function bindToolbar() {
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const handlers = {
+          save, load, clear, printSheet, printReport, exportCsv,
+          applyPeriod1: () => applyPeriod(1),
+          applyPeriod2: () => applyPeriod(2)
+        };
+        if (handlers[action]) handlers[action]();
+      });
+    });
+    const searchInput = document.getElementById('reportSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', e => searchReport(e.target.value));
+    }
+  }
+
+  function setStatusEl(message) {
+    if (statusEl) statusEl.textContent = message;
+  }
+
+  /* ---------- public API ---------- */
+
+  return {
+    init,
+    save, load, clear,
+    applyPeriod,
+    searchReport, exportCsv,
+    printSheet, printReport,
+    get periodKey() { return periodKey(); },
+    get sheet() { return sheet; }
+  };
+})();

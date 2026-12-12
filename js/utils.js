@@ -1,0 +1,73 @@
+/* ============================================================
+ * utils.js — Shared helpers (formatting, math, DOM, storage keys)
+ * ============================================================ */
+
+/** Parse a cell value into a number; garbage → 0. */
+function toNum(value) {
+  const n = parseFloat(String(value).replace(/[^0-9.\-]/g, ''));
+  return Number.isNaN(n) ? 0 : n;
+}
+
+/** Format a number, dropping trailing zeros. */
+function fmt(n) {
+  return Number.isFinite(n) ? (Math.round(n * 100) / 100).toString() : '0';
+}
+
+/** Normalize Arabic-Indic digits (٠١٢…) to Latin digits. */
+function normalizeDigits(text) {
+  return String(text)
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
+
+/** Build a storage key like: page1_2026_12_P1 */
+function buildPeriodKey(sheetId, year, month, period) {
+  return `${sheetId}_${year}_${String(month).padStart(2, '0')}_P${period}`;
+}
+
+/** Current local date as { year, month }. */
+function currentMonthYear() {
+  const now = new Date();
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1
+  };
+}
+
+/** Fill a <select> with months or years. Returns nothing. */
+function populateSelect(select, options, selected) {
+  select.innerHTML = '';
+  options.forEach(value => {
+    const option = document.createElement('option');
+    option.value = String(value);
+    option.textContent = String(value).padStart(2, '0');
+    if (String(value) === String(selected)) option.selected = true;
+    select.appendChild(option);
+  });
+}
+
+/** Set text on an element if it exists. */
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+/** Show a transient status message. */
+function showStatus(message, kind) {
+  const el = document.getElementById('status');
+  if (!el) return;
+  el.textContent = message;
+  el.className = 'status' + (kind ? ' status-' + kind : '');
+}
+
+/** Day count of a given month/year. */
+function daysInMonth(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+/** Date range label for a period. */
+function periodRangeLabel(year, month, period) {
+  const start = period === 1 ? 1 : 16;
+  const end = period === 1 ? 15 : daysInMonth(year, month);
+  return `من ${start}/${month}/${year} إلى ${end}/${month}/${year}`;
+}
