@@ -198,7 +198,7 @@ const SHEETS = [
 const REPORTS = {
   page1: [
     { label: 'فطار 24 ساعة — عمال غاز', price: 55, pairs: [{ dept: 'عمال غاز', shift: 'shift1' }] },
-    { label: 'غداء 24 ساعة — عمال غاز', price: 105, pairs: [{ dept: 'عمال غاز', shift: 'shift2' }] },
+    { label: 'غداء 24 ساعة — عمال غاز', price: 115, pairs: [{ dept: 'عمال غاز', shift: 'shift2' }] },
     { label: 'عشاء 24 ساعة — عمال غاز', price: 55, pairs: [{ dept: 'عمال غاز', shift: 'shift3' }] },
     { label: 'فطار أطباء + تمريض + عمال', price: 140, pairs: [{ dept: 'أطباء', shift: 'shift1' }, { dept: 'تمريض', shift: 'shift1' }, { dept: 'عمال', shift: 'shift1' }] },
     { label: 'عشاء أطباء + تمريض + عمال', price: 105, pairs: [{ dept: 'أطباء', shift: 'shift2' }, { dept: 'تمريض', shift: 'shift2' }, { dept: 'عمال', shift: 'shift2' }] },
