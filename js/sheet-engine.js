@@ -476,7 +476,7 @@ const SheetApp = (() => {
 
     const title = w.document.createElement('div');
     title.className = 'title';
-    title.textContent = 'بيان بإجمالي عدد الوجبات غسيل لمرضى و أسعارها';
+    title.textContent = 'بيان بإجمالي عدد الوجبات لمرضى المجاني و أسعارها';
     w.document.body.appendChild(title);
 
     const period = w.document.createElement('div');
