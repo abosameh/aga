@@ -6,6 +6,9 @@
 <title>مستشفى أجا النموذجي — نظام إدارة الوجبات</title>
 <meta name="description" content="نظام متكامل لإدارة وتفريغ وجبات المرضى والعاملين بمستشفى أجا النموذجي">
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -20,7 +23,7 @@
       <img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'">
       <span>مستشفى أجا النموذجي</span>
     </div>
-    <button class="mobile-menu-btn" onclick="toggleMenu()" aria-label="فتح القائمة">☰</button>
+    <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
     <nav>
       <ul class="nav-list" id="navList">
         <li><a href="#home" class="active">الرئيسية</a></li>
@@ -47,44 +50,7 @@
 <section id="services" class="section">
   <div class="container">
     <h2 class="section-title">الجداول المتاحة</h2>
-    <div class="services-grid">
-
-      <div class="service-card">
-        <div class="service-icon">👥</div>
-        <h3>وجبات العاملين</h3>
-        <p>جدول تفريغ وجبات العاملين بالأقسام المختلفة.</p>
-        <a href="page1.html" class="btn btn-outline">فتح الجدول</a>
-      </div>
-
-      <div class="service-card">
-        <div class="service-icon">🩺</div>
-        <h3>الكلى والوحدات</h3>
-        <p>جدول تفريغ وجبات مرضى الكلى والوحدات الصحية.</p>
-        <a href="page2.html" class="btn btn-outline">فتح الجدول</a>
-      </div>
-
-      <div class="service-card">
-        <div class="service-icon">🏥</div>
-        <h3>المرضى المجاني</h3>
-        <p>جدول تفريغ وجبات المرضى المجاني.</p>
-        <a href="page3.html" class="btn btn-outline">فتح الجدول</a>
-      </div>
-
-      <div class="service-card">
-        <div class="service-icon">💳</div>
-        <h3>مرضى التأمين</h3>
-        <p>جدول تفريغ وجبات مرضى التأمين الصحي.</p>
-        <a href="page4.html" class="btn btn-outline">فتح الجدول</a>
-      </div>
-
-      <div class="service-card">
-        <div class="service-icon">📋</div>
-        <h3>مرضى النفقة</h3>
-        <p>جدول تفريغ وجبات مرضى النفقة.</p>
-        <a href="page5.html" class="btn btn-outline">فتح الجدول</a>
-      </div>
-
-    </div>
+    <div class="services-grid" id="servicesGrid"></div>
   </div>
 </section>
 
@@ -154,6 +120,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
@@ -183,6 +150,18 @@ AppBootstrap.init(async () => {
     authArea.innerHTML = `<a href="auth.html">تسجيل الدخول</a>`;
   }
 
+  /* Build service cards from config (single source of truth) */
+  const servicesGrid = document.getElementById('servicesGrid');
+  if (servicesGrid && typeof SHEETS !== 'undefined') {
+    servicesGrid.innerHTML = SHEETS.map(s => `
+      <div class="service-card">
+        <div class="service-icon">${s.icon || '📋'}</div>
+        <h3>${(s.title || '').replace('جدول تفريغ وجبات', 'وجبات')}</h3>
+        <p>${s.desc || ''}</p>
+        <a href="${s.file}" class="btn btn-outline">فتح الجدول</a>
+      </div>`).join('');
+  }
+
   /* Gate service cards by permission */
   document.querySelectorAll('.service-card').forEach(card => {
     const file = card.querySelector('a.btn')?.getAttribute('href');
@@ -206,14 +185,6 @@ AppBootstrap.init(async () => {
   /* Hub-page code */
   document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-/* Mobile menu */
-function toggleMenu() {
-  document.getElementById('navList').classList.toggle('active');
-}
-document.querySelectorAll('.nav-list a').forEach(link => {
-  link.addEventListener('click', () => document.getElementById('navList').classList.remove('active'));
-});
-
 /* Active link highlighting on scroll */
 window.addEventListener('scroll', () => {
   let current = '';
@@ -225,8 +196,8 @@ window.addEventListener('scroll', () => {
   });
 });
 
-/* Client-side form validation */
-document.getElementById('contactForm').addEventListener('submit', function (e) {
+/* Contact form: validate, then save to Firestore (fallback to email) */
+document.getElementById('contactForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   let isValid = true;
   document.querySelectorAll('.error').forEach(el => el.textContent = '');
@@ -243,10 +214,21 @@ document.getElementById('contactForm').addEventListener('submit', function (e) {
   const message = document.getElementById('message').value.trim();
   if (!message) { document.getElementById('messageError').textContent = 'الرسالة مطلوبة'; isValid = false; }
 
-  if (isValid) {
-    document.getElementById('formSuccess').style.display = 'block';
+  if (!isValid) return;
+
+  const btn = this.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  const ok = await Cloud.saveMessage({ name, email, message });
+  if (btn) btn.disabled = false;
+
+  if (ok) {
+    const s = document.getElementById('formSuccess');
+    s.textContent = 'تم إرسال رسالتك بنجاح! شكراً لتواصلك.';
+    s.style.display = 'block';
     this.reset();
-    setTimeout(() => document.getElementById('formSuccess').style.display = 'none', 5000);
+    setTimeout(() => { s.style.display = 'none'; }, 5000);
+  } else {
+    document.getElementById('messageError').textContent = 'تعذر الإرسال حالياً — راسلنا على abosameheltholth@gmail.com';
   }
 });
 });

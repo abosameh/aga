@@ -12,7 +12,20 @@ const FirebaseInit = (() => {
     if (!isConfigured()) return null;
     if (app) return app;
     app = firebase.initializeApp(FIREBASE_CONFIG);
+    initAppCheck(app);
     return app;
+  }
+
+  /* App Check (optional) — enabled only when a reCAPTCHA v3 key is set. */
+  function initAppCheck(targetApp) {
+    if (typeof APP_CHECK_SITE_KEY === 'undefined' || !APP_CHECK_SITE_KEY) return;
+    if (typeof firebase.appCheck !== 'function') return;
+    try {
+      firebase.initializeAppCheck(targetApp, {
+        provider: new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (_) { /* ignore */ }
   }
 
   function isConfigured() {

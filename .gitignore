@@ -1,3 +1,7 @@
 node_modules/
 .DS_Store
 *.log
+*.apk
+.firebase/
+firebase-debug.log
+*-debug.log

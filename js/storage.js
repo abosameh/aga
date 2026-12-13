@@ -72,28 +72,6 @@ const Storage = (() => {
         return true;
       }
       return false;
-    },
-
-    /* Legacy migration: copy old single-page localStorage
-     * (sheet_data, aga_page3_data …) into the new schema. */
-    migrateLegacy(mapping) {
-      Object.entries(mapping).forEach(([oldKey, sheetId]) => {
-        try {
-          const raw = localStorage.getItem(oldKey);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          Object.entries(parsed).forEach(([periodKey, cells]) => {
-            if (!allKeys(parsed).includes(periodKey)) return;
-            const id = periodKey.includes('_') ? periodKey : `${sheetId}_${periodKey}`;
-            this.saveRecord(sheetId, id, { cells, _meta: { migrated: true } });
-          });
-          localStorage.removeItem(oldKey);
-        } catch (_) { /* ignore */ }
-      });
     }
   };
 })();
-
-function allKeys(obj) {
-  return Object.keys(obj);
-}

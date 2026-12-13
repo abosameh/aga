@@ -7,6 +7,9 @@
 <meta name="description" content="جدول تفريغ وجبات مرضى النفقة — مستشفى أجا النموذجي">
 <title>جدول تفريغ وجبات مرضى النفقة — نظام إدارة الوجبات</title>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -19,19 +22,21 @@
     <div class="brand">
       <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
       <div>
-        <div class="org-name">مستشفى أجا النموذجي</div>
-        <div class="org-sub">وزارة الصحة والسكان — قسم التغذية</div>
+        <div class="org-name">وزارة الصحة والسكان</div>
+        <div class="org-name">مستشفى أجا النموذجي — قسم التغذية</div>
       </div>
     </div>
-    <nav class="nav-links">
+    <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks">
       <a href="index.html">🏠 الرئيسية</a>
       <a href="page1.html">👥 العاملين</a>
       <a href="page2.html">🩺 الكلى والوحدات</a>
       <a href="page3.html">🏥 المجاني</a>
       <a href="page4.html">💳 التأمين</a>
       <a href="page5.html">📋 النفقة</a>
-      <a href="admin.html">⚙️ لوحة المسؤول</a>
+      <a href="admin.html" id="adminLink">⚙️ لوحة المسؤول</a>
       <span id="userChip" class="user-chip"></span>
+      <button id="changePwdBtn" class="btn btn-sm" style="display:none;">🔑 كلمة المرور</button>
       <button id="logoutBtn" class="btn btn-sm" style="display:none;">تسجيل الخروج</button>
     </nav>
   </div>
@@ -120,6 +125,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/firebase-init.js"></script>

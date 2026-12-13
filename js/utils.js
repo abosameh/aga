@@ -2,9 +2,9 @@
  * utils.js — Shared helpers (formatting, math, DOM, storage keys)
  * ============================================================ */
 
-/** Parse a cell value into a number; garbage → 0. */
+/** Parse a cell value into a number; garbage → 0. Arabic-Indic digits are normalized. */
 function toNum(value) {
-  const n = parseFloat(String(value).replace(/[^0-9.\-]/g, ''));
+  const n = parseFloat(normalizeDigits(String(value)).replace(/[^0-9.\-]/g, ''));
   return Number.isNaN(n) ? 0 : n;
 }
 

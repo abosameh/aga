@@ -142,14 +142,36 @@ const Cloud = (() => {
 
   /* ---------------- reports ---------------- */
 
-  async function listReports() {
+  async function listReports(limit = 200) {
     const d = db();
     if (!d) return [];
     try {
-      const snap = await d.collection('reports').orderBy('createdAt', 'desc').get();
+      const snap = await d.collection('reports').orderBy('createdAt', 'desc').limit(limit).get();
       return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (e) {
       return [];
+    }
+  }
+
+  async function listMessages(limit = 200) {
+    const d = db();
+    if (!d) return [];
+    try {
+      const snap = await d.collection('messages').orderBy('createdAt', 'desc').limit(limit).get();
+      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function deleteMessage(id) {
+    const d = db();
+    if (!d) return false;
+    try {
+      await d.collection('messages').doc(id).delete();
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 
@@ -172,6 +194,24 @@ const Cloud = (() => {
     if (!d) return false;
     try {
       await d.collection('reports').doc(id).delete();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------------- messages (contact form) ---------------- */
+
+  async function saveMessage(payload) {
+    const d = db();
+    if (!d) return false;
+    try {
+      await d.collection('messages').add({
+        name: String(payload.name || '').slice(0, 120),
+        email: String(payload.email || '').slice(0, 160),
+        message: String(payload.message || '').slice(0, 2000),
+        createdAt: FirebaseInit.serverTimestamp()
+      });
       return true;
     } catch (e) {
       return false;
@@ -226,6 +266,7 @@ const Cloud = (() => {
     getCurrentUser, getUserDoc, listUsers, updateUser,
     getGrid, saveGrid, listGrids,
     listReports, saveReport, deleteReport,
+    saveMessage, listMessages, deleteMessage,
     needsBootstrap, completeBootstrap
   };
 })();

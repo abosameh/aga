@@ -37,6 +37,11 @@ const FIREBASE_CONFIG = {
   measurementId: 'G-TE0Y8DZENP'
 };
 
+/* Firebase App Check (optional) — reCAPTCHA v3 site key.
+ * Get one at https://console.firebase.google.com → App Check.
+ * Leave empty to disable App Check. */
+const APP_CHECK_SITE_KEY = '';
+
 /* ------------------------------------------------------------
  * Periods: the month splits into two halves.
  * Period 1 = days 1..15, Period 2 = days 16..end-of-month.

@@ -73,5 +73,21 @@ const Auth = (() => {
     return false;
   }
 
-  return { PERMISSIONS, guestUser, fullPerms, emptyPerms, currentProfile, can, sheetAccess, guardBootstrap };
+  /* Change the signed-in user's password (re-authenticate first). */
+  async function changePassword(currentPwd, newPwd) {
+    if (!FirebaseInit.isConfigured()) return { ok: false, error: 'الوضع المحلي — لا كلمات مرور' };
+    const a = FirebaseInit.auth();
+    const user = a && a.currentUser;
+    if (!user) return { ok: false, error: 'غير مسجل الدخول' };
+    try {
+      const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPwd);
+      await user.reauthenticateWithCredential(cred);
+      await user.updatePassword(newPwd);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e.code === 'auth/wrong-password' ? 'كلمة المرور الحالية غير صحيحة' : (e.message || 'فشل التغيير') };
+    }
+  }
+
+  return { PERMISSIONS, guestUser, fullPerms, emptyPerms, currentProfile, can, sheetAccess, guardBootstrap, changePassword };
 })();

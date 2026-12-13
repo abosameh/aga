@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة تحكم المسؤول — نظام إدارة الوجبات</title>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -80,6 +83,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   </div>
   <div>
     <a href="index.html">الرئيسية</a>
+    <button id="adminPwdBtn" onclick="admin.changeOwnPassword()">🔑 كلمة المرور</button>
     <button onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
   </div>
 </div>
@@ -87,6 +91,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
 <div style="max-width:1200px;margin:14px auto 0;padding:0 24px;display:flex;gap:10px;flex-wrap:wrap;">
   <button class="btn" id="showGridsBtn" onclick="admin.showSavedGrids()">🗂️ الجداول المحفوظة</button>
   <button class="btn" id="showReportsBtn" onclick="admin.showSavedReports()">📄 الفاتورات المحفوظة</button>
+  <button class="btn" id="showMessagesBtn" onclick="admin.showMessages()">📨 الرسائل</button>
   <span class="status" id="dataStatus" style="font-size:12px;color:#64748b;align-self:center;"></span>
 </div>
 
@@ -151,7 +156,9 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <script src="js/config.js"></script>
+<script src="js/utils.js"></script>
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/auth.js"></script>
@@ -164,6 +171,12 @@ const admin = (() => {
   let currentEditUid = null;
 
   const $ = id => document.getElementById(id);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+  }
 
   function showLoading(show) { $('loading').style.display = show ? 'flex' : 'none'; }
   function showMsg(text, type) {
@@ -293,11 +306,6 @@ const admin = (() => {
   const SHEET_TITLES = {};
   SHEETS.forEach(s => { SHEET_TITLES[s.id] = s.title; });
 
-  function toNum(value) {
-    const n = parseFloat(String(value).replace(/[^0-9.\-]/g, ''));
-    return Number.isNaN(n) ? 0 : n;
-  }
-
   function setDataStatus(text) {
     const el = $('dataStatus');
     if (el) el.textContent = text;
@@ -345,13 +353,13 @@ const admin = (() => {
       li.style.cursor = 'default';
       li.innerHTML = `
         <div>
-          <div class="user-name">${sheetTitle}</div>
-          <div class="user-meta">${g.periodKey || ''}${when ? ' • ' + when : ''}</div>
+          <div class="user-name">${esc(sheetTitle)}</div>
+          <div class="user-meta">${esc(g.periodKey || '')}${when ? ' • ' + esc(when) : ''}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button class="btn btn-sm" data-view="${g.id}">👁️ عرض</button>
-          <button class="btn btn-sm" data-dl="${g.id}">⬇️ تنزيل</button>
-          <button class="btn btn-sm btn-danger" data-del="${g.id}">🗑️</button>
+          <button class="btn btn-sm" data-view="${esc(g.id)}">👁️ عرض</button>
+          <button class="btn btn-sm" data-dl="${esc(g.id)}">⬇️ تنزيل</button>
+          <button class="btn btn-sm btn-danger" data-del="${esc(g.id)}">🗑️</button>
         </div>`;
       li.querySelector('[data-view]').onclick = () => viewGrid(g);
       li.querySelector('[data-dl]').onclick = () => downloadGrid(g);
@@ -375,14 +383,14 @@ const admin = (() => {
       li.style.cursor = 'default';
       li.innerHTML = `
         <div>
-          <div class="user-name">${r.sheetTitle || r.sheetId || ''}</div>
-          <div class="user-meta">${r.periodLabel || r.periodKey || ''}${r.userName ? ' • ' + r.userName : ''}${when ? ' • ' + when : ''}</div>
+          <div class="user-name">${esc(r.sheetTitle || r.sheetId || '')}</div>
+          <div class="user-meta">${esc(r.periodLabel || r.periodKey || '')}${r.userName ? ' • ' + esc(r.userName) : ''}${when ? ' • ' + esc(when) : ''}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <span style="font-weight:800;color:#0d47a1;background:#eaf2fb;border-radius:8px;padding:3px 10px;font-size:12px;">الإجمالي: ${r.grandTotal ?? 0}</span>
-          <button class="btn btn-sm" data-view="${r.id}">👁️ عرض</button>
-          <button class="btn btn-sm" data-dl="${r.id}">⬇️ تنزيل</button>
-          <button class="btn btn-sm btn-danger" data-del="${r.id}">🗑️</button>
+          <span style="font-weight:800;color:#0d47a1;background:#eaf2fb;border-radius:8px;padding:3px 10px;font-size:12px;">الإجمالي: ${esc(r.grandTotal ?? 0)}</span>
+          <button class="btn btn-sm" data-view="${esc(r.id)}">👁️ عرض</button>
+          <button class="btn btn-sm" data-dl="${esc(r.id)}">⬇️ تنزيل</button>
+          <button class="btn btn-sm btn-danger" data-del="${esc(r.id)}">🗑️</button>
         </div>`;
       li.querySelector('[data-view]').onclick = () => viewReport(r);
       li.querySelector('[data-dl]').onclick = () => downloadReport(r);
@@ -491,11 +499,14 @@ const admin = (() => {
     }
     table.appendChild(thead);
 
-    /* body */
+    /* body: data rows, then computed totals / price / final rows */
     const tbody = w.document.createElement('tbody');
     const rowsCount = sheet ? sheet.rows : 19;
     const colsCount = sheet ? sheet.depts.reduce((s, d) => s + d.span, 0) : 0;
-    for (let r = 1; r <= rowsCount; r++) {
+    const dataRows = rowsCount - 3;
+    const finalSumCol = sheet && sheet.depts.some(d => d.finalSum) ? colsCount - 1 : -1;
+    const totals = new Array(colsCount).fill(0);
+    for (let r = 1; r <= dataRows; r++) {
       const tr = w.document.createElement('tr');
       const dateCell = w.document.createElement('td');
       dateCell.textContent = cells[`date${r}`] || '';
@@ -503,35 +514,54 @@ const admin = (() => {
       for (let c = 1; c <= colsCount; c++) {
         const td = w.document.createElement('td');
         td.textContent = cells[`C${c}${r}`] || '';
+        if (c - 1 !== finalSumCol) totals[c - 1] += toNum(cells[`C${c}${r}`]);
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
     }
-    /* totals row */
     if (sheet) {
+      const prices = (cells.price && Array.isArray(cells.price)) ? cells.price : (sheet.prices || []);
+      const priceAt = c => {
+        const p = prices[c];
+        if (p === '' || p === undefined || p === null) return sheet.prices ? (sheet.prices[c] ?? '') : '';
+        return p;
+      };
       const totalRow = w.document.createElement('tr');
       totalRow.className = 'total-row';
       const tl = w.document.createElement('td'); tl.textContent = 'الإجمالي';
       totalRow.appendChild(tl);
       for (let c = 1; c <= colsCount; c++) {
         const td = w.document.createElement('td');
-        let sum = 0;
-        for (let r = 1; r <= sheet.rows - 3; r++) sum += toNum(cells[`C${c}${r}`]);
-        td.textContent = sum ? String(sum) : '';
+        td.textContent = totals[c - 1] ? String(totals[c - 1]) : '';
         totalRow.appendChild(td);
       }
       tbody.appendChild(totalRow);
+
       const priceRow = w.document.createElement('tr');
       const pl = w.document.createElement('td'); pl.textContent = 'السعر';
       priceRow.appendChild(pl);
-      const prices = (cells.price && Array.isArray(cells.price)) ? cells.price : (sheet.prices || []);
       for (let c = 1; c <= colsCount; c++) {
         const td = w.document.createElement('td');
-        const p = prices[c - 1];
-        td.textContent = (p === '' || p === undefined) && sheet.prices ? String(sheet.prices[c - 1] || '') : (p === undefined ? '' : String(p));
+        td.textContent = String(priceAt(c - 1));
         priceRow.appendChild(td);
       }
       tbody.appendChild(priceRow);
+
+      const finalRow = w.document.createElement('tr');
+      finalRow.className = 'total-row';
+      const fl = w.document.createElement('td'); fl.textContent = 'المجموع';
+      finalRow.appendChild(fl);
+      let grand = 0;
+      for (let c = 1; c <= colsCount; c++) {
+        const td = w.document.createElement('td');
+        if (c - 1 === finalSumCol) { finalRow.appendChild(td); continue; }
+        const val = totals[c - 1] * toNum(priceAt(c - 1));
+        td.textContent = val ? String(val) : '';
+        grand += val;
+        finalRow.appendChild(td);
+      }
+      if (finalSumCol >= 0) finalRow.children[finalSumCol + 1].textContent = grand ? String(grand) : '';
+      tbody.appendChild(finalRow);
     }
     table.appendChild(tbody);
     w.document.body.appendChild(table);
@@ -693,7 +723,67 @@ const admin = (() => {
     }
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport };
+  async function changeOwnPassword() {
+    if (!FirebaseInit.isConfigured()) { showMsg('الوضع المحلي — لا كلمات مرور', 'error'); return; }
+    const cur = prompt('كلمة المرور الحالية:');
+    if (!cur) return;
+    const nw = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):');
+    if (!nw) return;
+    if (nw.length < 6) { showMsg('كلمة المرور قصيرة (٦ أحرف على الأقل)', 'error'); return; }
+    const res = await Auth.changePassword(cur, nw);
+    showMsg(res.ok ? 'تم تغيير كلمة المرور' : ('فشل التغيير: ' + res.error), res.ok ? 'success' : 'error');
+  }
+
+  async function showMessages() {
+    $('savedDataCard').style.display = 'block';
+    $('savedDataTitle').textContent = 'الرسائل الواردة';
+    setDataStatus('جاري التحميل...');
+    try {
+      const messages = await Cloud.listMessages();
+      renderMessages(messages);
+      setDataStatus(messages.length ? `${messages.length} رسالة` : 'لا توجد رسائل');
+    } catch (e) {
+      setDataStatus('فشل التحميل: ' + e.message);
+    }
+  }
+
+  function renderMessages(messages) {
+    const list = $('savedDataList');
+    if (!messages.length) {
+      list.innerHTML = '<div class="empty">لا توجد رسائل بعد.</div>';
+      return;
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'user-list';
+    messages.forEach(m => {
+      const when = m.createdAt ? formatDate(m.createdAt) : '';
+      const li = document.createElement('li');
+      li.style.cursor = 'default';
+      li.style.alignItems = 'flex-start';
+      li.innerHTML = `
+        <div style="flex:1;min-width:0;">
+          <div class="user-name">${esc(m.name)} — <span style="font-weight:400;color:#64748b;">${esc(m.email)}</span></div>
+          <div class="user-meta" style="white-space:pre-wrap;word-break:break-word;">${esc(m.message)}</div>
+          <div class="user-meta">${esc(when)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <a class="btn btn-sm" href="mailto:${esc(m.email)}">↩️ رد</a>
+          <button class="btn btn-sm btn-danger" data-delmsg="${esc(m.id)}">🗑️</button>
+        </div>`;
+      li.querySelector('[data-delmsg]').onclick = () => removeMessage(m.id);
+      ul.appendChild(li);
+    });
+    list.replaceChildren(ul);
+  }
+
+  async function removeMessage(id) {
+    if (!confirm('حذف هذه الرسالة؟')) return;
+    const ok = await Cloud.deleteMessage(id);
+    setDataStatus(ok ? '✅ تم حذف الرسالة' : '❌ فشل الحذف');
+    showMessages();
+  }
+
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages };
 })();
 
 (async () => {

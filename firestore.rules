@@ -29,6 +29,11 @@ service cloud.firestore {
         && get(userDoc(request.auth.uid)).data.role == 'admin';
     }
 
+    function hasAdmin() {
+      return exists(/databases/$(database)/documents/system/status)
+        && get(/databases/$(database)/documents/system/status).data.hasAdmin == true;
+    }
+
     function hasPerm(perm, sheetId) {
       return isAdmin() || (
         signedIn()
@@ -72,7 +77,11 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
-      allow create: if signedIn() && request.auth.uid == userId;
+      /* Admins may create any user; self-create is allowed only during
+       * first-run bootstrap (no admin yet) so a signed-in user cannot
+       * grant themselves an admin role. */
+      allow create: if isAdmin()
+        || (!hasAdmin() && signedIn() && request.auth.uid == userId);
       allow update, delete: if isAdmin();
     }
 
@@ -88,8 +97,21 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow read: if isAdmin() || (signedIn() && hasPerm('search', basePage(resource.data.sheetId)));
-      allow create: if signedIn();
+      /* creator must own the record and reference a known sheet */
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sheetId in ['page1', 'page2', 'page3', 'page4', 'page5'];
       allow delete: if signedIn() && (request.auth.uid == resource.data.uid || isAdmin());
+    }
+
+    /* ---------- messages (contact form) ---------- */
+
+    match /messages/{messageId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000;
+      allow read, update, delete: if isAdmin();
     }
   }
 }

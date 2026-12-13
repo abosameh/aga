@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تسجيل الدخول — نظام إدارة الوجبات</title>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -68,6 +71,7 @@ body {
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
@@ -109,7 +113,12 @@ body {
     }
   }
 
-  async function routeFor(user) {
+  function sameName(a, b) {
+    const norm = s => String(s || '').trim().replace(/\s+/g, ' ');
+    return norm(a) === norm(b);
+  }
+
+  async function routeFor(user, typedName) {
     const profile = await Cloud.getUserDoc(user.uid);
     if (!profile) {
       await auth.signOut();
@@ -120,6 +129,14 @@ body {
     if (profile.status === 'disabled') {
       await auth.signOut();
       showError('الحساب معطل من قبل المسؤول');
+      resetBtn();
+      return;
+    }
+    /* Guard against lossy-name collisions: the typed name must match the
+     * stored profile name, not merely the normalized email. */
+    if (typedName !== undefined && !sameName(profile.name, typedName)) {
+      await auth.signOut();
+      showError('الاسم أو كلمة المرور غير صحيحة');
       resetBtn();
       return;
     }
@@ -145,7 +162,7 @@ body {
       loginBtn.textContent = 'جاري الدخول...';
       loginBtn.disabled = true;
       const cred = await auth.signInWithEmailAndPassword(email, password);
-      await routeFor(cred.user);
+      await routeFor(cred.user, name);
     } catch (e) {
       showError(loginError(e.code));
       resetBtn();

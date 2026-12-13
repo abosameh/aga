@@ -64,7 +64,7 @@ const SheetApp = (() => {
   }
 
   async function bootstrap() {
-    if (await Auth.guardBootstrap()) return this;
+    if (await Auth.guardBootstrap()) return;
 
     /* Wait for auth state to settle before reading the profile —
      * avoids the onAuthStateChanged initial-callback race. */
@@ -74,13 +74,13 @@ const SheetApp = (() => {
     /* Firebase on but not signed in → login page */
     if (FirebaseInit.isConfigured() && !fbUser) {
       window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
-      return this;
+      return;
     }
 
     /* Permission gate: read/view required */
     if (!Auth.can(profile, sheet.id, 'read')) {
       document.body.innerHTML = forbiddenHtml();
-      return this;
+      return;
     }
 
     if (userChipEl) {
@@ -98,7 +98,7 @@ const SheetApp = (() => {
     if (FirebaseInit.isConfigured()) {
       await loadOnlineSilent();
     }
-    return this;
+    return;
   }
 
   function forbiddenHtml() {
@@ -217,6 +217,9 @@ const SheetApp = (() => {
       dateCell.spellcheck = false;
       dateCell.textContent = isTotal ? 'الإجمالي' : isPrice ? 'السعر' : isFinal ? 'المجموع' : '';
       if (isTotal || isFinal) { dateCell.style.fontWeight = 'bold'; dateCell.style.background = '#b4c6e7'; }
+      if (!isTotal && !isPrice && !isFinal) {
+        dateCell.addEventListener('blur', () => cleanCell(dateCell, /[^\d/]/g));
+      }
       tr.appendChild(dateCell);
 
       for (let c = 0; c < totalCols; c++) {
@@ -234,6 +237,9 @@ const SheetApp = (() => {
         if (isPrice && !isFinalCol) {
           td.textContent = sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '';
         }
+        if (!isTotal && !isFinal && !isFinalCol) {
+          td.addEventListener('blur', () => cleanCell(td, /[^\d.\-]/g));
+        }
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -241,7 +247,7 @@ const SheetApp = (() => {
     table.appendChild(tbody);
     grid.replaceChildren(table);
 
-    table.querySelectorAll('td[contenteditable]').forEach(td => {
+    table.querySelectorAll('td[contenteditable="true"]').forEach(td => {
       td.addEventListener('dblclick', () => {
         td.focus();
         const sel = window.getSelection();
@@ -255,9 +261,11 @@ const SheetApp = (() => {
       td.addEventListener('keydown', e => {
         if (e.key === 'Tab' || e.key === '+') {
           e.preventDefault();
-          const cells = Array.from(grid.querySelectorAll('td[contenteditable]'));
-          const next = cells[cells.indexOf(td) + 1];
-          if (next) { next.focus(); const s = window.getSelection(); if (s) s.selectAllChildren(next); }
+          const cells = Array.from(grid.querySelectorAll('td[contenteditable="true"]'));
+          focusCell(cells[cells.indexOf(td) + 1]);
+        } else if (['Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          moveFocus(td, e.key);
         }
       });
     });
@@ -294,6 +302,36 @@ const SheetApp = (() => {
     }
 
     updateReport();
+  }
+
+  function cleanCell(el, stripRe) {
+    const cleaned = normalizeDigits(el.textContent).replace(stripRe, '');
+    if (cleaned !== el.textContent) {
+      el.textContent = cleaned;
+      dirty = true;
+      calculateTotals();
+    }
+  }
+
+  function focusCell(el) {
+    if (!el) return;
+    el.focus();
+    const s = window.getSelection();
+    if (s) s.selectAllChildren(el);
+  }
+
+  function moveFocus(td, key) {
+    const cells = Array.from(grid.querySelectorAll('td[contenteditable="true"]'));
+    const i = cells.indexOf(td);
+    if (i < 0) return;
+    const firstRow = grid.querySelector('tbody tr');
+    const perRow = firstRow ? firstRow.querySelectorAll('td[contenteditable="true"]').length : 1;
+    let delta = 0;
+    if (key === 'ArrowUp') delta = -perRow;
+    else if (key === 'ArrowDown' || key === 'Enter') delta = perRow;
+    else if (key === 'ArrowLeft') delta = 1;    /* RTL: left = next column */
+    else if (key === 'ArrowRight') delta = -1;  /* RTL: right = previous column */
+    focusCell(cells[i + delta]);
   }
 
   function sumPairs(pairs) {
@@ -435,7 +473,12 @@ const SheetApp = (() => {
     if (!can('update')) {
       grid.querySelectorAll('td[contenteditable]').forEach(td => td.removeAttribute('contenteditable'));
     }
-    const gated = { save: ['saveLocalBtn', 'saveOnlineBtn', 'loadLocalBtn', 'loadOnlineBtn', 'saveReportCloudBtn'], delete: ['clearBtn'], search: ['reportSearch'] };
+    const gated = {
+      save: ['saveLocalBtn', 'saveOnlineBtn', 'saveReportCloudBtn'],
+      read: ['loadLocalBtn', 'loadOnlineBtn'],
+      delete: ['clearBtn'],
+      search: ['reportSearch']
+    };
     Object.entries(gated).forEach(([perm, ids]) => {
       const allowed = can(perm);
       ids.forEach(id => {
@@ -443,10 +486,21 @@ const SheetApp = (() => {
         if (el) el.disabled = !allowed;
       });
     });
+    Object.entries({ read: ['printSheet', 'exportCsv', 'printReport'] }).forEach(([perm, actions]) => {
+      const allowed = can(perm);
+      actions.forEach(action => {
+        const el = document.querySelector(`[data-action="${action}"]`);
+        if (el) el.disabled = !allowed;
+      });
+    });
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
       logoutBtn.style.display = FirebaseInit.isConfigured() && !profile.isGuest ? '' : 'none';
     }
+    const adminLink = document.getElementById('adminLink');
+    if (adminLink) adminLink.style.display = (profile && profile.role === 'admin') ? '' : 'none';
+    const pwdBtn = document.getElementById('changePwdBtn');
+    if (pwdBtn) pwdBtn.style.display = FirebaseInit.isConfigured() && !profile.isGuest ? '' : 'none';
   }
 
   /* ---------- local persistence (grid management) ---------- */
@@ -574,6 +628,12 @@ const SheetApp = (() => {
     renderSavedReports();
   }
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+  }
+
   function renderSavedReports() {
     const wrap = document.getElementById('savedReports');
     if (!wrap) return;
@@ -585,21 +645,33 @@ const SheetApp = (() => {
     list.className = 'saved-reports-list';
     savedReports.forEach(rep => {
       const li = document.createElement('li');
+      const title = esc(`${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}`);
+      const meta = esc(rep.userName || '');
+      const when = rep.createdAt ? new Date(rep.createdAt.seconds ? rep.createdAt.seconds * 1000 : rep.createdAt).toLocaleString('ar-EG') : '';
       li.innerHTML = `
         <div>
-          <div class="sr-title">${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}</div>
-          <div class="sr-meta">${rep.userName || ''} • ${rep.createdAt ? new Date(rep.createdAt.seconds ? rep.createdAt.seconds * 1000 : rep.createdAt).toLocaleString('ar-EG') : ''}</div>
+          <div class="sr-title">${title}</div>
+          <div class="sr-meta">${meta} • ${esc(when)}</div>
         </div>
         <div class="sr-actions">
-          <span class="sr-total">الإجمالي: ${rep.grandTotal ?? 0}</span>
-          <button class="btn btn-sm" data-dl="${rep.id}">⬇️ تنزيل</button>
-          <button class="btn btn-sm btn-danger" data-del="${rep.id}">🗑️</button>
+          <span class="sr-total">الإجمالي: ${esc(rep.grandTotal ?? 0)}</span>
+          <button class="btn btn-sm" data-dl="${esc(rep.id)}">⬇️ تنزيل</button>
+          <button class="btn btn-sm btn-danger" data-del="${esc(rep.id)}">🗑️</button>
         </div>`;
       li.querySelector('[data-dl]').onclick = () => downloadSavedReport(rep);
       li.querySelector('[data-del]').onclick = () => deleteSavedReport(rep.id);
       list.appendChild(li);
     });
     wrap.replaceChildren(list);
+  }
+
+  function filterSavedReports(query) {
+    query = String(query || '').trim();
+    const wrap = document.getElementById('savedReports');
+    if (!wrap) return;
+    wrap.querySelectorAll('li').forEach(li => {
+      li.style.display = (!query || li.textContent.includes(query)) ? '' : 'none';
+    });
   }
 
   async function saveReportCloud() {
@@ -827,6 +899,10 @@ const SheetApp = (() => {
     if (searchInput) {
       searchInput.addEventListener('input', e => searchReport(e.target.value));
     }
+    const savedSearch = document.getElementById('savedReportsSearch');
+    if (savedSearch) {
+      savedSearch.addEventListener('input', e => filterSavedReports(e.target.value));
+    }
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
@@ -836,6 +912,22 @@ const SheetApp = (() => {
         window.location.href = 'auth.html';
       });
     }
+    const pwdBtn = document.getElementById('changePwdBtn');
+    if (pwdBtn) {
+      pwdBtn.addEventListener('click', async () => {
+        if (!FirebaseInit.isConfigured() || profile.isGuest) return;
+        const cur = prompt('كلمة المرور الحالية:');
+        if (!cur) return;
+        const nw = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):');
+        if (!nw) return;
+        if (nw.length < 6) { setStatusEl('كلمة المرور قصيرة (٦ أحرف على الأقل)'); return; }
+        const res = await Auth.changePassword(cur, nw);
+        setStatusEl(res.ok ? '✅ تم تغيير كلمة المرور' : '❌ ' + res.error);
+      });
+    }
+    window.addEventListener('beforeunload', e => {
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
   }
 
   function setStatusEl(message) {
