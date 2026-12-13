@@ -92,6 +92,8 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   <button class="btn" id="showGridsBtn" onclick="admin.showSavedGrids()">🗂️ الجداول المحفوظة</button>
   <button class="btn" id="showReportsBtn" onclick="admin.showSavedReports()">📄 الفاتورات المحفوظة</button>
   <button class="btn" id="showMessagesBtn" onclick="admin.showMessages()">📨 الرسائل</button>
+  <button class="btn" id="exportAllBtn" onclick="admin.exportAllData()">📦 تصدير كل البيانات</button>
+  <button class="btn" id="importBtn" onclick="admin.importData()">📥 استيراد بيانات</button>
   <span class="status" id="dataStatus" style="font-size:12px;color:#64748b;align-self:center;"></span>
 </div>
 
@@ -782,7 +784,47 @@ const admin = (() => {
     showMessages();
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages };
+  async function exportAllData() {
+    setDataStatus('جاري التصدير...');
+    try {
+      const payload = await Cloud.exportAll();
+      if (!payload) { setDataStatus('الوضع المحلي — لا بيانات سحابية'); return; }
+      const total = Object.values(payload.collections).reduce((s, arr) => s + arr.length, 0);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `aga-backup_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setDataStatus(`✅ تم تصدير ${total} مستند`);
+    } catch (e) {
+      setDataStatus('فشل التصدير: ' + e.message);
+    }
+  }
+
+  function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!confirm('سيتم دمج بيانات الملف مع البيانات الحالية (بدون حذف). متابعة؟')) return;
+      setDataStatus('جاري الاستيراد...');
+      try {
+        const payload = JSON.parse(await file.text());
+        const res = await Cloud.importAll(payload);
+        if (!res.ok) { setDataStatus('فشل الاستيراد: ' + (res.error || '')); return; }
+        const summary = Object.entries(res.counts).map(([k, v]) => `${k}: ${v}`).join('، ');
+        setDataStatus('✅ تم الاستيراد — ' + summary);
+      } catch (e) {
+        setDataStatus('فشل الاستيراد: ' + e.message);
+      }
+    };
+    input.click();
+  }
+
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages, exportAllData, importData };
 })();
 
 (async () => {

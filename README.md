@@ -51,12 +51,36 @@ firestore.rules     قواعد أمان Firestore
 | `node scripts/test-math.js` | فحص الحسابات (الأرقام العربية، الفترات، أعمدة التقارير) |
 | `firebase deploy --only firestore:rules` | نشر قواعد الأمان |
 | `firebase deploy --only hosting` | نشر الموقع على Firebase Hosting |
+| `npm run backup` | نسخة احتياطية كاملة من كل البيانات إلى ملف JSON (يحتاج مفتاح خدمة) |
 
 ## النشر
 
 - **GitHub Pages**: كل المسارات نسبية وworkflow جاهز في `.github/workflows/`.
 - **Firebase Hosting**: `firebase deploy --only hosting` (إعدادات الترويسات في `firebase.json`).
 - **قواعد Firestore**: `firebase deploy --only firestore:rules`.
+
+## النسخ الاحتياطي (Backup)
+
+طريقتان لحفظ كل البيانات في ملف على جهازك:
+
+1. **من داخل التطبيق (بدون إعداد):** لوحة المسؤول → **📦 تصدير كل البيانات**
+   يُنزّل ملف JSON واحد يحتوي الجداول (`grids`) والفواتير (`reports`)
+   والمستخدمين (`users`) والرسائل (`messages`).
+   للاستعادة: **📥 استيراد بيانات** (دمج آمن مع الموجود — لا يحذف شيئاً).
+2. **نسخة كاملة على جهازك (تشمل حسابات Auth):**
+   ```bash
+   npm i firebase-admin
+   # نزّل مفتاح الخدمة من: Firebase Console → إعدادات المشروع → حسابات الخدمة
+   export GOOGLE_APPLICATION_CREDENTIALS=/path/service-account.json
+   npm run backup                 # يكتب aga-backup_<التاريخ>.json
+   node scripts/backup.js out.json
+   node scripts/backup.js --restore out.json   # استعادة
+   ```
+
+> الاستعادة من داخل التطبيق تعمل بحساب المسؤول وتخضع لقواعد Firestore
+> (قد لا تُستعاد فواتير مستخدمين آخرين بسبب قاعدة ملكية السجل). النسخة الكاملة
+> عبر `backup.js` تتجاوز القواعد وتستعيد كل شيء. لا تُصدَّر كلمات المرور —
+> استعادة حسابات Auth تتطلب إعادة تعيين كلمة المرور لكل مستخدم.
 
 ## ملاحظات
 

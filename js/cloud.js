@@ -175,6 +175,59 @@ const Cloud = (() => {
     }
   }
 
+  /* ---------------- backup / restore (admin) ---------------- */
+
+  const BACKUP_COLLECTIONS = ['grids', 'reports', 'users', 'messages', 'system'];
+
+  function packValue(v) {
+    if (v && typeof v.toDate === 'function') return { __type: 'timestamp', value: v.toDate().toISOString() };
+    return v;
+  }
+
+  function unpackValue(v) {
+    if (v && v.__type === 'timestamp' && v.value) return firebase.firestore.Timestamp.fromDate(new Date(v.value));
+    return v;
+  }
+
+  function mapData(data, fn) {
+    const out = {};
+    Object.entries(data || {}).forEach(([k, v]) => { out[k] = fn(v); });
+    return out;
+  }
+
+  async function exportAll() {
+    const d = db();
+    if (!d) return null;
+    const collections = {};
+    for (const name of BACKUP_COLLECTIONS) {
+      const snap = await d.collection(name).get();
+      collections[name] = snap.docs.map(doc => ({ id: doc.id, data: mapData(doc.data(), packValue) }));
+    }
+    return {
+      meta: { app: 'aga-meal', projectId: FIREBASE_CONFIG.projectId, exportedAt: new Date().toISOString(), version: 1 },
+      collections
+    };
+  }
+
+  async function importAll(payload) {
+    const d = db();
+    if (!d) return { ok: false, error: 'الوضع المحلي' };
+    if (!payload || !payload.collections) return { ok: false, error: 'ملف نسخة احتياطية غير صالح' };
+    const counts = {};
+    for (const [name, docs] of Object.entries(payload.collections)) {
+      if (!Array.isArray(docs)) continue;
+      let n = 0;
+      for (const entry of docs) {
+        const data = mapData(entry.data || {}, unpackValue);
+        if (entry.id) await d.collection(name).doc(entry.id).set(data, { merge: true });
+        else await d.collection(name).add(data);
+        n++;
+      }
+      counts[name] = n;
+    }
+    return { ok: true, counts };
+  }
+
   async function saveReport(payload) {
     const d = db();
     if (!d) return null;
@@ -267,6 +320,7 @@ const Cloud = (() => {
     getGrid, saveGrid, listGrids,
     listReports, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
+    exportAll, importAll,
     needsBootstrap, completeBootstrap
   };
 })();

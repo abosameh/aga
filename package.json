@@ -13,7 +13,8 @@
     "generate": "node scripts/generate-pages.js",
     "test": "node scripts/test-config.js && node scripts/test-math.js",
     "test:config": "node scripts/test-config.js",
-    "test:math": "node scripts/test-math.js"
+    "test:math": "node scripts/test-math.js",
+    "backup": "node scripts/backup.js"
   },
   "devDependencies": {
     "electron": "^31.0.0",
