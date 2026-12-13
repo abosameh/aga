@@ -24,13 +24,18 @@ const AppBootstrap = {
   },
 
   registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => {
-          console.warn('Service worker registration failed:', err);
-        });
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => {
+        console.warn('Service worker registration failed:', err);
       });
-    }
+    });
+    /* When a new service worker takes control, reload once so the page
+     * picks up fresh assets (skip on the very first install). */
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) window.location.reload();
+    });
   },
 
   wireOfflineIndicator() {

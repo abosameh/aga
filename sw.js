@@ -12,7 +12,7 @@
  * ============================================================ */
 'use strict';
 
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE_NAME = `aga-meal-${VERSION}`;
 
 /* Everything the app needs to run fully offline */
@@ -84,19 +84,17 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* Static assets: serve cache instantly, refresh in background */
+  /* Static assets: network-first (always fresh when online), cache as
+   * offline fallback. Prevents stale JS/CSS being served after a deploy. */
   event.respondWith(
-    caches.match(request).then(cached => {
-      const refresh = fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || refresh;
-    })
+    fetch(request)
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
