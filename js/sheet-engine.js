@@ -440,6 +440,66 @@ const SheetApp = (() => {
     section.style.display = '';
   }
 
+  /* Print the paper-style summary with the form's header + signatures. */
+  function printPaperSummary() {
+    const table = document.querySelector('#paperSummary .paper-summary-table');
+    if (!table) { setStatusEl('لا يوجد بيان للطباعة'); return; }
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بيان الإجمالي</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; }
+  .head { text-align: center; margin-bottom: 6px; }
+  .head .org { font-size: 13pt; font-weight: 800; color: #0d47a1; }
+  .head .sub { font-size: 10pt; color: #334155; font-weight: 600; }
+  .title { text-align: center; font-size: 12pt; font-weight: 800; margin: 8px 0 2px; }
+  .period { text-align: center; font-size: 10pt; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  th, td { border: 1px solid #333; padding: 4px 6px; text-align: center; }
+  th { background: #e3ecf7; }
+  td.lbl { text-align: right; font-weight: 700; background: #eef3f8; white-space: nowrap; }
+  tr.meal-total td { background: #d9e2f3; font-weight: 700; }
+  tr.grand td { background: #0d47a1; color: #fff; font-weight: 800; }
+  .signatures { display: flex; justify-content: space-around; margin-top: 44px; font-size: 10pt; }
+  .signatures div { text-align: center; }
+  .signatures .line { margin-top: 22px; }
+</style></head><body></body></html>`);
+
+    const head = w.document.createElement('div');
+    head.className = 'head';
+    head.innerHTML = `<div class="org">${APP_CONFIG.ministryName}</div>
+      <div class="sub">${APP_CONFIG.hospitalName} — قسم التغذية</div>`;
+    w.document.body.appendChild(head);
+
+    const title = w.document.createElement('div');
+    title.className = 'title';
+    title.textContent = 'بيان بإجمالي عدد الوجبات غسيل لمرضى و أسعارها';
+    w.document.body.appendChild(title);
+
+    const period = w.document.createElement('div');
+    period.className = 'period';
+    period.textContent = `عن الفترة: ${periodRangeLabel(getYear(), getMonth(), currentPeriod)}`;
+    w.document.body.appendChild(period);
+
+    w.document.body.appendChild(table.cloneNode(true));
+
+    const sigs = w.document.createElement('div');
+    sigs.className = 'signatures';
+    ['المدير المالي و الإداري', 'مدير المستشفى'].forEach(role => {
+      const d = w.document.createElement('div');
+      d.innerHTML = `<strong>${role}</strong><div class="line">____________</div>`;
+      sigs.appendChild(d);
+    });
+    w.document.body.appendChild(sigs);
+
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
   function setCell(row, index, value) {
     const cell = row.children[index];
     if (cell) cell.textContent = value;
@@ -557,7 +617,7 @@ const SheetApp = (() => {
         if (el) el.disabled = !allowed;
       });
     });
-    Object.entries({ read: ['printSheet', 'exportCsv', 'printReport'] }).forEach(([perm, actions]) => {
+    Object.entries({ read: ['printSheet', 'exportCsv', 'printReport', 'printPaperSummary'] }).forEach(([perm, actions]) => {
       const allowed = can(perm);
       actions.forEach(action => {
         const el = document.querySelector(`[data-action="${action}"]`);
@@ -958,7 +1018,7 @@ const SheetApp = (() => {
       btn.addEventListener('click', () => {
         const action = btn.dataset.action;
         const handlers = {
-          save, load, clear, printSheet, printReport, exportCsv,
+          save, load, clear, printSheet, printReport, printPaperSummary, exportCsv,
           saveOnline, loadOnline, saveReportCloud,
           applyPeriod1: () => applyPeriod(1),
           applyPeriod2: () => applyPeriod(2)
@@ -1012,7 +1072,7 @@ const SheetApp = (() => {
     save, load, clear,
     saveOnline, loadOnline,
     searchReport, exportCsv,
-    printSheet, printReport,
+    printSheet, printReport, printPaperSummary,
     refreshSavedReports,
     get periodKey() { return periodKey(); },
     get sheet() { return sheet; }
