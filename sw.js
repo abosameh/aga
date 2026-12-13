@@ -4,8 +4,8 @@
  * Strategy:
  *   - install : precache every app asset (HTML, CSS, JS, logo)
  *   - navigate: network-first → cached copy when offline
- *   - assets  : stale-while-revalidate (instant from cache,
- *               refreshed in background when online)
+ *   - assets  : network-first → cached copy when offline
+ *               (keeps JS/CSS fresh right after a deploy)
  *
  * Bump VERSION below whenever you change app files and want a
  * guaranteed refresh for returning users.
