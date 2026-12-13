@@ -141,6 +141,14 @@ table.waffle tr.price-row td { background: #fdf6e3; }
   .grid-container { border: none; }
 }
 
+/* Paper-style summary table (meals as bands x categories) */
+.paper-summary-table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 12px; }
+.paper-summary-table th, .paper-summary-table td { border: 1px solid #b8c6d8; padding: 5px 6px; text-align: center; }
+.paper-summary-table thead th { background: #1565c0; color: #fff; font-weight: 700; }
+.paper-summary-table td.lbl { background: #eef3f8; font-weight: 700; text-align: right; white-space: nowrap; }
+.paper-summary-table tr.meal-total td { background: #d9e2f3; font-weight: 700; }
+.paper-summary-table tr.grand td { background: #0d47a1; color: #fff; font-weight: 800; }
+
 /* Offline indicator */
 .offline-indicator {
   position: fixed; bottom: 14px; left: 14px; z-index: 2000;

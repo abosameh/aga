@@ -124,6 +124,7 @@ const SHEETS = [
     icon: '🏥',
     desc: 'جدول تفريغ وجبات المرضى المجاني.',
     rows: 19,
+    paperSummary: true,
     depts: [
       { name: 'اعتيادي', span: 3 }, { name: 'سوائل', span: 3 },
       { name: 'درن و عالى البروتين', span: 3 }, { name: 'مراهق', span: 3 },

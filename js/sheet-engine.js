@@ -302,6 +302,7 @@ const SheetApp = (() => {
     }
 
     updateReport();
+    buildPaperSummary();
   }
 
   function cleanCell(el, stripRe) {
@@ -367,6 +368,76 @@ const SheetApp = (() => {
     });
     setText('reportGrandQty', grandQty);
     setText('reportGrandVal', grandTotal);
+  }
+
+  /* Paper-style summary: meals as bands (qty / unit-price / total) with
+   * categories as columns, plus a grand total. Config-gated (sheet.paperSummary). */
+  function buildPaperSummary() {
+    const section = document.getElementById('paperSummarySection');
+    const wrap = document.getElementById('paperSummary');
+    if (!section || !wrap || !sheet.paperSummary) return;
+
+    const rows = grid.querySelectorAll('tbody tr');
+    const totalRow = rows[sheet.rows - 3];
+    const priceRow = rows[sheet.rows - 2];
+    if (!totalRow || !priceRow) return;
+
+    const cats = [];
+    sheet.depts.forEach((d, di) => { if (!d.finalSum) cats.push({ name: d.name, offset: deptOffset[di] }); });
+
+    const meals = ['فطار', 'غداء', 'عشاء'];
+    const qty = []; const price = [];
+    for (let m = 0; m < 3; m++) { qty[m] = []; price[m] = []; }
+    cats.forEach((c, ci) => {
+      for (let m = 0; m < 3; m++) {
+        const col = c.offset + m;
+        qty[m][ci] = toNum(totalRow.children[col + 1] ? totalRow.children[col + 1].textContent : 0);
+        price[m][ci] = toNum(priceRow.children[col + 1] ? priceRow.children[col + 1].textContent : 0);
+      }
+    });
+
+    const table = document.createElement('table');
+    table.className = 'paper-summary-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    hr.innerHTML = '<th>الوجبة</th>' + cats.map(c => `<th>${esc(c.name)}</th>`).join('') + '<th>الأجمالي</th>';
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    let grand = 0;
+    meals.forEach((meal, m) => {
+      const qr = document.createElement('tr');
+      qr.innerHTML = `<td class="lbl">${meal}</td>` + cats.map((c, ci) => `<td>${qty[m][ci] || ''}</td>`).join('') + '<td></td>';
+      tbody.appendChild(qr);
+
+      const pr = document.createElement('tr');
+      pr.innerHTML = '<td class="lbl">ثمن الوجبة</td>' + cats.map((c, ci) => `<td>${price[m][ci] || ''}</td>`).join('') + '<td></td>';
+      tbody.appendChild(pr);
+
+      let mealTotal = 0;
+      const tr = document.createElement('tr');
+      tr.className = 'meal-total';
+      let cells = '<td class="lbl">الأجمالي</td>';
+      cats.forEach((c, ci) => {
+        const t = qty[m][ci] * price[m][ci];
+        mealTotal += t;
+        cells += `<td>${t ? fmt(t) : ''}</td>`;
+      });
+      cells += `<td>${mealTotal ? fmt(mealTotal) : ''}</td>`;
+      tr.innerHTML = cells;
+      grand += mealTotal;
+      tbody.appendChild(tr);
+    });
+
+    const gr = document.createElement('tr');
+    gr.className = 'grand';
+    gr.innerHTML = `<td class="lbl" colspan="${cats.length + 1}">الأجــمـــالــى</td><td>${grand ? fmt(grand) : ''}</td>`;
+    tbody.appendChild(gr);
+
+    table.appendChild(tbody);
+    wrap.replaceChildren(table);
+    section.style.display = '';
   }
 
   function setCell(row, index, value) {
