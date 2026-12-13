@@ -26,10 +26,15 @@ const DEVELOPER = appConfig.developer;
 const template = fs.readFileSync(path.join(PAGES_DIR, 'template.html'), 'utf8');
 
 sheets.forEach(sheet => {
+  const nounMatch = String(sheet.title).match(/^جدول تفريغ وجبات مرضى\s*(.+)$/);
+  const summaryTitle = nounMatch
+    ? `بيان بإجمالي عدد الوجبات لمرضى ${nounMatch[1]} و أسعارها`
+    : 'بيان الإجمالي';
   const html = template
     .replace(/__SHEET_ID__/g, sheet.id)
     .replace(/__TITLE__/g, sheet.title)
     .replace(/__DESC__/g, sheet.title)
+    .replace(/__SUMMARY_TITLE__/g, summaryTitle)
     .replace(/__ORG_NAME__/g, ORG_NAME)
     .replace(/__ORG_SUB__/g, ORG_SUB)
     .replace(/__DEVELOPER__/g, DEVELOPER);
