@@ -796,7 +796,8 @@ const admin = (() => {
       a.download = `aga-backup_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
-      setDataStatus(`✅ تم تصدير ${total} مستند`);
+      const errs = Object.keys((payload.meta && payload.meta.errors) || {});
+      setDataStatus(`✅ تم تصدير ${total} مستند` + (errs.length ? ` (تعذّر: ${errs.join('، ')})` : ''));
     } catch (e) {
       setDataStatus('فشل التصدير: ' + e.message);
     }

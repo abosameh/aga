@@ -177,7 +177,7 @@ const Cloud = (() => {
 
   /* ---------------- backup / restore (admin) ---------------- */
 
-  const BACKUP_COLLECTIONS = ['grids', 'reports', 'users', 'messages', 'system'];
+  const BACKUP_COLLECTIONS = ['grids', 'reports', 'users', 'messages'];
 
   function packValue(v) {
     if (v && typeof v.toDate === 'function') return { __type: 'timestamp', value: v.toDate().toISOString() };
@@ -199,12 +199,32 @@ const Cloud = (() => {
     const d = db();
     if (!d) return null;
     const collections = {};
+    const errors = {};
     for (const name of BACKUP_COLLECTIONS) {
-      const snap = await d.collection(name).get();
-      collections[name] = snap.docs.map(doc => ({ id: doc.id, data: mapData(doc.data(), packValue) }));
+      try {
+        const snap = await d.collection(name).get();
+        collections[name] = snap.docs.map(doc => ({ id: doc.id, data: mapData(doc.data(), packValue) }));
+      } catch (e) {
+        collections[name] = [];
+        errors[name] = (e && e.message) || String(e);
+      }
+    }
+    /* system is a fixed doc, not a listable collection under the rules */
+    try {
+      const sys = await d.collection('system').doc('status').get();
+      collections.system = sys.exists ? [{ id: sys.id, data: mapData(sys.data(), packValue) }] : [];
+    } catch (e) {
+      collections.system = [];
+      errors.system = (e && e.message) || String(e);
     }
     return {
-      meta: { app: 'aga-meal', projectId: FIREBASE_CONFIG.projectId, exportedAt: new Date().toISOString(), version: 1 },
+      meta: {
+        app: 'aga-meal',
+        projectId: FIREBASE_CONFIG.projectId,
+        exportedAt: new Date().toISOString(),
+        version: 1,
+        errors
+      },
       collections
     };
   }
