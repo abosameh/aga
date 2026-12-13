@@ -20,7 +20,7 @@
 js/
   config.js          كل الإعدادات: الجداول، الأقسام، الأسعار، التقارير، Firebase
   utils.js           دوال مساعدة (أرقام عربية، تنسيق، مفاتيح الفترات)
-  firebase-init.js   تهيئة Firebase + App Check (اختياري)
+  firebase-init.js   تهيئة Firebase
   cloud.js           طبقة Firestore (users / grids / reports / messages)
   auth.js            الجلسة + الصلاحيات + تغيير كلمة المرور
   storage.js         طبقة localStorage (الحفظ المحلي)
@@ -57,7 +57,6 @@ firestore.rules     قواعد أمان Firestore
 - **GitHub Pages**: كل المسارات نسبية وworkflow جاهز في `.github/workflows/`.
 - **Firebase Hosting**: `firebase deploy --only hosting` (إعدادات الترويسات في `firebase.json`).
 - **قواعد Firestore**: `firebase deploy --only firestore:rules`.
-- **App Check (اختياري)**: ضع مفتاح reCAPTCHA v3 في `APP_CHECK_SITE_KEY` داخل `js/config.js`.
 
 ## ملاحظات
 
