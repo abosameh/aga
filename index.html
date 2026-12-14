@@ -158,7 +158,19 @@ AppBootstrap.init(async () => {
         <h3>${(s.title || '').replace('جدول تفريغ وجبات', 'وجبات')}</h3>
         <p>${s.desc || ''}</p>
         <a href="${s.file}" class="btn btn-outline">فتح الجدول</a>
-      </div>`).join('');
+      </div>`).join('') + `
+      <div class="service-card">
+        <div class="service-icon">🧾</div>
+        <h3>بيان فاتوره</h3>
+        <p>إدخال أعداد الوجبات (المجاني/التأمين/النفقة) وإنشاء الفاتوره آلياً.</p>
+        <a href="page6.html" class="btn btn-outline">فتح</a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🧾</div>
+        <h3>فاتوره العاملين</h3>
+        <p>إدخال أعداد وجبات العاملين وإنشاء الفاتوره آلياً.</p>
+        <a href="page7.html" class="btn btn-outline">فتح</a>
+      </div>`;
   }
 
   /* Gate service cards by permission */
@@ -166,8 +178,9 @@ AppBootstrap.init(async () => {
     const file = card.querySelector('a.btn')?.getAttribute('href');
     if (!file || !file.startsWith('page')) return;
     const sheetId = file.replace('.html', '');
+    const permId = sheetId === 'page6' ? 'page3' : (sheetId === 'page7' ? 'page1' : sheetId);
     const allowed = profile
-      ? Auth.can(profile, sheetId, 'read')
+      ? Auth.can(profile, permId, 'read')
       : true; /* local mode: everyone */
     if (!allowed) {
       card.style.opacity = '0.45';

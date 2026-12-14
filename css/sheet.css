@@ -148,6 +148,10 @@ table.waffle tr.price-row td { background: #fdf6e3; }
 .paper-summary-table td.lbl { background: #eef3f8; font-weight: 700; text-align: right; white-space: nowrap; }
 .paper-summary-table tr.meal-total td { background: #d9e2f3; font-weight: 700; }
 .paper-summary-table tr.grand td { background: #0d47a1; color: #fff; font-weight: 800; }
+.counts-editable td.count-cell { min-width: 42px; cursor: text; }
+.counts-editable td.count-cell[contenteditable="true"]:focus { outline: 2px solid #1565c0; background: #e8f0fe; }
+.period-picker { display: inline-flex; gap: 6px; }
+.inv-period { color: #e8f0fe; font-weight: 700; font-size: 12px; }
 
 /* Offline indicator */
 .offline-indicator {

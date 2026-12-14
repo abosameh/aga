@@ -43,6 +43,21 @@ sheets.forEach(sheet => {
   console.log(`✓ ${sheet.file} (${sheet.id})`);
 });
 
+/* Standalone live pages: page6 (invoices) + page7 (workers). */
+function emitStandalone(templateFile, outFile, token, value) {
+  const p = path.join(PAGES_DIR, templateFile);
+  if (!fs.existsSync(p)) return;
+  const html = fs.readFileSync(p, 'utf8')
+    .replace(new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), value)
+    .replace(/__ORG_NAME__/g, ORG_NAME)
+    .replace(/__ORG_SUB__/g, ORG_SUB)
+    .replace(/__DEVELOPER__/g, DEVELOPER);
+  fs.writeFileSync(path.join(ROOT, outFile), html);
+  console.log(`✓ ${outFile}`);
+}
+emitStandalone('template-summary.html', 'page6.html', '__SUMMARY_TITLE__', 'بيان فاتوره — إدخال أعداد الوجبات');
+emitStandalone('template-work.html', 'page7.html', '__WORK_TITLE__', 'بيان فاتوره — العاملين');
+
 function extract(name, src) {
   const re = new RegExp('const\\s+' + name + '\\s*=\\s*(\\[[\\s\\S]*?\\]|\\{[\\s\\S]*?\\});');
   const m = src.match(re);
