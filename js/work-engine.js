@@ -1,18 +1,29 @@
 /* ============================================================
- * work-engine.js — Live count grids + auto invoice for page1
+ * work-engine.js — page7 (workers)
  * ------------------------------------------------------------
- * Main grid: the 12 two-shift depts as columns, with two editable
- * rows (غداء / عشاء). A separate small table holds the exceptions
- * (عمال غاز: فطار/غداء/عشاء, and the فطار-only units). Below it all,
- * the «بيان فاتوره» (REPORTS.page1) recomputes live. No saving.
+ * Modes:
+ *  1) default: live count grids (two-row غداء/عشاء + عمال غاز +
+ *     units) with auto «بيان فاتوره». A month/year/period picker is
+ *     shown, and a «بيان العاملين» button carries your counts to the
+ *     generator.
+ *  2) ?generator=page1: a standalone, editable beyan mirroring page1's
+ *     departments/shifts (عدد / ثمن الوجبة / الأجمالي + الإجمالي
+ *     النهائي), pre-filled from your page7 input. Printable.
  * ============================================================ */
 
 const WorkApp = (() => {
   const SHEET_ID = 'page1';
   const SHIFT = { shift1: 0, shift2: 1, shift3: 2, breakfast: 0, lunch: 1, dinner: 2 };
+  const GEN_COUNTS_KEY = 'aga_gen_page1';
+  const GEN_PERIOD_KEY = 'aga_gen_period';
+  const GEN_MONTH_KEY = 'aga_gen_month';
+  const GEN_YEAR_KEY = 'aga_gen_year';
 
   let sheet = null;
   let profile = null;
+  let generatorMode = false;
+
+  /* tool-mode state */
   let deptOffset = [];
   let totalCols = 0;
   let finalSumCol = -1;
@@ -21,10 +32,31 @@ const WorkApp = (() => {
   let invoiceFoot = null;
   let invoiceData = null;
 
+  /* generator-mode state */
+  let genQty = [];
+  let genQtyCells = [];
+  let genTotalCells = [];
+  let genGrandCell = null;
+  let genTable = null;
+
+  const now = currentMonthYear();
+  let workYear = now.year;
+  let workMonth = now.month;
+  let workPeriod = 1;
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     ));
+  }
+
+  function rangeText() { return periodRangeLabel(workYear, workMonth, workPeriod); }
+
+  function sepSpan() {
+    const s = document.createElement('span');
+    s.textContent = '/';
+    s.style.cssText = 'color:#666;font-size:12px';
+    return s;
   }
 
   function reportRows() {
@@ -70,10 +102,24 @@ const WorkApp = (() => {
     finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
     counts = new Array(totalCols).fill(0);
 
+    if (new URLSearchParams(window.location.search).get('generator')) {
+      generatorMode = true;
+      try {
+        const p = localStorage.getItem(GEN_PERIOD_KEY); if (p) workPeriod = Number(p) || 1;
+        const m = localStorage.getItem(GEN_MONTH_KEY); if (m) workMonth = Number(m) || now.month;
+        const y = localStorage.getItem(GEN_YEAR_KEY); if (y) workYear = Number(y) || now.year;
+      } catch (_) { /* ignore */ }
+      renderGenerator();
+      return;
+    }
+
+    buildToolbar();
     buildGrid();
     buildInvoice();
     refresh();
   }
+
+  /* ================= shared helpers ================= */
 
   function sectionWithHeader(title) {
     const section = document.createElement('section');
@@ -95,15 +141,71 @@ const WorkApp = (() => {
     return td;
   }
 
-  function countCell(col) {
-    const td = document.createElement('td');
-    td.className = 'count-cell';
-    td.contentEditable = 'true';
-    td.spellcheck = false;
-    td.dataset.col = String(col);
-    td.addEventListener('input', () => onInput(td));
-    td.addEventListener('blur', () => cleanCell(td));
-    return td;
+  function monthYearPicker(tb, onChange) {
+    const mSel = document.createElement('select');
+    mSel.setAttribute('aria-label', 'الشهر');
+    populateSelect(mSel, Array.from({ length: 12 }, (_, i) => i + 1), workMonth);
+    const ySel = document.createElement('select');
+    ySel.setAttribute('aria-label', 'السنة');
+    populateSelect(ySel, Array.from({ length: 11 }, (_, i) => now.year - 5 + i), workYear);
+    mSel.addEventListener('change', () => { workMonth = Number(mSel.value); onChange(); });
+    ySel.addEventListener('change', () => { workYear = Number(ySel.value); onChange(); });
+    tb.appendChild(mSel);
+    tb.appendChild(sepSpan());
+    tb.appendChild(ySel);
+  }
+
+  function periodButtons(tb, onChange) {
+    [1, 2].forEach(p => {
+      const def = PERIODS.find(x => x.id === p);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.period = String(p);
+      b.className = 'btn' + (workPeriod === p ? ' primary' : '');
+      b.textContent = def ? def.label : '';
+      b.addEventListener('click', () => {
+        workPeriod = p;
+        Array.from(tb.querySelectorAll('[data-period]')).forEach(x => {
+          x.className = 'btn' + (Number(x.dataset.period) === workPeriod ? ' primary' : '');
+        });
+        onChange();
+      });
+      tb.appendChild(b);
+    });
+  }
+
+  function updateInvoicePeriod() {
+    document.querySelectorAll('.inv-period').forEach(el => { el.textContent = 'الفترة: ' + rangeText(); });
+  }
+
+  /* ================= tool mode ================= */
+
+  function buildToolbar() {
+    const tb = document.getElementById('toolbar');
+    if (!tb) return;
+    tb.replaceChildren();
+    monthYearPicker(tb, updateInvoicePeriod);
+    periodButtons(tb, updateInvoicePeriod);
+
+    const gb = document.createElement('button');
+    gb.type = 'button';
+    gb.className = 'btn primary';
+    gb.textContent = '🧾 بيان العاملين';
+    gb.addEventListener('click', () => {
+      try {
+        localStorage.setItem(GEN_COUNTS_KEY, JSON.stringify(counts));
+        localStorage.setItem(GEN_PERIOD_KEY, String(workPeriod));
+        localStorage.setItem(GEN_MONTH_KEY, String(workMonth));
+        localStorage.setItem(GEN_YEAR_KEY, String(workYear));
+      } catch (_) { /* ignore */ }
+      window.open('page7.html?generator=page1', '_blank');
+    });
+    tb.appendChild(gb);
+
+    const st = document.createElement('span');
+    st.className = 'status';
+    st.id = 'status';
+    tb.appendChild(st);
   }
 
   function buildGrid() {
@@ -120,7 +222,6 @@ const WorkApp = (() => {
       else unitDepts.push({ name: d.name, offset: deptOffset[di] });
     });
 
-    /* Main: two rows غداء / عشاء across the two-shift depts */
     const main = sectionWithHeader('أعداد الوجبات — ' + sheet.title);
     const mTable = document.createElement('table');
     mTable.className = 'paper-summary-table counts-editable';
@@ -138,7 +239,6 @@ const WorkApp = (() => {
     main.body.appendChild(mTable);
     wrap.appendChild(main.section);
 
-    /* عمال غاز — its own table (فطار / غداء / عشاء) */
     if (gasDepts.length) {
       const gas = sectionWithHeader('أعداد إضافية — عمال غاز');
       const gTable = document.createElement('table');
@@ -158,7 +258,6 @@ const WorkApp = (() => {
       wrap.appendChild(gas.section);
     }
 
-    /* Units — one row (فطار), one column per unit */
     if (unitDepts.length) {
       const units = sectionWithHeader('أعداد إضافية — وحدات (فطار)');
       const uTable = document.createElement('table');
@@ -177,6 +276,17 @@ const WorkApp = (() => {
     }
   }
 
+  function countCell(col) {
+    const td = document.createElement('td');
+    td.className = 'count-cell';
+    td.contentEditable = 'true';
+    td.spellcheck = false;
+    td.dataset.col = String(col);
+    td.addEventListener('input', () => onInput(td));
+    td.addEventListener('blur', () => cleanCell(td));
+    return td;
+  }
+
   function onInput(td) {
     counts[Number(td.dataset.col)] = toNum(td.textContent);
     refresh();
@@ -189,9 +299,7 @@ const WorkApp = (() => {
     refresh();
   }
 
-  function refresh() {
-    updateInvoice();
-  }
+  function refresh() { updateInvoice(); }
 
   function buildInvoice() {
     const section = document.createElement('section');
@@ -200,6 +308,7 @@ const WorkApp = (() => {
     head.className = 'report-header';
     head.innerHTML = `<h3>بيان فاتوره — ${esc(sheet.title)}</h3>
       <div class="report-controls">
+        <span class="inv-period">الفترة: ${rangeText()}</span>
         <button type="button" class="btn" data-print>🖨️ طباعة البيان</button>
       </div>`;
     section.appendChild(head);
@@ -271,6 +380,7 @@ const WorkApp = (() => {
   .head { text-align: center; margin-bottom: 10px; }
   .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
   h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  .period-line { text-align: center; font-size: 10pt; margin-bottom: 10px; }
   table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
   th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
@@ -290,6 +400,11 @@ const WorkApp = (() => {
     const h2 = w.document.createElement('h2');
     h2.textContent = `فاتوره ${sheet.title.replace('جدول تفريغ وجبات', 'وجبات')}`;
     w.document.body.appendChild(h2);
+
+    const pl = w.document.createElement('div');
+    pl.className = 'period-line';
+    pl.textContent = 'الفترة: ' + rangeText();
+    w.document.body.appendChild(pl);
 
     const table = w.document.createElement('table');
     table.innerHTML = '<thead><tr><th>م</th><th class="name">البيان</th><th>الكمية</th><th>السعر</th><th class="total">الإجمالي</th></tr></thead>';
@@ -322,6 +437,229 @@ const WorkApp = (() => {
     w.document.close();
     w.focus();
     setTimeout(() => w.print(), 300);
+  }
+
+  /* ================= generator mode (standalone beyan) ================= */
+
+  function generatorToolbar() {
+    const tb = document.getElementById('toolbar');
+    if (!tb) return;
+    tb.replaceChildren();
+    monthYearPicker(tb, updateGeneratorTitle);
+    periodButtons(tb, updateGeneratorTitle);
+
+    const pr = document.createElement('button');
+    pr.type = 'button'; pr.className = 'btn primary'; pr.textContent = '🖨️ طباعة البيان';
+    pr.onclick = printGenerator;
+    tb.appendChild(pr);
+    const back = document.createElement('a');
+    back.className = 'btn'; back.href = 'page7.html'; back.textContent = '↩️ رجوع';
+    tb.appendChild(back);
+  }
+
+  function updateGeneratorTitle() {
+    const t = document.getElementById('workTitle');
+    if (t) t.textContent = beyanTitle() + ' — ' + rangeText();
+    const sub = document.getElementById('headerSubtitle');
+    if (sub) sub.textContent = 'الفترة: ' + rangeText();
+    document.title = beyanTitle();
+  }
+
+  function beyanTitle() { return 'بيان بإجمالي عدد الوجبات للعاملين و أسعارها'; }
+
+  function renderGenerator() {
+    document.getElementById('grid').replaceChildren();
+    document.getElementById('invoice').replaceChildren();
+    const holder = document.getElementById('beyan');
+    if (holder) holder.style.display = '';
+    generatorToolbar();
+    updateGeneratorTitle();
+
+    buildGeneratorTable();
+
+    let raw = null;
+    try { raw = localStorage.getItem(GEN_COUNTS_KEY); } catch (_) { /* ignore */ }
+    if (raw) {
+      let arr = null;
+      try { arr = JSON.parse(raw); } catch (_) { arr = null; }
+      if (Array.isArray(arr)) {
+        for (let c = 0; c < totalCols; c++) {
+          const v = toNum(arr[c]);
+          genQty[c] = v;
+          if (genQtyCells[c]) genQtyCells[c].textContent = v ? String(v) : '';
+        }
+      }
+    }
+    recomputeGenerator();
+  }
+
+  function buildGeneratorTable() {
+    genQty = new Array(totalCols).fill(0);
+    genQtyCells = new Array(totalCols).fill(null);
+    genTotalCells = new Array(totalCols).fill(null);
+    genGrandCell = null;
+
+    const section = sectionWithHeader(beyanTitle());
+    const table = document.createElement('table');
+    table.className = 'paper-summary-table counts-editable';
+
+    const thead = document.createElement('thead');
+    const deptRow = document.createElement('tr');
+    const lblHead = document.createElement('th');
+    lblHead.className = 'th-date';
+    lblHead.rowSpan = 2;
+    lblHead.textContent = 'الوجبة';
+    deptRow.appendChild(lblHead);
+    sheet.depts.forEach(d => {
+      const th = document.createElement('th');
+      th.colSpan = d.span;
+      th.className = d.finalSum ? 'th-dept th-dept-final' : 'th-dept';
+      th.textContent = d.name;
+      deptRow.appendChild(th);
+    });
+    thead.appendChild(deptRow);
+    if (sheet.shifts) {
+      const shiftRow = document.createElement('tr');
+      if (sheet.shifts.flat) {
+        sheet.shifts.labels.forEach(label => {
+          const th = document.createElement('th');
+          th.className = 'th-shift';
+          th.textContent = label;
+          shiftRow.appendChild(th);
+        });
+      } else {
+        sheet.depts.forEach(d => sheet.shifts.labels.forEach(label => {
+          const th = document.createElement('th');
+          th.className = 'th-shift';
+          th.textContent = label;
+          shiftRow.appendChild(th);
+        }));
+      }
+      thead.appendChild(shiftRow);
+    }
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+
+    const qtyRow = document.createElement('tr');
+    qtyRow.appendChild(labelCell('العدد'));
+    for (let c = 0; c < totalCols; c++) {
+      if (c === finalSumCol) { qtyRow.appendChild(document.createElement('td')); continue; }
+      const td = document.createElement('td');
+      td.className = 'count-cell';
+      td.contentEditable = 'true';
+      td.spellcheck = false;
+      td.dataset.col = String(c);
+      td.addEventListener('input', () => onGenQty(td));
+      td.addEventListener('blur', () => cleanGenQty(td));
+      genQtyCells[c] = td;
+      qtyRow.appendChild(td);
+    }
+    tbody.appendChild(qtyRow);
+
+    const priceRow = document.createElement('tr');
+    priceRow.appendChild(labelCell('ثمن الوجبة'));
+    for (let c = 0; c < totalCols; c++) {
+      const td = document.createElement('td');
+      if (c !== finalSumCol && sheet.prices && sheet.prices[c] !== undefined) td.textContent = String(sheet.prices[c]);
+      priceRow.appendChild(td);
+    }
+    tbody.appendChild(priceRow);
+
+    const totRow = document.createElement('tr');
+    totRow.className = 'meal-total';
+    totRow.appendChild(labelCell('الأجمالي'));
+    for (let c = 0; c < totalCols; c++) {
+      const td = document.createElement('td');
+      genTotalCells[c] = td;
+      totRow.appendChild(td);
+    }
+    if (finalSumCol >= 0) genGrandCell = genTotalCells[finalSumCol];
+    tbody.appendChild(totRow);
+
+    table.appendChild(tbody);
+    genTable = table;
+    section.body.appendChild(table);
+
+    const holder = document.getElementById('beyan') || document.getElementById('grid');
+    holder.replaceChildren(section.section);
+  }
+
+  function onGenQty(td) {
+    genQty[Number(td.dataset.col)] = toNum(td.textContent);
+    recomputeGenerator();
+  }
+
+  function cleanGenQty(td) {
+    const cleaned = normalizeDigits(td.textContent).replace(/[^\d.\-]/g, '');
+    if (cleaned !== td.textContent) td.textContent = cleaned;
+    genQty[Number(td.dataset.col)] = toNum(td.textContent);
+    recomputeGenerator();
+  }
+
+  function recomputeGenerator() {
+    let grand = 0;
+    for (let c = 0; c < totalCols; c++) {
+      if (c === finalSumCol) continue;
+      const price = sheet.prices && sheet.prices[c] !== undefined ? toNum(sheet.prices[c]) : 0;
+      const total = (genQty[c] || 0) * price;
+      grand += total;
+      if (genTotalCells[c]) genTotalCells[c].textContent = total ? fmt(total) : '';
+    }
+    if (genGrandCell) genGrandCell.textContent = grand ? fmt(grand) : '';
+  }
+
+  function printGenerator() {
+    if (!genTable) return;
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(beyanTitle())}</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; }
+  .head { text-align: center; margin-bottom: 6px; }
+  .head .org { font-size: 13pt; font-weight: 800; color: #0d47a1; }
+  .head .sub { font-size: 10pt; color: #334155; font-weight: 600; }
+  .title { text-align: center; font-size: 12pt; font-weight: 800; margin: 8px 0 4px; }
+  .period { text-align: center; font-size: 10pt; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 8pt; }
+  th, td { border: 1px solid #333; padding: 3px 4px; text-align: center; }
+  th { background: #e3ecf7; }
+  th.th-dept { background: #1565c0; color: #fff; font-weight: 700; }
+  th.th-shift { background: #e8f0fe; color: #1a73e8; }
+  td.lbl { text-align: right; font-weight: 700; background: #eef3f8; white-space: nowrap; }
+  tr.meal-total td { background: #d9e2f3; font-weight: 700; }
+  .signatures { display: flex; justify-content: space-around; margin-top: 44px; font-size: 10pt; }
+  .signatures div { text-align: center; }
+  .signatures .line { margin-top: 22px; }
+</style></head><body></body></html>`);
+
+    const head = w.document.createElement('div');
+    head.className = 'head';
+    head.innerHTML = `<div class="org">${APP_CONFIG.ministryName}</div><div class="sub">${APP_CONFIG.hospitalName} — قسم التغذية</div>`;
+    w.document.body.appendChild(head);
+    const title = w.document.createElement('div');
+    title.className = 'title';
+    title.textContent = beyanTitle();
+    w.document.body.appendChild(title);
+    const period = w.document.createElement('div');
+    period.className = 'period';
+    period.textContent = 'الفترة: ' + rangeText();
+    w.document.body.appendChild(period);
+    w.document.body.appendChild(genTable.cloneNode(true));
+
+    const sigs = w.document.createElement('div');
+    sigs.className = 'signatures';
+    ['المدير المالي و الإداري', 'مدير المستشفى'].forEach(role => {
+      const d = w.document.createElement('div');
+      d.innerHTML = `<strong>${role}</strong><div class="line">____________</div>`;
+      sigs.appendChild(d);
+    });
+    w.document.body.appendChild(sigs);
+
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
   }
 
   return { init };
