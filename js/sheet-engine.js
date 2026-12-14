@@ -541,19 +541,21 @@ const SheetApp = (() => {
   /* ---------- serialization ---------- */
 
   function serialize() {
-    const data = {};
+    const data = { _v: CellCodec.VERSION };
     const ROWS = sheet.rows;
+    const dataRows = ROWS - 3;
     const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
-    grid.querySelectorAll('tbody tr').forEach((row, ri) => {
-      if (ri === ROWS - 3 || ri === ROWS - 1) return;
+    const rows = grid.querySelectorAll('tbody tr');
+    for (let ri = 0; ri < dataRows; ri++) {
+      const row = rows[ri];
       data[`date${ri + 1}`] = row.children[0].textContent.trim();
       for (let c = 0; c < totalCols; c++) {
         if (c === finalSumCol) continue;
         const value = row.children[c + 1].textContent.trim();
-        if (value) data[`${colKeys[c]}${ri + 1}`] = value;
+        if (value) data[CellCodec.key(c + 1, ri + 1)] = value;
       }
-    });
-    const priceRow = grid.querySelectorAll('tbody tr')[ROWS - 2];
+    }
+    const priceRow = rows[ROWS - 2];
     if (priceRow) {
       data.price = [];
       for (let c = 0; c < totalCols; c++) {
@@ -564,26 +566,25 @@ const SheetApp = (() => {
     return data;
   }
 
-  function applyData(data) {
+  function applyData(raw) {
     const ROWS = sheet.rows;
+    const dataRows = ROWS - 3;
     const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
-    grid.querySelectorAll('tbody tr').forEach((row, ri) => {
-      if (ri === ROWS - 3 || ri === ROWS - 1) return;
+    const data = CellCodec.upgrade(raw, sheet);
+    const rows = grid.querySelectorAll('tbody tr');
+    for (let ri = 0; ri < dataRows; ri++) {
+      const row = rows[ri];
       row.children[0].textContent = data[`date${ri + 1}`] || '';
       for (let c = 0; c < totalCols; c++) {
         if (c === finalSumCol) continue;
-        let value = data[`${colKeys[c]}${ri + 1}`];
-        if (value === undefined) value = data[`${String.fromCharCode(65 + c)}${ri + 1}`] || '';
-        row.children[c + 1].textContent = value;
+        row.children[c + 1].textContent = CellCodec.get(data, c + 1, ri + 1);
       }
-    });
-    const priceRow = grid.querySelectorAll('tbody tr')[ROWS - 2];
+    }
+    const priceRow = rows[ROWS - 2];
     if (priceRow) {
-      if (Array.isArray(data.price)) {
-        for (let c = 0; c < totalCols; c++) {
-          if (c === finalSumCol) continue;
-          priceRow.children[c + 1].textContent = data.price[c] || '';
-        }
+      for (let c = 0; c < totalCols; c++) {
+        if (c === finalSumCol) continue;
+        priceRow.children[c + 1].textContent = (Array.isArray(data.price) && data.price[c]) || '';
       }
       for (let c = 0; c < totalCols; c++) {
         if (c === finalSumCol) continue;

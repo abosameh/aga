@@ -123,7 +123,7 @@ const Cloud = (() => {
         cells: data.cells || data,
         _meta: data._meta || {},
         updatedAt: FirebaseInit.serverTimestamp()
-      }, { merge: true });
+      });
       return true;
     } catch (e) {
       return false;
