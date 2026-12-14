@@ -3,18 +3,24 @@
   "productName": "نظام إدارة الوجبات — مستشفى أجا",
   "version": "1.0.0",
   "description": "نظام إدارة وتفريغ وجبات المرضى والعاملين بمستشفى أجا النموذجي",
-  "main": "electron/main.js",
+  "author": "abosameh",
+  "main": "electron/main.cjs",
   "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "electron .",
     "build": "npm run generate && electron-builder",
+    "build:linux": "npm run generate && electron-builder --linux AppImage",
+    "build:win": "npm run generate && electron-builder --win nsis",
     "generate": "node scripts/generate-pages.js",
     "test": "node scripts/test-config.js && node scripts/test-math.js",
     "test:config": "node scripts/test-config.js",
     "test:math": "node scripts/test-math.js",
     "backup": "node scripts/backup.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0"
   },
   "devDependencies": {
     "electron": "^31.0.0",
@@ -32,11 +38,17 @@
       "css/**/*",
       "js/**/*",
       "logo.png",
+      "manifest.webmanifest",
+      "icon-192.png",
+      "icon-512.png",
       "sw.js",
       "electron/**/*"
     ],
     "win": { "target": "nsis" },
-    "linux": { "target": "AppImage", "category": "Office" },
-    "mac": { "target": "dmg" }
+    "linux": { "target": "AppImage", "category": "Office", "icon": "logo.png" },
+    "mac": { "target": "dmg" },
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**"
+    ]
   }
 }
