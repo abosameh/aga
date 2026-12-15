@@ -84,7 +84,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   <div>
     <a href="index.html">الرئيسية</a>
     <button id="adminPwdBtn" onclick="admin.changeOwnPassword()">🔑 كلمة المرور</button>
-    <button onclick="auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
+    <button onclick="Auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
   </div>
 </div>
 
@@ -155,17 +155,13 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/auth.js"></script>
 <script>
-const auth = FirebaseInit.auth();
-const db = FirebaseInit.firestore();
+let auth = null, db = null, sdk = null;
 
 const admin = (() => {
   let users = [];
@@ -214,8 +210,8 @@ const admin = (() => {
       const statusText = u.status === 'disabled' ? 'معطل' : 'نشط';
       li.innerHTML = `
         <div>
-          <div class="user-name">${u.name || u.email}</div>
-          <div class="user-meta">${u.email}</div>
+          <div class="user-name">${esc(u.name || u.email)}</div>
+          <div class="user-meta">${esc(u.email)}</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
           <span class="badge ${roleBadge}">${roleText}</span>
@@ -278,7 +274,7 @@ const admin = (() => {
 
   async function deleteUser() {
     if (!currentEditUid) return;
-    if (auth.currentUser && currentEditUid === auth.currentUser.uid) {
+    if (auth && auth.currentUser && currentEditUid === auth.currentUser.uid) {
       showMsg('لا يمكنك تعطيل حسابك الحالي', 'error');
       return;
     }
@@ -581,8 +577,8 @@ const admin = (() => {
 
     const head = w.document.createElement('div');
     head.className = 'header-top';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>
-      <div class="sheet-subtitle">${r.periodLabel || r.periodKey || ''}</div>`;
+    head.innerHTML = `<div class="org-name">${esc(APP_CONFIG.invoiceOrgName)}</div>
+      <div class="sheet-subtitle">${esc(r.periodLabel || r.periodKey || '')}</div>`;
     w.document.body.appendChild(head);
 
     const title = w.document.createElement('h2');
@@ -596,12 +592,12 @@ const admin = (() => {
     const tbody = w.document.createElement('tbody');
     (r.rows || []).forEach((row, i) => {
       const tr = w.document.createElement('tr');
-      tr.innerHTML = `<td>${i + 1}</td><td class="name">${row.label || ''}</td><td>${row.qty ?? 0}</td><td>${row.price ?? 0}</td><td class="total">${row.total ?? 0}</td>`;
+      tr.innerHTML = `<td>${i + 1}</td><td class="name">${esc(row.label || '')}</td><td>${esc(row.qty ?? 0)}</td><td>${esc(row.price ?? 0)}</td><td class="total">${esc(row.total ?? 0)}</td>`;
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
     const tfoot = w.document.createElement('tfoot');
-    tfoot.innerHTML = `<tr><td colspan="4">إجمالي الفاتوره</td><td>${r.grandTotal ?? 0}</td></tr>`;
+    tfoot.innerHTML = `<tr><td colspan="4">إجمالي الفاتوره</td><td>${esc(r.grandTotal ?? 0)}</td></tr>`;
     table.appendChild(tfoot);
     w.document.body.appendChild(table);
 
@@ -695,32 +691,21 @@ const admin = (() => {
     const email = normalized + '@hospital.local';
     if (users.some(u => u.email === email)) { showMsg('يوجد مستخدم بهذا الاسم بالفعل', 'error'); return; }
 
-    /* second app instance so the admin can create users */
-    const secondaryName = 'userCreator_' + Date.now();
-    let secondaryApp = null;
     try {
-      secondaryApp = firebase.apps.find(a => a.name === secondaryName) ||
-        firebase.initializeApp(FIREBASE_CONFIG, secondaryName);
-      const secondaryAuth = secondaryApp.auth();
-      const userCred = await secondaryAuth.createUserWithEmailAndPassword(email, password);
-      await userCred.user.updateProfile({ displayName: name });
+      const { uid } = await Auth.createUserAsAdmin(email, password, name);
       const perms = role === 'admin'
         ? Auth.fullPerms()
         : (() => { const p = Auth.emptyPerms(); SHEETS.forEach(s => { p[s.id].read = true; }); return p; })();
-      await db.collection('users').doc(userCred.user.uid).set({
-        uid: userCred.user.uid, name, email, role, status: 'active', permissions: perms,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      const s = await FirebaseInit.ready();
+      await s.F.setDoc(s.F.doc(s.db, 'users', uid), {
+        uid, name, email, role, status: 'active', permissions: perms,
+        createdAt: s.F.serverTimestamp()
       });
       showMsg('تم إنشاء المستخدم بنجاح', 'success');
       $('newName').value = ''; $('newPassword').value = '';
       loadUsers();
     } catch (e) {
       showMsg('فشل الإنشاء: ' + e.message, 'error');
-    } finally {
-      if (secondaryApp) {
-        try { await secondaryApp.auth().signOut(); } catch (_) {}
-        try { await secondaryApp.delete(); } catch (_) {}
-      }
     }
   }
 
@@ -830,6 +815,18 @@ const admin = (() => {
 
 (async () => {
   admin.showLoading(true);
+  /* Watchdog: never leave the spinner running forever on a stalled
+   * network call — surface an error the admin can act on. */
+  const watchdog = setTimeout(() => {
+    const el = document.getElementById('loading');
+    if (el && el.style.display !== 'none') {
+      admin.showLoading(false);
+      admin.showMsg('تجاوز وقت التحميل — تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة', 'error');
+    }
+  }, 15000);
+  sdk = await FirebaseInit.ready();
+  auth = sdk ? sdk.auth : null;
+  db = sdk ? sdk.db : null;
   const user = await FirebaseInit.currentUser();
   /* No admin yet → setup screen (before login) */
   if (!user) {
@@ -838,16 +835,17 @@ const admin = (() => {
     return;
   }
   try {
-    const doc = await db.collection('users').doc(user.uid).get();
-    if (!doc.exists) { await auth.signOut(); window.location.href = 'auth.html'; return; }
-    const data = doc.data();
+    const data = await Cloud.getUserDoc(user.uid);
+    if (!data) { await Auth.signOut(); window.location.href = 'auth.html'; return; }
     if (data.role !== 'admin') { alert('غير مسموح بدخول لوحة المسؤولين'); window.location.href = 'index.html'; return; }
-    if (data.status === 'disabled') { await auth.signOut(); alert('الحساب معطل'); window.location.href = 'auth.html'; return; }
+    if (data.status === 'disabled') { await Auth.signOut(); alert('الحساب معطل'); window.location.href = 'auth.html'; return; }
     admin.$('currentUserDisplay').textContent = 'مرحباً، ' + (data.name || data.email) + ' (المسؤول)';
     await admin.loadUsers();
     admin.initSavedDataSearch();
+    clearTimeout(watchdog);
   } catch (e) {
     console.error(e);
+    clearTimeout(watchdog);
     admin.showLoading(false);
   }
 })();

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+aga-local/
+*.deb
 .DS_Store
 *.log
 *.apk

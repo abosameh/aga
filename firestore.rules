@@ -3,8 +3,13 @@
  * ------------------------------------------------------------
  * Three logical "databases" (collections):
  *   - users   : user profiles; read by self/admins, write by admins
- *   - grids   : sheet data; read/write per user permissions
- *   - reports : saved invoices; read all signed-in, write signed-in
+ *   - grids   : sheet data; read per 'read', write per 'save'
+ *               combined with 'create' (new doc) / 'update' (existing)
+ *   - reports : saved invoices; read per 'search', create/update
+ *               by owner with 'save', delete by owner with 'delete'
+ * Permission checks mirror the client gates in sheet-engine.js
+ * (update = edit cells, save = persist buttons, delete = clear/
+ * delete buttons, search = saved-reports search box).
  * Upload via Firebase CLI:
  *   firebase deploy --only firestore:rules
  * ============================================================ */
@@ -23,14 +28,20 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(uid);
     }
 
+    function userData() {
+      return get(userDoc(request.auth.uid)).data;
+    }
+
     function isAdmin() {
       return signedIn()
         && exists(userDoc(request.auth.uid))
-        && get(userDoc(request.auth.uid)).data.role == 'admin';
+        && 'role' in userData()
+        && userData().role == 'admin';
     }
 
     function hasAdmin() {
       return exists(/databases/$(database)/documents/system/status)
+        && 'hasAdmin' in get(/databases/$(database)/documents/system/status).data
         && get(/databases/$(database)/documents/system/status).data.hasAdmin == true;
     }
 
@@ -49,9 +60,14 @@ service cloud.firestore {
       );
     }
 
+    /* Missing permissions map / sheet entry / key = false (never errors) */
     function permTrue(sheetId, key) {
-      return (key in get(userDoc(request.auth.uid)).data.permissions[sheetId])
-        && get(userDoc(request.auth.uid)).data.permissions[sheetId][key] == true;
+      return signedIn()
+        && exists(userDoc(request.auth.uid))
+        && 'permissions' in userData()
+        && sheetId in userData().permissions
+        && key in userData().permissions[sheetId]
+        && userData().permissions[sheetId][key] == true;
     }
 
     /* sheetId may be 'page1' or 'page1_2026_12_P1' (grids doc ids) */
@@ -69,6 +85,7 @@ service cloud.firestore {
         || (
           signedIn()
           && !(exists(/databases/$(database)/documents/system/status)
+               && 'hasAdmin' in get(/databases/$(database)/documents/system/status).data
                && get(/databases/$(database)/documents/system/status).data.hasAdmin == true)
         );
     }
@@ -86,10 +103,18 @@ service cloud.firestore {
     }
 
     /* ---------- grids ---------- */
+    /* saveGrid() uses set(): first save of a period = create,
+     * later saves = update. Both require the 'save' permission
+     * (the client's save buttons); create additionally accepts
+     * 'create' as an alternative to 'update' so existing
+     * update+save users keep working. */
 
     match /grids/{docId} {
       allow read: if signedIn() && hasPerm('read', basePage(docId));
-      allow create, update: if signedIn() && hasPerm('update', basePage(docId));
+      allow create: if signedIn() && hasPerm('save', basePage(docId))
+        && (hasPerm('create', basePage(docId)) || hasPerm('update', basePage(docId)));
+      allow update: if signedIn() && hasPerm('save', basePage(docId))
+        && hasPerm('update', basePage(docId));
       allow delete: if signedIn() && hasPerm('delete', basePage(docId));
     }
 
@@ -97,19 +122,36 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow read: if isAdmin() || (signedIn() && hasPerm('search', basePage(resource.data.sheetId)));
-      /* creator must own the record and reference a known sheet */
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.sheetId in ['page1', 'page2', 'page3', 'page4', 'page5'];
-      allow delete: if signedIn() && (request.auth.uid == resource.data.uid || isAdmin());
+      /* creator must own the record, reference a known sheet, and hold
+       * the 'save' permission for it (mirrors the save-invoice button) */
+      allow create: if isAdmin()
+        || (signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.sheetId in ['page1', 'page2', 'page3', 'page4', 'page5']
+          && hasPerm('save', request.resource.data.sheetId));
+      /* owner may edit own report; uid/sheetId are immutable */
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == resource.data.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.sheetId == resource.data.sheetId
+          && hasPerm('save', basePage(resource.data.sheetId)));
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == resource.data.uid
+            && hasPerm('delete', basePage(resource.data.sheetId)));
     }
 
     /* ---------- messages (contact form) ---------- */
+    /* Bounds match the client-side slices in cloud.js saveMessage().
+     * Rules cannot rate-limit; App Check is the spam fix (see plan). */
 
     match /messages/{messageId} {
       allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() <= 120
         && request.resource.data.email is string
+        && request.resource.data.email.size() <= 160
         && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
         && request.resource.data.message.size() <= 2000;
       allow read, update, delete: if isAdmin();
     }

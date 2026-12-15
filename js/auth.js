@@ -34,7 +34,7 @@ const Auth = (() => {
   }
 
   async function currentProfile() {
-    if (!FirebaseInit.isConfigured()) {
+    if (!(await FirebaseInit.ready())) {
       return { ...guestUser(), permissions: fullPerms() };
     }
     const fbUser = await Cloud.getCurrentUser();
@@ -75,19 +75,46 @@ const Auth = (() => {
 
   /* Change the signed-in user's password (re-authenticate first). */
   async function changePassword(currentPwd, newPwd) {
-    if (!FirebaseInit.isConfigured()) return { ok: false, error: 'الوضع المحلي — لا كلمات مرور' };
-    const a = FirebaseInit.auth();
-    const user = a && a.currentUser;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { ok: false, error: 'الوضع المحلي — لا كلمات مرور' };
+    const user = sdk.auth.currentUser;
     if (!user) return { ok: false, error: 'غير مسجل الدخول' };
     try {
-      const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPwd);
-      await user.reauthenticateWithCredential(cred);
-      await user.updatePassword(newPwd);
+      const cred = sdk.A.EmailAuthProvider.credential(user.email, currentPwd);
+      await sdk.A.reauthenticateWithCredential(user, cred);
+      await sdk.A.updatePassword(user, newPwd);
       return { ok: true };
     } catch (e) {
       return { ok: false, error: e.code === 'auth/wrong-password' ? 'كلمة المرور الحالية غير صحيحة' : (e.message || 'فشل التغيير') };
     }
   }
 
-  return { PERMISSIONS, guestUser, fullPerms, emptyPerms, currentProfile, can, sheetAccess, guardBootstrap, changePassword };
+  async function signOut() {
+    const sdk = await FirebaseInit.ready();
+    if (sdk) await sdk.A.signOut(sdk.auth);
+  }
+
+  /* Create an auth user without signing the admin out (secondary app).
+   * Returns the new user's uid/email; throws on failure. The caller
+   * writes the users/{uid} profile doc. */
+  async function createUserAsAdmin(email, password, name) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) throw new Error('الوضع المحلي — لا يمكن إنشاء حساب');
+    const secondaryName = 'userCreator_' + Date.now();
+    let secondaryApp = null;
+    try {
+      secondaryApp = sdk.App.initializeApp(FIREBASE_CONFIG, secondaryName);
+      const secondaryAuth = sdk.A.getAuth(secondaryApp);
+      const cred = await sdk.A.createUserWithEmailAndPassword(secondaryAuth, email, password);
+      await sdk.A.updateProfile(cred.user, { displayName: name });
+      return { uid: cred.user.uid, email: cred.user.email };
+    } finally {
+      if (secondaryApp) {
+        try { await sdk.A.signOut(sdk.A.getAuth(secondaryApp)); } catch (_) {}
+        try { await sdk.App.deleteApp(secondaryApp); } catch (_) {}
+      }
+    }
+  }
+
+  return { PERMISSIONS, guestUser, fullPerms, emptyPerms, currentProfile, can, sheetAccess, guardBootstrap, changePassword, signOut, createUserAsAdmin };
 })();

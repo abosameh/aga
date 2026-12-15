@@ -8,7 +8,9 @@
  *     generator.
  *  2) ?generator=page1: a standalone, editable beyan mirroring page1's
  *     departments/shifts (عدد / ثمن الوجبة / الأجمالي + الإجمالي
- *     النهائي), pre-filled from your page7 input. Printable.
+ *     النهائي). Counts come from your page7 input, or pick a saved
+ *     page1 grid from the dropdown — its per-column meal totals are
+ *     summed into the beyan quantities. Printable.
  * ============================================================ */
 
 const WorkApp = (() => {
@@ -71,9 +73,10 @@ const WorkApp = (() => {
     if (!sheet) throw new Error('Unknown sheet: ' + SHEET_ID);
 
     if (await Auth.guardBootstrap()) return;
-    const fbUser = FirebaseInit.isConfigured() ? await FirebaseInit.currentUser() : null;
+    const sdk = await FirebaseInit.ready();
+    const fbUser = sdk ? await FirebaseInit.currentUser() : null;
     profile = await Auth.currentProfile();
-    if (FirebaseInit.isConfigured() && !fbUser) {
+    if (sdk && !fbUser) {
       window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
       return;
     }
@@ -90,7 +93,7 @@ const WorkApp = (() => {
     if (logoutBtn) {
       logoutBtn.style.display = FirebaseInit.isConfigured() && !profile.isGuest ? '' : 'none';
       logoutBtn.addEventListener('click', async () => {
-        if (FirebaseInit.isConfigured() && !profile.isGuest) await firebase.auth().signOut();
+        if (FirebaseInit.isConfigured() && !profile.isGuest) await Auth.signOut();
         window.location.href = 'auth.html';
       });
     }
@@ -445,8 +448,27 @@ const WorkApp = (() => {
     const tb = document.getElementById('toolbar');
     if (!tb) return;
     tb.replaceChildren();
-    monthYearPicker(tb, updateGeneratorTitle);
-    periodButtons(tb, updateGeneratorTitle);
+
+    const lbl = document.createElement('label');
+    lbl.setAttribute('for', 'savedGridSelect');
+    lbl.textContent = 'جدول محفوظ من العاملين:';
+    tb.appendChild(lbl);
+
+    const sel = document.createElement('select');
+    sel.id = 'savedGridSelect';
+    sel.setAttribute('aria-label', 'اختر جدولاً محفوظاً من جدول تفريغ وجبات العاملين');
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'اختر الفترة…';
+    sel.appendChild(placeholder);
+    sel.addEventListener('change', () => loadSavedGrid(sel.value));
+    tb.appendChild(sel);
+    populateSavedGrids(sel);
+
+    const st = document.createElement('span');
+    st.className = 'status';
+    st.id = 'genGridStatus';
+    tb.appendChild(st);
 
     const pr = document.createElement('button');
     pr.type = 'button'; pr.className = 'btn primary'; pr.textContent = '🖨️ طباعة البيان';
@@ -455,6 +477,83 @@ const WorkApp = (() => {
     const back = document.createElement('a');
     back.className = 'btn'; back.href = 'page7.html'; back.textContent = '↩️ رجوع';
     tb.appendChild(back);
+  }
+
+  function genStatus(msg) {
+    const el = document.getElementById('genGridStatus');
+    if (el) el.textContent = msg;
+  }
+
+  function parsePeriodKey(key) {
+    const m = String(key || '').match(/^page1_(\d{4})_(\d{1,2})_P([12])$/);
+    return m ? { year: Number(m[1]), month: Number(m[2]), period: Number(m[3]) } : null;
+  }
+
+  /* Fill the dropdown with every saved page1 grid (cloud + local),
+   * newest period first. Cloud wins when a period exists in both. */
+  async function populateSavedGrids(sel) {
+    const byKey = new Map();
+    try {
+      const grids = await Cloud.listGrids();
+      grids
+        .filter(g => g.sheetId === 'page1' || String(g.id || g.periodKey || '').startsWith('page1_'))
+        .forEach(g => {
+          const key = g.periodKey || g.id;
+          if (key) byKey.set(key, 'cloud');
+        });
+    } catch (_) { /* local list below still applies */ }
+    try {
+      Storage.listRecords(SHEET_ID).forEach(r => {
+        if (r.periodKey && !byKey.has(r.periodKey)) byKey.set(r.periodKey, 'local');
+      });
+    } catch (_) { /* ignore */ }
+
+    Array.from(byKey.keys()).sort().reverse().forEach(key => {
+      const p = parsePeriodKey(key);
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = (p ? periodRangeLabel(p.year, p.month, p.period) : key) +
+        (byKey.get(key) === 'cloud' ? ' ☁️' : ' 📴');
+      sel.appendChild(opt);
+    });
+    if (byKey.size === 0) genStatus('لا توجد جداول محفوظة بعد');
+  }
+
+  /* Load one saved page1 grid: sum each column over the period's
+   * date rows and place the totals into the generator quantities
+   * (same column order), then recompute. Period label follows the
+   * chosen grid. Cloud copy preferred, local record as fallback. */
+  async function loadSavedGrid(periodKey) {
+    if (!periodKey) return;
+    let cells = null;
+    try {
+      const g = await Cloud.getGrid(SHEET_ID, periodKey);
+      if (g) cells = g.cells;
+    } catch (_) { /* fall through to local */ }
+    if (!cells) {
+      const r = Storage.getRecord(SHEET_ID, periodKey);
+      if (r) cells = r.cells || r;
+    }
+    if (!cells) {
+      genStatus('تعذر تحميل الجدول المحدد');
+      return;
+    }
+
+    const p = parsePeriodKey(periodKey);
+    if (p) { workYear = p.year; workMonth = p.month; workPeriod = p.period; }
+
+    const data = CellCodec.upgrade(cells, sheet);
+    const dataRows = Math.max(0, sheet.rows - 3);
+    for (let c = 0; c < totalCols; c++) {
+      if (c === finalSumCol) { genQty[c] = 0; continue; }
+      let sum = 0;
+      for (let r = 1; r <= dataRows; r++) sum += toNum(CellCodec.get(data, c + 1, r));
+      genQty[c] = sum;
+      if (genQtyCells[c]) genQtyCells[c].textContent = sum ? String(sum) : '';
+    }
+    recomputeGenerator();
+    updateGeneratorTitle();
+    genStatus('تم تحميل الجدول — ' + rangeText());
   }
 
   function updateGeneratorTitle() {

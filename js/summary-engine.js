@@ -8,8 +8,10 @@
  *     when its button is clicked.
  *  2) ?generator=page3|page4|page5: a standalone, editable
  *     "second section" table (categories × meals) pre-filled with the
- *     counts you entered on page6, plus month/year/period controls.
- *     Not connected to saved sheets. Printable.
+ *     counts you entered on page6, or filled from a saved sheet grid
+ *     picked from the dropdown (all three sheets, grouped; picking
+ *     another sheet's grid switches the generator to that sheet).
+ *     Printable.
  * ============================================================ */
 
 const SummaryApp = (() => {
@@ -103,9 +105,10 @@ const SummaryApp = (() => {
 
   async function init() {
     if (await Auth.guardBootstrap()) return;
-    const fbUser = FirebaseInit.isConfigured() ? await FirebaseInit.currentUser() : null;
+    const sdk = await FirebaseInit.ready();
+    const fbUser = sdk ? await FirebaseInit.currentUser() : null;
     profile = await Auth.currentProfile();
-    if (FirebaseInit.isConfigured() && !fbUser) {
+    if (sdk && !fbUser) {
       window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
       return;
     }
@@ -122,7 +125,7 @@ const SummaryApp = (() => {
     if (logoutBtn) {
       logoutBtn.style.display = FirebaseInit.isConfigured() && !profile.isGuest ? '' : 'none';
       logoutBtn.addEventListener('click', async () => {
-        if (FirebaseInit.isConfigured() && !profile.isGuest) await firebase.auth().signOut();
+        if (FirebaseInit.isConfigured() && !profile.isGuest) await Auth.signOut();
         window.location.href = 'auth.html';
       });
     }
@@ -448,29 +451,37 @@ const SummaryApp = (() => {
     return `بيان بإجمالي عدد الوجبات لمرضى ${noun} و أسعارها`;
   }
 
+  /* selection to restore after a cross-sheet generator rebuild */
+  let pendingGridKey = null;
+
+  function parsePeriodKey(key) {
+    const m = String(key || '').match(/^(page[345])_(\d{4})_(\d{1,2})_P([12])$/);
+    return m ? { sheetId: m[1], year: Number(m[2]), month: Number(m[3]), period: Number(m[4]) } : null;
+  }
+
   function generatorToolbar() {
     const tb = document.getElementById('toolbar');
     tb.replaceChildren();
 
-    const mSel = document.createElement('select');
-    mSel.setAttribute('aria-label', 'الشهر');
-    populateSelect(mSel, Array.from({ length: 12 }, (_, i) => i + 1), genMonth);
-    const ySel = document.createElement('select');
-    ySel.setAttribute('aria-label', 'السنة');
-    populateSelect(ySel, Array.from({ length: 11 }, (_, i) => now.year - 5 + i), genYear);
-    mSel.addEventListener('change', () => { genMonth = Number(mSel.value); updateBeyanPeriod(); });
-    ySel.addEventListener('change', () => { genYear = Number(ySel.value); updateBeyanPeriod(); });
-    tb.appendChild(mSel);
-    tb.appendChild(sepSpan());
-    tb.appendChild(ySel);
+    const lbl = document.createElement('label');
+    lbl.setAttribute('for', 'savedGridSelect');
+    lbl.textContent = 'جدول محفوظ:';
+    tb.appendChild(lbl);
 
-    const picker = periodPicker(() => genPeriod);
-    Array.from(picker.children).forEach(b => b.addEventListener('click', () => {
-      genPeriod = Number(b.dataset.period);
-      refreshPeriodPicker(picker, genPeriod);
-      updateBeyanPeriod();
-    }));
-    tb.appendChild(picker);
+    const sel = document.createElement('select');
+    sel.id = 'savedGridSelect';
+    sel.setAttribute('aria-label', 'اختر جدولاً محفوظاً من جداول المرضى');
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'اختر الفترة…';
+    sel.appendChild(placeholder);
+    sel.addEventListener('change', () => loadSavedGrid(sel.value));
+    tb.appendChild(sel);
+    populateSavedGrids(sel);
+
+    const st = document.createElement('span');
+    st.className = 'status'; st.id = 'status';
+    tb.appendChild(st);
 
     const pr = document.createElement('button');
     pr.type = 'button'; pr.className = 'btn primary'; pr.textContent = '🖨️ طباعة البيان';
@@ -479,9 +490,101 @@ const SummaryApp = (() => {
     const back = document.createElement('a');
     back.className = 'btn'; back.href = 'page6.html'; back.textContent = '↩️ رجوع';
     tb.appendChild(back);
-    const st = document.createElement('span');
-    st.className = 'status'; st.id = 'status';
-    tb.appendChild(st);
+  }
+
+  /* Fill the dropdown with every saved grid of the three sheets
+   * (cloud + local, grouped by sheet, newest period first).
+   * Cloud wins when a period exists in both. */
+  async function populateSavedGrids(sel) {
+    const byKey = new Map();
+    try {
+      const grids = await Cloud.listGrids();
+      grids
+        .filter(g => TYPES.some(t => t.key === g.sheetId) ||
+          TYPES.some(t => String(g.id || g.periodKey || '').startsWith(t.key + '_')))
+        .forEach(g => {
+          const key = g.periodKey || g.id;
+          if (key) byKey.set(key, 'cloud');
+        });
+    } catch (_) { /* local list below still applies */ }
+    TYPES.forEach(t => {
+      try {
+        Storage.listRecords(t.key).forEach(r => {
+          if (r.periodKey && !byKey.has(r.periodKey)) byKey.set(r.periodKey, 'local');
+        });
+      } catch (_) { /* ignore */ }
+    });
+
+    TYPES.forEach(t => {
+      const keys = Array.from(byKey.keys())
+        .filter(k => k.startsWith(t.key + '_'))
+        .sort().reverse();
+      if (!keys.length) return;
+      const group = document.createElement('optgroup');
+      group.label = t.label;
+      keys.forEach(key => {
+        const p = parsePeriodKey(key);
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = (p ? periodRangeLabel(p.year, p.month, p.period) : key) +
+          (byKey.get(key) === 'cloud' ? ' ☁️' : ' 📴');
+        group.appendChild(opt);
+      });
+      sel.appendChild(group);
+    });
+
+    if (pendingGridKey &&
+        Array.from(sel.querySelectorAll('option')).some(o => o.value === pendingGridKey)) {
+      sel.value = pendingGridKey;
+    }
+    pendingGridKey = null;
+    if (byKey.size === 0) setStatus('لا توجد جداول محفوظة بعد');
+  }
+
+  /* Load one saved grid: sum each column over the period's date
+   * rows and place the totals into the generator quantities
+   * (meal × category), then recompute. A grid from another sheet
+   * switches the generator to that sheet first. Cloud copy
+   * preferred, local record as fallback. */
+  async function loadSavedGrid(periodKey) {
+    if (!periodKey) return;
+    const p = parsePeriodKey(periodKey);
+    if (!p) return;
+
+    let cells = null;
+    try {
+      const g = await Cloud.getGrid(p.sheetId, periodKey);
+      if (g) cells = g.cells;
+    } catch (_) { /* fall through to local */ }
+    if (!cells) {
+      const r = Storage.getRecord(p.sheetId, periodKey);
+      if (r) cells = r.cells || r;
+    }
+    if (!cells) {
+      setStatus('تعذر تحميل الجدول المحدد');
+      return;
+    }
+
+    if (p.sheetId !== generatorSheet) {
+      generatorSheet = p.sheetId;
+      pendingGridKey = periodKey;
+      renderGenerator();
+    }
+    const sheet = SHEETS.find(s => s.id === generatorSheet);
+    const data = CellCodec.upgrade(cells, sheet);
+    const dataRows = Math.max(0, sheet.rows - 3);
+    MEALS.forEach((_, m) => genCats.forEach((c, ci) => {
+      let sum = 0;
+      for (let r = 1; r <= dataRows; r++) sum += toNum(CellCodec.get(data, c.offset + m + 1, r));
+      genQty[m][ci] = sum;
+      const cell = genQtyCells[m] && genQtyCells[m][ci];
+      if (cell) cell.textContent = sum ? String(sum) : '';
+    }));
+
+    genYear = p.year; genMonth = p.month; genPeriod = p.period;
+    recomputeGenerator();
+    updateBeyanPeriod();
+    setStatus('تم تحميل الجدول — ' + rangeText(genYear, genMonth, genPeriod));
   }
 
   function updateBeyanPeriod() {

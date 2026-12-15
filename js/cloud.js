@@ -1,32 +1,25 @@
 /* ============================================================
- * cloud.js — Firestore data access layer
+ * cloud.js — Firestore data access layer (modular SDK)
  * ------------------------------------------------------------
- * Mirrors the Storage API (js/storage.js) but against Firestore.
+ * Mirrors the Storage API (js/storage.js).
  * Three logical "databases" = three collections:
  *   - users   : user accounts + roles + permissions
  *   - grids   : per-sheet, per-period grid snapshots
  *   - reports : saved invoice reports (searchable, downloadable)
  *
- * Guarded by FirebaseInit — every function is a no-op returning
- * null/[] when Firebase is not configured.
+ * Guarded by FirebaseInit.ready() — every function is a no-op
+ * returning null/[]/false when Firebase is unavailable (local
+ * mode or CDN unreachable), awaited internally.
  * ============================================================ */
 
 const Cloud = (() => {
-  function db() {
-    return FirebaseInit.firestore();
-  }
-
-  function auth() {
-    return FirebaseInit.auth();
-  }
-
   /* ---------------- users ---------------- */
 
   async function getCurrentUser() {
-    const a = auth();
-    if (!a) return null;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
     return new Promise(resolve => {
-      const unsub = a.onAuthStateChanged(user => {
+      const unsub = sdk.A.onAuthStateChanged(sdk.auth, user => {
         unsub();
         resolve(user || null);
       });
@@ -34,22 +27,22 @@ const Cloud = (() => {
   }
 
   async function getUserDoc(uid) {
-    const d = db();
-    if (!d) return null;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
     try {
-      const snap = await d.collection('users').doc(uid).get();
-      return snap.exists ? { uid, ...normalizeProfile(snap.data()) } : null;
+      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'users', uid));
+      return snap.exists() ? { uid, ...normalizeProfile(snap.data()) } : null;
     } catch (e) {
       return null;
     }
   }
 
   async function listUsers() {
-    const d = db();
-    if (!d) return [];
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return [];
     try {
-      const snap = await d.collection('users').get();
-      return snap.docs.map(doc => ({ uid: doc.id, ...normalizeProfile(doc.data()) }));
+      const snap = await sdk.F.getDocs(sdk.F.collection(sdk.db, 'users'));
+      return snap.docs.map(d => ({ uid: d.id, ...normalizeProfile(d.data()) }));
     } catch (e) {
       return [];
     }
@@ -79,10 +72,10 @@ const Cloud = (() => {
   }
 
   async function updateUser(uid, patch) {
-    const d = db();
-    if (!d) return false;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
     try {
-      await d.collection('users').doc(uid).update(patch);
+      await sdk.F.updateDoc(sdk.F.doc(sdk.db, 'users', uid), patch);
       return true;
     } catch (e) {
       return false;
@@ -92,37 +85,38 @@ const Cloud = (() => {
   /* ---------------- grids ---------------- */
 
   async function listGrids() {
-    const d = db();
-    if (!d) return [];
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return [];
     try {
-      const snap = await d.collection('grids').orderBy('updatedAt', 'desc').get();
-      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'grids'), sdk.F.orderBy('updatedAt', 'desc'));
+      const snap = await sdk.F.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) {
       return [];
     }
   }
 
   async function getGrid(sheetId, periodKey) {
-    const d = db();
-    if (!d) return null;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
     try {
-      const snap = await d.collection('grids').doc(docId(periodKey)).get();
-      return snap.exists ? { id: snap.id, ...snap.data() } : null;
+      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)));
+      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
     } catch (e) {
       return null;
     }
   }
 
   async function saveGrid(sheetId, periodKey, data) {
-    const d = db();
-    if (!d) return false;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
     try {
-      await d.collection('grids').doc(docId(periodKey)).set({
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)), {
         sheetId: sheetIdOf(periodKey),
         periodKey,
         cells: data.cells || data,
         _meta: data._meta || {},
-        updatedAt: FirebaseInit.serverTimestamp()
+        updatedAt: sdk.F.serverTimestamp()
       });
       return true;
     } catch (e) {
@@ -143,32 +137,34 @@ const Cloud = (() => {
   /* ---------------- reports ---------------- */
 
   async function listReports(limit = 200) {
-    const d = db();
-    if (!d) return [];
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return [];
     try {
-      const snap = await d.collection('reports').orderBy('createdAt', 'desc').limit(limit).get();
-      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'reports'), sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
+      const snap = await sdk.F.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) {
       return [];
     }
   }
 
   async function listMessages(limit = 200) {
-    const d = db();
-    if (!d) return [];
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return [];
     try {
-      const snap = await d.collection('messages').orderBy('createdAt', 'desc').limit(limit).get();
-      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'messages'), sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
+      const snap = await sdk.F.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) {
       return [];
     }
   }
 
   async function deleteMessage(id) {
-    const d = db();
-    if (!d) return false;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
     try {
-      await d.collection('messages').doc(id).delete();
+      await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'messages', id));
       return true;
     } catch (e) {
       return false;
@@ -184,8 +180,8 @@ const Cloud = (() => {
     return v;
   }
 
-  function unpackValue(v) {
-    if (v && v.__type === 'timestamp' && v.value) return firebase.firestore.Timestamp.fromDate(new Date(v.value));
+  function unpackValue(sdk, v) {
+    if (v && v.__type === 'timestamp' && v.value) return sdk.F.Timestamp.fromDate(new Date(v.value));
     return v;
   }
 
@@ -196,14 +192,14 @@ const Cloud = (() => {
   }
 
   async function exportAll() {
-    const d = db();
-    if (!d) return null;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
     const collections = {};
     const errors = {};
     for (const name of BACKUP_COLLECTIONS) {
       try {
-        const snap = await d.collection(name).get();
-        collections[name] = snap.docs.map(doc => ({ id: doc.id, data: mapData(doc.data(), packValue) }));
+        const snap = await sdk.F.getDocs(sdk.F.collection(sdk.db, name));
+        collections[name] = snap.docs.map(d => ({ id: d.id, data: mapData(d.data(), packValue) }));
       } catch (e) {
         collections[name] = [];
         errors[name] = (e && e.message) || String(e);
@@ -211,8 +207,8 @@ const Cloud = (() => {
     }
     /* system is a fixed doc, not a listable collection under the rules */
     try {
-      const sys = await d.collection('system').doc('status').get();
-      collections.system = sys.exists ? [{ id: sys.id, data: mapData(sys.data(), packValue) }] : [];
+      const sys = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'system', 'status'));
+      collections.system = sys.exists() ? [{ id: sys.id, data: mapData(sys.data(), packValue) }] : [];
     } catch (e) {
       collections.system = [];
       errors.system = (e && e.message) || String(e);
@@ -230,17 +226,17 @@ const Cloud = (() => {
   }
 
   async function importAll(payload) {
-    const d = db();
-    if (!d) return { ok: false, error: 'الوضع المحلي' };
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { ok: false, error: 'الوضع المحلي' };
     if (!payload || !payload.collections) return { ok: false, error: 'ملف نسخة احتياطية غير صالح' };
     const counts = {};
     for (const [name, docs] of Object.entries(payload.collections)) {
       if (!Array.isArray(docs)) continue;
       let n = 0;
       for (const entry of docs) {
-        const data = mapData(entry.data || {}, unpackValue);
-        if (entry.id) await d.collection(name).doc(entry.id).set(data, { merge: true });
-        else await d.collection(name).add(data);
+        const data = mapData(entry.data || {}, v => unpackValue(sdk, v));
+        if (entry.id) await sdk.F.setDoc(sdk.F.doc(sdk.db, name, entry.id), data, { merge: true });
+        else await sdk.F.addDoc(sdk.F.collection(sdk.db, name), data);
         n++;
       }
       counts[name] = n;
@@ -249,12 +245,12 @@ const Cloud = (() => {
   }
 
   async function saveReport(payload) {
-    const d = db();
-    if (!d) return null;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
     try {
-      const ref = await d.collection('reports').add({
+      const ref = await sdk.F.addDoc(sdk.F.collection(sdk.db, 'reports'), {
         ...payload,
-        createdAt: FirebaseInit.serverTimestamp()
+        createdAt: sdk.F.serverTimestamp()
       });
       return ref.id;
     } catch (e) {
@@ -263,10 +259,10 @@ const Cloud = (() => {
   }
 
   async function deleteReport(id) {
-    const d = db();
-    if (!d) return false;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
     try {
-      await d.collection('reports').doc(id).delete();
+      await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'reports', id));
       return true;
     } catch (e) {
       return false;
@@ -276,14 +272,14 @@ const Cloud = (() => {
   /* ---------------- messages (contact form) ---------------- */
 
   async function saveMessage(payload) {
-    const d = db();
-    if (!d) return false;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
     try {
-      await d.collection('messages').add({
+      await sdk.F.addDoc(sdk.F.collection(sdk.db, 'messages'), {
         name: String(payload.name || '').slice(0, 120),
         email: String(payload.email || '').slice(0, 160),
         message: String(payload.message || '').slice(0, 2000),
-        createdAt: FirebaseInit.serverTimestamp()
+        createdAt: sdk.F.serverTimestamp()
       });
       return true;
     } catch (e) {
@@ -295,11 +291,11 @@ const Cloud = (() => {
 
   /* True when no admin exists yet (system/status.hasAdmin != true) */
   async function needsBootstrap() {
-    const d = db();
-    if (!d) return false;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
     try {
-      const snap = await d.collection('system').doc('status').get();
-      return !(snap.exists && snap.data().hasAdmin === true);
+      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'system', 'status'));
+      return !(snap.exists() && snap.data().hasAdmin === true);
     } catch (e) {
       return false;
     }
@@ -309,25 +305,23 @@ const Cloud = (() => {
    * Caller must be signed out or signed in; the account is created
    * on the primary app (setup page is pre-login by design). */
   async function completeBootstrap({ name, email, password, permissions }) {
-    const app = FirebaseInit.init();
-    if (!app) return { ok: false, error: 'الوضع المحلي — لا يمكن إنشاء حساب' };
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { ok: false, error: 'الوضع المحلي — لا يمكن إنشاء حساب' };
     try {
-      const d = app.firestore();
-      const a = app.auth();
-      const cred = await a.createUserWithEmailAndPassword(email, password);
-      await cred.user.updateProfile({ displayName: name });
-      await d.collection('users').doc(cred.user.uid).set({
+      const cred = await sdk.A.createUserWithEmailAndPassword(sdk.auth, email, password);
+      await sdk.A.updateProfile(cred.user, { displayName: name });
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'users', cred.user.uid), {
         uid: cred.user.uid,
         name,
         email,
         role: 'admin',
         status: 'active',
         permissions: permissions || {},
-        createdAt: FirebaseInit.serverTimestamp()
+        createdAt: sdk.F.serverTimestamp()
       });
-      await d.collection('system').doc('status').set({
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'system', 'status'), {
         hasAdmin: true,
-        createdAt: FirebaseInit.serverTimestamp()
+        createdAt: sdk.F.serverTimestamp()
       });
       return { ok: true, uid: cred.user.uid };
     } catch (e) {

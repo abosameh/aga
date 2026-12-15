@@ -117,10 +117,8 @@
 
 <div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="js/config.js"></script>
+<script src="js/utils.js"></script>
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/auth.js"></script>
@@ -135,10 +133,10 @@ AppBootstrap.init(async () => {
     if (await Auth.guardBootstrap()) return;
     profile = await Auth.currentProfile();
     if (profile) {
-      authArea.innerHTML = `<a href="auth.html" id="logoutLink" style="color:#d32f2f;">تسجيل الخروج (${profile.name || ''})</a>`;
+      authArea.innerHTML = `<a href="auth.html" id="logoutLink" style="color:#d32f2f;">تسجيل الخروج (${escapeHtml(profile.name)})</a>`;
       document.getElementById('logoutLink').addEventListener('click', async e => {
         e.preventDefault();
-        await firebase.auth().signOut();
+        await Auth.signOut();
         window.location.reload();
       });
       if (profile.role === 'admin') adminLink.style.display = '';
@@ -154,10 +152,10 @@ AppBootstrap.init(async () => {
   if (servicesGrid && typeof SHEETS !== 'undefined') {
     servicesGrid.innerHTML = SHEETS.map(s => `
       <div class="service-card">
-        <div class="service-icon">${s.icon || '📋'}</div>
-        <h3>${(s.title || '').replace('جدول تفريغ وجبات', 'وجبات')}</h3>
-        <p>${s.desc || ''}</p>
-        <a href="${s.file}" class="btn btn-outline">فتح الجدول</a>
+        <div class="service-icon">${escapeHtml(s.icon || '📋')}</div>
+        <h3>${escapeHtml((s.title || '').replace('جدول تفريغ وجبات', 'وجبات'))}</h3>
+        <p>${escapeHtml(s.desc)}</p>
+        <a href="${escapeHtml(s.file)}" class="btn btn-outline">فتح الجدول</a>
       </div>`).join('') + `
       <div class="service-card">
         <div class="service-icon">🧾</div>

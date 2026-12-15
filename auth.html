@@ -68,17 +68,15 @@ body {
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/auth.js"></script>
 <script>
-(function () {
-  const localMode = !FirebaseInit.isConfigured();
-  const auth = FirebaseInit.auth();
+(async function () {
+  const sdk = await FirebaseInit.ready();
+  const localMode = !sdk;
+  const auth = sdk ? sdk.auth : null;
   const nameEl = document.getElementById('name');
   const passwordEl = document.getElementById('password');
   const errorEl = document.getElementById('error');
@@ -120,13 +118,13 @@ body {
   async function routeFor(user, typedName) {
     const profile = await Cloud.getUserDoc(user.uid);
     if (!profile) {
-      await auth.signOut();
+      await sdk.A.signOut(auth);
       showError('هذا الحساب غير مهيأ. يرجى التواصل مع المسؤول');
       resetBtn();
       return;
     }
     if (profile.status === 'disabled') {
-      await auth.signOut();
+      await sdk.A.signOut(auth);
       showError('الحساب معطل من قبل المسؤول');
       resetBtn();
       return;
@@ -134,7 +132,7 @@ body {
     /* Guard against lossy-name collisions: the typed name must match the
      * stored profile name, not merely the normalized email. */
     if (typedName !== undefined && !sameName(profile.name, typedName)) {
-      await auth.signOut();
+      await sdk.A.signOut(auth);
       showError('الاسم أو كلمة المرور غير صحيحة');
       resetBtn();
       return;
@@ -160,7 +158,7 @@ body {
     try {
       loginBtn.textContent = 'جاري الدخول...';
       loginBtn.disabled = true;
-      const cred = await auth.signInWithEmailAndPassword(email, password);
+      const cred = await sdk.A.signInWithEmailAndPassword(auth, email, password);
       await routeFor(cred.user, name);
     } catch (e) {
       showError(loginError(e.code));
@@ -170,7 +168,7 @@ body {
 
   passwordEl.addEventListener('keydown', e => { if (e.key === 'Enter') loginBtn.click(); });
 
-  auth.onAuthStateChanged(async user => {
+  if (auth) sdk.A.onAuthStateChanged(auth, async user => {
     if (!user || loginBtn.disabled) return;
     try { await routeFor(user); } catch (_) {}
   });

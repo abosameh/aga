@@ -68,11 +68,12 @@ const SheetApp = (() => {
 
     /* Wait for auth state to settle before reading the profile —
      * avoids the onAuthStateChanged initial-callback race. */
-    const fbUser = FirebaseInit.isConfigured() ? await FirebaseInit.currentUser() : null;
+    const sdk = await FirebaseInit.ready();
+    const fbUser = sdk ? await FirebaseInit.currentUser() : null;
     profile = await Auth.currentProfile();
 
     /* Firebase on but not signed in → login page */
-    if (FirebaseInit.isConfigured() && !fbUser) {
+    if (sdk && !fbUser) {
       window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
       return;
     }
@@ -127,9 +128,9 @@ const SheetApp = (() => {
       if (i < 3 && /عمال غاز/.test(row.label)) tr.className = 'report-gas';
       tr.innerHTML = `
         <td class="report-num">${i + 1}</td>
-        <td class="report-name">${row.label}</td>
+        <td class="report-name">${esc(row.label)}</td>
         <td class="report-qty">0</td>
-        <td class="report-price">${row.price}</td>
+        <td class="report-price">${esc(row.price)}</td>
         <td class="report-total">0</td>`;
       body.appendChild(tr);
     });
@@ -985,7 +986,7 @@ const SheetApp = (() => {
     reportRows.forEach((r, i) => {
       const qty = sumPairs(r.pairs);
       const tr = w.document.createElement('tr');
-      tr.innerHTML = `<td>${i + 1}</td><td class="name">${r.label}</td><td>${qty}</td><td>${r.price}</td><td class="total">${qty * r.price}</td>`;
+      tr.innerHTML = `<td>${i + 1}</td><td class="name">${esc(r.label)}</td><td>${qty}</td><td>${r.price}</td><td class="total">${qty * r.price}</td>`;
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
@@ -1040,7 +1041,7 @@ const SheetApp = (() => {
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
         if (FirebaseInit.isConfigured() && !profile.isGuest) {
-          await firebase.auth().signOut();
+          await Auth.signOut();
         }
         window.location.href = 'auth.html';
       });

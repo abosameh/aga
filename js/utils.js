@@ -13,6 +13,13 @@ function fmt(n) {
   return Number.isFinite(n) ? (Math.round(n * 100) / 100).toString() : '0';
 }
 
+/** Escape a value for safe interpolation into HTML text/attribute context. */
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
 /** Normalize Arabic-Indic digits (٠١٢…) to Latin digits. */
 function normalizeDigits(text) {
   return String(text)

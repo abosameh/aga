@@ -34,10 +34,11 @@ python3 -m http.server 8000
 
 ## Notes
 
-- `index.html` is the landing page; pages `page1..page5.html` are the sheets.
+- `index.html` is the landing page; pages `page1..page7.html` are the sheets/invoices.
 - Regenerate sheets after editing `js/config.js`:
   `node scripts/generate-pages.js` (needs Node.js only at dev time — the deployed
   site is pure HTML/CSS/JS).
+- The workflow runs `npm test` and publishes an allowlist (`_site/`), so repo
+  internals (`scripts/`, `electron/`, `pages/`, `aga-local/`) are never deployed.
 - Offline saves use `localStorage` in the browser (per origin — each visitor's own
-  browser). There is no shared database on GitHub Pages; the `js/storage.js` layer
-  is ready to be pointed at Firebase if you later want cloud sync.
+  browser). Cloud sync via Firestore is in `js/cloud.js` (see `README.md`).
