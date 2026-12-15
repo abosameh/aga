@@ -384,16 +384,27 @@ const SheetApp = (() => {
     if (!totalRow || !priceRow) return;
 
     const cats = [];
-    sheet.depts.forEach((d, di) => { if (!d.finalSum) cats.push({ name: d.name, offset: deptOffset[di] }); });
+    sheet.depts.forEach((d, di) => { if (!d.finalSum) cats.push({ name: d.name, offset: deptOffset[di], span: d.span }); });
 
     const meals = ['فطار', 'غداء', 'عشاء'];
+    const flatLabels = sheet.shifts && sheet.shifts.flat ? sheet.shifts.labels : null;
+    /* Column of meal m within a category: by shift label when the
+     * sheet has flat shift labels (page1 spans are 1–3, not always
+     * breakfast/lunch/dinner), else the m-th column of the span. */
+    function colOf(c, m) {
+      if (flatLabels) {
+        const idx = flatLabels.slice(c.offset, c.offset + c.span).indexOf(meals[m]);
+        return idx >= 0 ? c.offset + idx : -1;
+      }
+      return m < c.span ? c.offset + m : -1;
+    }
     const qty = []; const price = [];
     for (let m = 0; m < 3; m++) { qty[m] = []; price[m] = []; }
     cats.forEach((c, ci) => {
       for (let m = 0; m < 3; m++) {
-        const col = c.offset + m;
-        qty[m][ci] = toNum(totalRow.children[col + 1] ? totalRow.children[col + 1].textContent : 0);
-        price[m][ci] = toNum(priceRow.children[col + 1] ? priceRow.children[col + 1].textContent : 0);
+        const col = colOf(c, m);
+        qty[m][ci] = col >= 0 ? toNum(totalRow.children[col + 1] ? totalRow.children[col + 1].textContent : 0) : 0;
+        price[m][ci] = col >= 0 ? toNum(priceRow.children[col + 1] ? priceRow.children[col + 1].textContent : 0) : 0;
       }
     });
 

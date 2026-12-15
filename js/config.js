@@ -68,6 +68,8 @@ const SHEETS = [
     icon: '👥',
     desc: 'جدول تفريغ وجبات العاملين بالأقسام المختلفة.',
     rows: 19,
+    paperSummary: true,
+    summaryTitle: 'بيان بإجمالي عدد الوجبات للعاملين و أسعارها',
     depts: [
       { name: 'أطباء', span: 2 },
       { name: 'تمريض', span: 2 },

@@ -27,9 +27,9 @@ const template = fs.readFileSync(path.join(PAGES_DIR, 'template.html'), 'utf8');
 
 sheets.forEach(sheet => {
   const nounMatch = String(sheet.title).match(/^جدول تفريغ وجبات مرضى\s*(.+)$/);
-  const summaryTitle = nounMatch
+  const summaryTitle = sheet.summaryTitle || (nounMatch
     ? `بيان بإجمالي عدد الوجبات لمرضى ${nounMatch[1]} و أسعارها`
-    : 'بيان الإجمالي';
+    : 'بيان الإجمالي');
   const html = template
     .replace(/__SHEET_ID__/g, sheet.id)
     .replace(/__TITLE__/g, sheet.title)
