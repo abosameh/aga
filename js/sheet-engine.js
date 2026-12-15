@@ -394,7 +394,10 @@ const SheetApp = (() => {
     function colOf(c, m) {
       if (flatLabels) {
         const idx = flatLabels.slice(c.offset, c.offset + c.span).indexOf(meals[m]);
-        return idx >= 0 ? c.offset + idx : -1;
+        if (idx >= 0) return c.offset + idx;
+        /* single-column department with a blank shift label: its only
+         * column belongs to the breakfast band (e.g. لبن تعقيم) */
+        return c.span === 1 && m === 0 ? c.offset : -1;
       }
       return m < c.span ? c.offset + m : -1;
     }

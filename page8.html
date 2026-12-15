@@ -64,7 +64,9 @@
 
   <div class="daily-form">
     <div class="no-print-bar no-print">
-      <button type="button" class="btn primary" onclick="window.print()">🖨️ طباعة الإستمارة</button>
+      <span id="saveStatus" class="status" style="margin-inline-end:auto;"></span>
+      <button type="button" class="btn primary" id="saveGridsBtn">💾 حفظ في الجداول</button>
+      <button type="button" class="btn" onclick="window.print()">🖨️ طباعة الإستمارة</button>
       <a class="btn" href="index.html">↩️ رجوع</a>
     </div>
 
@@ -103,7 +105,7 @@
         <tr>
           <th colspan="2"></th><th colspan="3"></th><th colspan="3"></th><th colspan="3"></th>
           <th colspan="3"></th>
-          <th>شهور</th><th>١ : ٢</th><th>٢ : ٤</th><th>٤ : ٨</th><th>٨ : ١٢</th><th>مرافق</th><th></th>
+          <th>شهور</th><th>١ : ٢</th><th>٢ : ٤</th><th>٤ : ٨</th><th>٨ : ١٢</th><th>مراهق</th><th></th>
         </tr>
       </thead>
       <tbody>
@@ -153,7 +155,7 @@
 
       <table>
         <thead>
-          <tr><th class="grp" style="width:20%">الفئة</th><th>بلهارسيا</th><th>ناقلات</th><th>ملاريا</th><th>الوحدات</th><th>أشعة</th></tr>
+          <tr><th class="grp" style="width:20%">الفئة</th><th>بلهارسيا</th><th>ناقلات</th><th>ملاريا</th><th>وحدات</th><th>أشعة</th></tr>
         </thead>
         <tbody>
           <tr><td class="grp">العدد</td><td></td><td></td><td></td><td></td><td></td></tr>
@@ -163,7 +165,7 @@
 
       <table>
         <thead>
-          <tr><th colspan="4">معقن اللبن</th></tr>
+          <tr><th colspan="4">لبن تعقيم</th></tr>
           <tr><th>مغسلة</th><th>تعقيم</th><th>الأشعة</th><th>الإجمالي</th></tr>
         </thead>
         <tbody>
@@ -190,7 +192,12 @@
 
 <div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
 
+<script src="js/config.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/cells.js"></script>
 <script src="js/app-bootstrap.js"></script>
 <script>
 /* Quantity cells are directly editable (typed values print with the form). */
@@ -204,6 +211,22 @@ document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach(td
     td.textContent = normalizeDigits(td.textContent).replace(/[^\d.\-]/g, '');
   });
 });
+
+/* لبن تعقيم: keep the الإجمالي cell summed live from its 3 columns. */
+(function () {
+  const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
+  if (!milkRow) return;
+  const totalCell = milkRow.children[3];
+  const recalc = () => {
+    let sum = 0;
+    [0, 1, 2].forEach(k => { sum += toNum(milkRow.children[k]?.textContent); });
+    totalCell.textContent = sum ? String(sum) : '';
+  };
+  [0, 1, 2].forEach(k => {
+    milkRow.children[k].addEventListener('input', recalc);
+    milkRow.children[k].addEventListener('blur', recalc);
+  });
+})();
 /* Date picker → «عن يوم … الموافق …/…/… م» (weekday derived from the date). */
 (function () {
   const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -236,6 +259,183 @@ document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach(td
   daySel.addEventListener('change', () => { selDay = Number(daySel.value); renderDateText(); });
   monthSel.addEventListener('change', () => { selMonth = Number(monthSel.value); fillDays(); renderDateText(); });
   yearSel.addEventListener('change', () => { selYear = Number(yearSel.value); fillDays(); renderDateText(); });
+})();
+
+/* ---- Save into the sheet grids (pages 1–5) ----
+ * Each entered quantity is written (replaced) into the target
+ * sheet's cell for the chosen date; the sheets then sum/report
+ * as usual. Blank cells are left unchanged. */
+(function () {
+  const GROUP_SHEET = { 'مجاني': 'page3', 'التأمين': 'page4', 'نفقة الدولة': 'page5' };
+  const DEPT_MAP = { 'درن و عالى': 'درن و عالى البروتين' };
+  const MEALS = ['فطار', 'غداء', 'عشاء'];
+  const txt = td => (td.textContent || '').trim();
+
+  function sheetDef(id) { return SHEETS.find(s => s.id === id); }
+  function deptOffsetOf(sheet, name) {
+    let off = 0;
+    for (const d of sheet.depts) { if (d.name === name) return off; off += d.span; }
+    return -1;
+  }
+  function deptSpanOf(sheet, name) {
+    const d = sheet.depts.find(x => x.name === name);
+    return d ? d.span : 0;
+  }
+  /* column (0-based) of a meal label inside a department, or -1 */
+  function mealCol(sheet, deptName, mealLabel) {
+    const off = deptOffsetOf(sheet, deptName);
+    if (off < 0) return -1;
+    if (sheet.shifts && sheet.shifts.flat) {
+      const idx = sheet.shifts.labels.slice(off, off + deptSpanOf(sheet, deptName)).indexOf(mealLabel);
+      return idx >= 0 ? off + idx : -1;
+    }
+    const m = MEALS.indexOf(mealLabel);
+    return m >= 0 && m < deptSpanOf(sheet, deptName) ? off + m : -1;
+  }
+
+  function collectEntries() {
+    const entries = []; // {sheetId, col, value}
+    const tables = document.querySelectorAll('.daily-form table');
+    const add = (sheetId, col, td) => {
+      if (!sheetId || col < 0 || !txt(td)) return;
+      entries.push({ sheetId, col, value: toNum(td.textContent) });
+    };
+
+    /* patients table */
+    const pt = tables[0];
+    const pHead = Array.from(pt.querySelectorAll('thead tr:first-child th')).map(txt);
+    const deptNames = pHead.slice(1, 15); // 14 departments, then الأطفال group
+    let group = null, groupLeft = 0;
+    pt.querySelectorAll('tbody tr').forEach(row => {
+      const cells = Array.from(row.children);
+      let i = 0;
+      if (groupLeft === 0) { group = txt(cells[0]); groupLeft = Number(cells[0].rowSpan || 1); i = 1; }
+      groupLeft--;
+      const meal = txt(cells[i]); i++;
+      const sheetId = GROUP_SHEET[group];
+      const sheet = sheetId && sheetDef(sheetId);
+      const dataCells = cells.slice(i);
+      if (sheet) {
+        deptNames.forEach((name, ci) => {
+          const target = DEPT_MAP[name] || name;
+          add(sheetId, mealCol(sheet, target, meal), dataCells[ci]);
+        });
+        /* children: شهور + age bands summed into اطفال; مراهق column → مراهق dept */
+        let bandSum = 0, anyBand = false;
+        [14, 15, 16, 17, 18].forEach(k => {
+          const td = dataCells[k];
+          if (td && txt(td)) { anyBand = true; bandSum += toNum(td.textContent); }
+        });
+        if (anyBand) {
+          const col = mealCol(sheet, 'اطفال', meal);
+          if (col >= 0) entries.push({ sheetId, col, value: bandSum });
+        }
+        add(sheetId, mealCol(sheet, 'مراهق', meal), dataCells[19]);
+      }
+    });
+
+    /* workers table → page1 */
+    const wt = tables[1];
+    const wHead = Array.from(wt.querySelectorAll('thead tr:first-child th')).map(txt);
+    const wDepts = wHead.slice(2);
+    const page1 = sheetDef('page1');
+    let wLeft = 0;
+    wt.querySelectorAll('tbody tr').forEach(row => {
+      const cells = Array.from(row.children);
+      let i = 0;
+      if (wLeft === 0) { wLeft = Number(cells[0].rowSpan || 1); i = 1; }
+      wLeft--;
+      const meal = txt(cells[i]); i++;
+      wDepts.forEach((name, ci) => add('page1', mealCol(page1, name, meal), cells[i + ci]));
+    });
+
+    /* sub-tables */
+    const subs = tables;
+    /* الغسيل الكلوي → page2 */
+    const page2 = sheetDef('page2');
+    const dialRows = { 'نفقة دولة': 'كلى نفقة', 'تأمين صحي': 'كلى تأمين' };
+    subs[2].querySelectorAll('tbody tr').forEach(row => {
+      const dept = dialRows[txt(row.children[0])];
+      if (!dept) return;
+      for (let s = 0; s < 3; s++) add('page2', deptOffsetOf(page2, dept) + s, row.children[1 + s]);
+    });
+    /* الفئة → page1 (first row only) */
+    const catHead = Array.from(subs[3].querySelectorAll('thead tr th')).map(txt).slice(1);
+    const catRow = subs[3].querySelector('tbody tr');
+    if (catRow) catHead.forEach((name, ci) => add('page1', mealCol(page1, name, 'فطار'), catRow.children[1 + ci]));
+    /* لبن تعقيم: مغسلة + تعقيم + الأشعة summed → الإجمالي cell → page1 لبن تعقيم
+     * (its page1 shift label is blank in config, so use the offset) */
+    const milkRow = subs[4].querySelector('tbody tr');
+    if (milkRow) {
+      let sum = 0, any = false;
+      [0, 1, 2].forEach(k => {
+        const td = milkRow.children[k];
+        if (td && txt(td)) { any = true; sum += toNum(td.textContent); }
+      });
+      if (any) entries.push({ sheetId: 'page1', col: deptOffsetOf(page1, 'لبن تعقيم'), value: sum });
+    }
+
+    return entries;
+  }
+
+  async function loadCells(sheetId, periodKey) {
+    let cells = null, meta = {};
+    try {
+      const g = await Cloud.getGrid(sheetId, periodKey);
+      if (g) { cells = g.cells; meta = g._meta || {}; }
+    } catch (_) { /* fall through to local */ }
+    if (!cells) {
+      const r = Storage.getRecord(sheetId, periodKey);
+      if (r) { cells = r.cells || r; meta = r._meta || {}; }
+    }
+    const cloned = cells ? JSON.parse(JSON.stringify(cells)) : {};
+    return { cells: CellCodec.upgrade(cloned, sheetDef(sheetId)), meta };
+  }
+
+  function setStatus(msg) {
+    const el = document.getElementById('saveStatus');
+    if (el) el.textContent = msg;
+  }
+
+  async function saveToGrids() {
+    const y = Number(document.getElementById('fdYear').value);
+    const m = Number(document.getElementById('fdMonth').value);
+    const d = Number(document.getElementById('fdDay').value);
+    if (!y || !m || !d) { setStatus('اختر التاريخ أولاً'); return; }
+    const period = d <= 15 ? 1 : 2;
+    const row = (period === 1 ? d - 1 : d - 16) + 1; // 1-based data row in the sheet grid
+
+    const entries = collectEntries();
+    if (!entries.length) { setStatus('لا توجد كميات مُدخلة للحفظ'); return; }
+    if (!confirm(`حفظ كميات يوم ${d} / ${m} / ${y} في جداول الوجبات؟ سيتم استبدال قيم هذا اليوم في الجداول.`)) return;
+
+    const bySheet = {};
+    entries.forEach(e => { (bySheet[e.sheetId] = bySheet[e.sheetId] || []).push(e); });
+
+    const sdk = await FirebaseInit.ready();
+    const done = [], failed = [];
+    for (const sheetId of Object.keys(bySheet)) {
+      const periodKey = buildPeriodKey(sheetId, y, m, period);
+      try {
+        const { cells, meta } = await loadCells(sheetId, periodKey);
+        bySheet[sheetId].forEach(e => {
+          const k = CellCodec.key(e.col + 1, row);
+          if (e.value) cells[k] = String(e.value); else delete cells[k];
+        });
+        const payloadMeta = { ...meta, period, month: m, year: y };
+        Storage.saveRecord(sheetId, periodKey, { cells, _meta: payloadMeta });
+        let cloudOk = false;
+        if (sdk) cloudOk = await Cloud.saveGrid(sheetId, periodKey, { cells, _meta: payloadMeta });
+        done.push(sheetId + (sdk ? (cloudOk ? ' ☁️' : ' 📴') : ' 📴'));
+      } catch (e) {
+        failed.push(sheetId);
+      }
+    }
+    setStatus(`تم الحفظ ليوم ${d} / ${m} / ${y}: ${done.join('، ')}` +
+      (failed.length ? ` — تعذّر: ${failed.join('، ')}` : ''));
+  }
+
+  document.getElementById('saveGridsBtn').addEventListener('click', saveToGrids);
 })();
 
 AppBootstrap.init(() => {});
