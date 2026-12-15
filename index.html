@@ -168,6 +168,12 @@ AppBootstrap.init(async () => {
         <h3>فاتوره العاملين</h3>
         <p>إدخال أعداد وجبات العاملين وإنشاء الفاتوره آلياً.</p>
         <a href="page7.html" class="btn btn-outline">فتح</a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📋</div>
+        <h3>الحركة اليومية</h3>
+        <p>إستمارة الحركة اليومية لحصر الوجبات المنصرفة للمرضى والعاملين (نموذج قابل للطباعة).</p>
+        <a href="page8.html" class="btn btn-outline">فتح</a>
       </div>`;
   }
 
@@ -176,7 +182,7 @@ AppBootstrap.init(async () => {
     const file = card.querySelector('a.btn')?.getAttribute('href');
     if (!file || !file.startsWith('page')) return;
     const sheetId = file.replace('.html', '');
-    const permId = sheetId === 'page6' ? 'page3' : (sheetId === 'page7' ? 'page1' : sheetId);
+    const permId = sheetId === 'page6' || sheetId === 'page8' ? 'page3' : (sheetId === 'page7' ? 'page1' : sheetId);
     const allowed = profile
       ? Auth.can(profile, permId, 'read')
       : true; /* local mode: everyone */

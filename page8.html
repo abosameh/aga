@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="إستمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى والعاملين">
+<title>إستمارة الحركة اليومية للوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  .daily-form { background:#fff; padding:14px 16px; }
+  .daily-form .form-head { display:flex; justify-content:space-between; align-items:flex-start; }
+  .daily-form .org { font-size:13px; font-weight:700; line-height:1.5; }
+  .daily-form .org img { height:52px; display:block; margin-bottom:4px; }
+  .daily-form h1 { font-size:21px; text-align:center; margin:2px 0 8px; }
+  .daily-form .form-date { text-align:center; font-size:14px; margin-bottom:10px; }
+  .daily-form .blank-line { display:inline-block; min-width:130px; border-bottom:1px solid #333; text-align:center; }
+  .daily-form .date-picker { display:inline-flex; gap:6px; align-items:center; margin-inline-start:14px; font-size:13px; }
+  .daily-form .date-picker select { padding:3px 6px; font-size:13px; }
+  .daily-form table { border-collapse:collapse; width:100%; table-layout:fixed; margin-bottom:14px; }
+  .daily-form th, .daily-form td { border:1.5px solid #445; padding:4px 2px; text-align:center; font-size:12.5px; height:30px; }
+  .daily-form th { background:#dbe7f3; font-weight:700; }
+  .daily-form td.grp, .daily-form th.grp { background:#cfe3c3; font-weight:700; white-space:nowrap; }
+  .daily-form td.lbl { background:#dbe7f3; font-weight:700; text-align:right; padding-right:6px; }
+  .daily-form table:first-of-type thead th { white-space:nowrap; font-size:11px; }
+  .daily-form td[contenteditable="true"] { cursor:text; }
+  .daily-form td[contenteditable="true"]:focus { outline:2px solid #0d47a1; outline-offset:-2px; background:#fffbe6; }
+  .daily-form .sub-tables { display:flex; gap:14px; align-items:flex-start; }
+  .daily-form .sub-tables table { flex:1; }
+  .daily-form .sign-line { border-bottom:1px solid #333; display:inline-block; min-width:120px; }
+  .daily-form .receipt { font-weight:700; font-size:13.5px; margin:6px 0 12px; }
+  .daily-form .sigs { display:flex; justify-content:space-between; font-size:13px; margin-top:18px; }
+  .no-print-bar { display:flex; gap:8px; justify-content:flex-end; margin-bottom:10px; }
+  @media print {
+    .no-print, .topbar, .footer, .offline-indicator { display:none !important; }
+    .daily-form th, .daily-form td { height:34px; }
+  }
+  @page { size: A4 landscape; margin: 8mm; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar no-print">
+    <div class="brand">
+      <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
+      <div>
+        <div class="org-name">مستشفى أجا النموذجي</div>
+        <div class="org-name">وزارة الصحة والسكان — قسم التغذية</div>
+      </div>
+    </div>
+    <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">🏠 الرئيسية</a>
+      <a href="page1.html">👥 العاملين</a>
+      <a href="page3.html">🏥 المجاني</a>
+      <a href="page6.html">🧾 بيان فاتوره</a>
+      <a href="page7.html">🧾 فاتوره العاملين</a>
+      <a href="page8.html" class="active">📋 الحركة اليومية</a>
+    </nav>
+  </div>
+
+  <div class="daily-form">
+    <div class="no-print-bar no-print">
+      <button type="button" class="btn primary" onclick="window.print()">🖨️ طباعة الإستمارة</button>
+      <a class="btn" href="index.html">↩️ رجوع</a>
+    </div>
+
+    <div class="form-head">
+      <div class="org">
+        <img src="logo.png" alt="شعار مستشفى أجا النموذجي" onerror="this.style.display='none'">
+        جمهورية مصر العربية<br>
+        وزارة الصحة والسكان<br>
+        مستشفى أجا النموذجي<br>
+        قسم التغذية
+      </div>
+      <div style="min-width:180px;"></div>
+    </div>
+
+    <h1>إستمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى و العاملين</h1>
+    <div class="form-date">
+      عن يوم <span class="blank-line" id="formWeekday">&nbsp;</span>
+      الموافق <span class="blank-line" id="formDateText" style="min-width:120px;">&nbsp;</span> م
+      <span class="no-print date-picker">
+        <label>اليوم <select id="fdDay" aria-label="اليوم"></select></label>
+        <label>الشهر <select id="fdMonth" aria-label="الشهر"></select></label>
+        <label>السنة <select id="fdYear" aria-label="السنة"></select></label>
+      </span>
+    </div>
+
+    <!-- المرضى -->
+    <table>
+      <thead>
+        <tr>
+          <th class="grp" rowspan="2" colspan="2" style="width:13%">الوجبات المنصرفة</th>
+          <th style="width:5%">اعتيادي</th><th style="width:6.5%">درن و عالى</th><th style="width:3.8%">صدر</th><th style="width:3.8%">ضغط</th>
+          <th style="width:4.5%">سكرى</th><th style="width:4.5%">كبدى</th><th style="width:7%">ت سكرى</th><th style="width:4.5%">كلوي</th><th style="width:4.5%">سوائل</th>
+          <th style="width:3.8%">رايل</th><th style="width:5%">رايل ت</th><th style="width:6.5%">سهل البلع</th><th style="width:8%">كلوي سكرى</th><th style="width:3.8%">حمي</th>
+          <th colspan="7" style="width:24%">الأطفال</th>
+        </tr>
+        <tr>
+          <th colspan="2"></th><th colspan="3"></th><th colspan="3"></th><th colspan="3"></th>
+          <th colspan="3"></th>
+          <th>شهور</th><th>١ : ٢</th><th>٢ : ٤</th><th>٤ : ٨</th><th>٨ : ١٢</th><th>مرافق</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="grp" rowspan="3">مجاني</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">التأمين</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">نفقة الدولة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp">العدد الإجمالي</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <!-- العاملين -->
+    <table>
+      <thead>
+        <tr>
+          <th class="grp" style="width:5%"></th>
+          <th style="width:5%"></th>
+          <th>أطباء</th><th>تمريض</th><th>عمال</th><th>معمل</th><th>بنك الدم</th>
+          <th>كاتب استقبال</th><th>تخدير</th><th>ماكينة</th><th>صيدلي طوارئ</th>
+          <th>صيانة</th><th>أشعة</th><th>عمال غاز</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="grp" rowspan="3">الوجبة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <!-- جداول فرعية -->
+    <div class="sub-tables">
+      <table>
+        <thead>
+          <tr><th colspan="4">الغسيل الكلوي</th></tr>
+          <tr><th style="width:24%"></th><th>الشفت الأول</th><th>الشفت الثاني</th><th>الشفت الثالث</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="grp">نفقة دولة</td><td></td><td></td><td></td></tr>
+          <tr><td class="grp">تأمين صحي</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <thead>
+          <tr><th class="grp" style="width:20%">الفئة</th><th>بلهارسيا</th><th>ناقلات</th><th>ملاريا</th><th>الوحدات</th><th>أشعة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="grp">العدد</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="grp"></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <thead>
+          <tr><th colspan="4">معقن اللبن</th></tr>
+          <tr><th>مغسلة</th><th>تعقيم</th><th>الأشعة</th><th>الإجمالي</th></tr>
+        </thead>
+        <tbody>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="receipt">محضر إستلام : تم إستلام أصناف الأغذية الموردة لتجهيز الوجبات المطلوب إعدادها بمعرفة اللجنة</p>
+
+    <div class="sigs">
+      <span>اللجنة <span class="sign-line">&nbsp;</span></span>
+      <span>رئيس اللجنة <span class="sign-line">&nbsp;</span></span>
+      <span>المدير المالي والإداري <span class="sign-line">&nbsp;</span></span>
+      <span>مدير المستشفى <span class="sign-line">&nbsp;</span></span>
+    </div>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+  </footer>
+</div>
+
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
+
+<script src="js/utils.js"></script>
+<script src="js/app-bootstrap.js"></script>
+<script>
+/* Quantity cells are directly editable (typed values print with the form). */
+document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach(td => {
+  td.contentEditable = 'true';
+  td.spellcheck = false;
+  td.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); td.blur(); }
+  });
+  td.addEventListener('blur', () => {
+    td.textContent = normalizeDigits(td.textContent).replace(/[^\d.\-]/g, '');
+  });
+});
+/* Date picker → «عن يوم … الموافق …/…/… م» (weekday derived from the date). */
+(function () {
+  const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const daySel = document.getElementById('fdDay');
+  const monthSel = document.getElementById('fdMonth');
+  const yearSel = document.getElementById('fdYear');
+  const today = new Date();
+  let selYear = today.getFullYear();
+  let selMonth = today.getMonth() + 1;
+  let selDay = today.getDate();
+
+  function fillDays() {
+    const max = daysInMonth(selYear, selMonth);
+    selDay = Math.min(Math.max(selDay || 1, 1), max);
+    populateSelect(daySel, Array.from({ length: max }, (_, i) => i + 1), selDay);
+  }
+
+  function renderDateText() {
+    const dt = new Date(selYear, selMonth - 1, selDay);
+    const valid = dt.getFullYear() === selYear && dt.getMonth() === selMonth - 1 && dt.getDate() === selDay;
+    document.getElementById('formWeekday').textContent = valid ? WEEKDAYS[dt.getDay()] : '';
+    document.getElementById('formDateText').textContent = `${selDay} / ${selMonth} / ${selYear}`;
+  }
+
+  populateSelect(monthSel, Array.from({ length: 12 }, (_, i) => i + 1), selMonth);
+  populateSelect(yearSel, Array.from({ length: 11 }, (_, i) => selYear - 5 + i), selYear);
+  fillDays();
+  renderDateText();
+
+  daySel.addEventListener('change', () => { selDay = Number(daySel.value); renderDateText(); });
+  monthSel.addEventListener('change', () => { selMonth = Number(monthSel.value); fillDays(); renderDateText(); });
+  yearSel.addEventListener('change', () => { selYear = Number(yearSel.value); fillDays(); renderDateText(); });
+})();
+
+AppBootstrap.init(() => {});
+</script>
+</body>
+</html>
