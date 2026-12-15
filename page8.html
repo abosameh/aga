@@ -35,9 +35,19 @@
   .no-print-bar { display:flex; gap:8px; justify-content:flex-end; margin-bottom:10px; }
   @media print {
     .no-print, .topbar, .footer, .offline-indicator { display:none !important; }
-    .daily-form th, .daily-form td { height:34px; }
+    .app { padding:0 !important; }
+    .daily-form { padding:4px 6px; }
+    .daily-form .org { font-size:10.5px; line-height:1.35; }
+    .daily-form .org img { height:30px; }
+    .daily-form h1 { font-size:16px; margin:0 0 2px; }
+    .daily-form .form-date { font-size:12px; margin-bottom:5px; }
+    .daily-form table { margin-bottom:7px; }
+    .daily-form th, .daily-form td { height:21px; padding:1px 2px; font-size:10.5px; }
+    .daily-form table:first-of-type thead th { font-size:10px; }
+    .daily-form .receipt { font-size:12px; margin:3px 0 7px; }
+    .daily-form .sigs { font-size:12px; margin-top:8px; }
   }
-  @page { size: A4 landscape; margin: 8mm; }
+  @page { size: A4 landscape; margin: 6mm; }
 </style>
 </head>
 <body>
@@ -63,8 +73,14 @@
   </div>
 
   <div class="daily-form">
-    <div class="no-print-bar no-print">
+    <div class="no-print-bar no-print" style="flex-wrap:wrap;align-items:center;">
       <span id="saveStatus" class="status" style="margin-inline-end:auto;"></span>
+      <label>الإستمارات المحفوظة:
+        <select id="savedFormsSelect" aria-label="اختر إستمارة محفوظة">
+          <option value="">اختر إستمارة…</option>
+        </select>
+      </label>
+      <button type="button" class="btn primary" id="saveOnlineBtn">💾 حفظ أونلاين</button>
       <button type="button" class="btn primary" id="saveGridsBtn">💾 حفظ في الجداول</button>
       <button type="button" class="btn" onclick="window.print()">🖨️ طباعة الإستمارة</button>
       <a class="btn" href="index.html">↩️ رجوع</a>
@@ -201,9 +217,10 @@
 <script src="js/app-bootstrap.js"></script>
 <script>
 /* Quantity cells are directly editable (typed values print with the form). */
-document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach(td => {
+document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach((td, i) => {
   td.contentEditable = 'true';
   td.spellcheck = false;
+  td.dataset.cellKey = 'c' + i;
   td.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); td.blur(); }
   });
@@ -436,6 +453,132 @@ document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach(td
   }
 
   document.getElementById('saveGridsBtn').addEventListener('click', saveToGrids);
+})();
+
+/* ---- Saved forms (حفظ أونلاين): snapshot of the whole form by date ---- */
+(function () {
+  const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const statusEl = document.getElementById('saveStatus');
+  const sel = document.getElementById('savedFormsSelect');
+  const setStatus = msg => { if (statusEl) statusEl.textContent = msg; };
+  const pad = n => String(n).padStart(2, '0');
+  const editableCells = () => Array.from(document.querySelectorAll('.daily-form tbody td[contenteditable="true"]'));
+
+  function readDate() {
+    return {
+      year: Number(document.getElementById('fdYear').value),
+      month: Number(document.getElementById('fdMonth').value),
+      day: Number(document.getElementById('fdDay').value)
+    };
+  }
+
+  function collectCells() {
+    const cells = {};
+    editableCells().forEach(td => {
+      const v = (td.textContent || '').trim();
+      if (v) cells[td.dataset.cellKey] = v;
+    });
+    return cells;
+  }
+
+  function applyCells(cells) {
+    editableCells().forEach(td => { td.textContent = (cells && cells[td.dataset.cellKey]) || ''; });
+    /* refresh the لبن تعقيم الإجمالي live-sum */
+    const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
+    if (milkRow) milkRow.children[2].dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function setSelect(id, v) {
+    const el = document.getElementById(id);
+    el.value = String(v);
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function applyForm(form) {
+    if (!form) return;
+    if (form.year) setSelect('fdYear', form.year);
+    if (form.month) setSelect('fdMonth', form.month);
+    if (form.day) setSelect('fdDay', form.day);
+    applyCells(form.cells || {});
+  }
+
+  async function listAllForms() {
+    const byId = new Map();
+    try {
+      (await Cloud.listDailyForms()).forEach(f => byId.set(f.id, { ...f, source: 'cloud' }));
+    } catch (_) { /* local only */ }
+    try {
+      Storage.listRecords('page8').forEach(r => {
+        if (!byId.has(r.id)) byId.set(r.id, { ...r, source: 'local' });
+      });
+    } catch (_) { /* ignore */ }
+    return Array.from(byId.values()).sort((a, b) =>
+      String(b.dateKey || b.id).localeCompare(String(a.dateKey || a.id)));
+  }
+
+  async function populateForms() {
+    const forms = await listAllForms();
+    sel.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = forms.length ? 'اختر إستمارة…' : 'لا توجد إستمارات محفوظة';
+    sel.appendChild(ph);
+    forms.forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = f.id;
+      const label = f.year ? `${f.weekday || ''} ${f.day}/${f.month}/${f.year}`.trim() : f.id;
+      opt.textContent = label + (f.source === 'cloud' ? ' ☁️' : ' 📴');
+      sel.appendChild(opt);
+    });
+    return forms;
+  }
+
+  async function loadForm(id) {
+    if (!id) return;
+    let form = null;
+    try { form = await Cloud.getDailyForm(id); } catch (_) { /* local fallback */ }
+    if (!form) {
+      const r = Storage.getRecord('page8', id);
+      if (r) form = r;
+    }
+    if (!form) { setStatus('تعذر تحميل الإستمارة المحددة'); return; }
+    applyForm(form);
+    sel.value = id;
+    setStatus(`تم تحميل الإستمارة — ${form.day}/${form.month}/${form.year}`);
+  }
+
+  async function saveFormOnline() {
+    const { year, month, day } = readDate();
+    if (!year || !month || !day) { setStatus('اختر التاريخ أولاً'); return; }
+    const cells = collectCells();
+    if (!Object.keys(cells).length) { setStatus('لا توجد كميات مُدخلة للحفظ'); return; }
+    const dateKey = `${year}-${pad(month)}-${pad(day)}`;
+    const formId = 'page8_' + dateKey;
+    const weekday = WEEKDAYS[new Date(year, month - 1, day).getDay()];
+    const sdk = await FirebaseInit.ready();
+    const user = sdk && sdk.auth.currentUser;
+    const data = {
+      dateKey, year, month, day, weekday, cells,
+      uid: user ? user.uid : 'local',
+      userName: user ? (user.displayName || user.email || '') : '',
+      cellsCount: Object.keys(cells).length
+    };
+    Storage.saveRecord('page8', formId, { ...data });
+    let cloudOk = false;
+    if (sdk) {
+      cloudOk = await Cloud.saveDailyForm(formId, { ...data, updatedAt: sdk.F.serverTimestamp() });
+    }
+    await populateForms();
+    sel.value = formId;
+    setStatus(`تم حفظ الإستمارة ليوم ${day} / ${month} / ${year}${sdk ? (cloudOk ? ' ☁️' : ' 📴 تعذّر الحفظ السحابي — حُفظت محلياً') : ' 📴'}`);
+  }
+
+  document.getElementById('saveOnlineBtn').addEventListener('click', saveFormOnline);
+  sel.addEventListener('change', () => loadForm(sel.value));
+
+  populateForms().catch(() => {});
+  const fid = new URLSearchParams(window.location.search).get('form');
+  if (fid) loadForm(fid);
 })();
 
 AppBootstrap.init(() => {});

@@ -171,6 +171,53 @@ const Cloud = (() => {
     }
   }
 
+  /* ---------------- daily forms (page8 snapshots) ---------------- */
+
+  async function listDailyForms() {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return [];
+    try {
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'dailyForms'), sdk.F.orderBy('dateKey', 'desc'));
+      const snap = await sdk.F.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function getDailyForm(id) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'dailyForms', id));
+      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function saveDailyForm(id, data) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
+    try {
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'dailyForms', id), data, { merge: true });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function deleteDailyForm(id) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
+    try {
+      await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'dailyForms', id));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /* ---------------- backup / restore (admin) ---------------- */
 
   const BACKUP_COLLECTIONS = ['grids', 'reports', 'users', 'messages'];
@@ -334,6 +381,7 @@ const Cloud = (() => {
     getGrid, saveGrid, listGrids,
     listReports, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
+    listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
     exportAll, importAll,
     needsBootstrap, completeBootstrap
   };

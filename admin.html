@@ -92,6 +92,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   <button class="btn" id="showGridsBtn" onclick="admin.showSavedGrids()">🗂️ الجداول المحفوظة</button>
   <button class="btn" id="showReportsBtn" onclick="admin.showSavedReports()">📄 الفاتورات المحفوظة</button>
   <button class="btn" id="showMessagesBtn" onclick="admin.showMessages()">📨 الرسائل</button>
+  <button class="btn" id="showDailyFormsBtn" onclick="admin.showDailyForms()">📋 الإستمارات المحفوظة</button>
   <button class="btn" id="exportAllBtn" onclick="admin.exportAllData()">📦 تصدير كل البيانات</button>
   <button class="btn" id="importBtn" onclick="admin.importData()">📥 استيراد بيانات</button>
   <span class="status" id="dataStatus" style="font-size:12px;color:#64748b;align-self:center;"></span>
@@ -160,6 +161,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
 <script src="js/firebase-init.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/storage.js"></script>
 <script>
 let auth = null, db = null, sdk = null;
 
@@ -332,6 +334,64 @@ const admin = (() => {
     } catch (e) {
       setDataStatus('فشل التحميل: ' + e.message);
     }
+  }
+
+  async function showDailyForms() {
+    $('savedDataCard').style.display = 'block';
+    $('savedDataTitle').textContent = 'الإستمارات المحفوظة';
+    setDataStatus('جاري التحميل...');
+    try {
+      const byId = new Map();
+      (await Cloud.listDailyForms()).forEach(f => byId.set(f.id, { ...f, source: 'cloud' }));
+      try {
+        (window.Storage ? Storage.listRecords('page8') : []).forEach(r => {
+          if (!byId.has(r.id)) byId.set(r.id, { ...r, source: 'local' });
+        });
+      } catch (_) { /* ignore */ }
+      const forms = Array.from(byId.values()).sort((a, b) =>
+        String(b.dateKey || b.id).localeCompare(String(a.dateKey || a.id)));
+      renderDailyForms(forms);
+      setDataStatus(forms.length ? `${forms.length} إستمارة محفوظة` : 'لا توجد إستمارات محفوظة');
+    } catch (e) {
+      setDataStatus('فشل التحميل: ' + e.message);
+    }
+  }
+
+  function renderDailyForms(forms) {
+    const list = $('savedDataList');
+    if (!forms.length) {
+      list.innerHTML = '<div class="empty">لا توجد إستمارات محفوظة بعد.</div>';
+      return;
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'user-list';
+    forms.forEach(f => {
+      const when = f.updatedAt ? formatDate(f.updatedAt) : (f.savedAt ? new Date(f.savedAt).toLocaleString('ar-EG') : '');
+      const dateLabel = f.year ? `${f.weekday || ''} ${f.day}/${f.month}/${f.year}`.trim() : (f.dateKey || f.id);
+      const li = document.createElement('li');
+      li.style.cursor = 'default';
+      li.innerHTML = `
+        <div>
+          <div class="user-name">${esc(dateLabel)} ${f.source === 'cloud' ? '☁️' : '📴'}</div>
+          <div class="user-meta">${esc(f.userName || '')}${when ? ' • ' + esc(when) : ''}${f.cellsCount ? ' • ' + esc(f.cellsCount) + ' خلية' : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-sm" data-view="${esc(f.id)}">👁️ عرض</button>
+          <button class="btn btn-sm btn-danger" data-del="${esc(f.id)}">🗑️</button>
+        </div>`;
+      li.querySelector('[data-view]').onclick = () => window.open('page8.html?form=' + encodeURIComponent(f.id), '_blank');
+      li.querySelector('[data-del]').onclick = () => deleteDailyForm(f.id);
+      ul.appendChild(li);
+    });
+    list.replaceChildren(ul);
+  }
+
+  async function deleteDailyForm(id) {
+    if (!confirm('حذف هذه الإستمارة؟')) return;
+    try { await Cloud.deleteDailyForm(id); } catch (_) { /* ignore */ }
+    try { if (window.Storage) Storage.deleteRecord('page8', id); } catch (_) { /* ignore */ }
+    setDataStatus('تم حذف الإستمارة');
+    showDailyForms();
   }
 
   function renderSavedGrids(grids) {
@@ -810,7 +870,7 @@ const admin = (() => {
     input.click();
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages, exportAllData, importData };
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages, showDailyForms, exportAllData, importData };
 })();
 
 (async () => {

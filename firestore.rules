@@ -141,6 +141,16 @@ service cloud.firestore {
             && hasPerm('delete', basePage(resource.data.sheetId)));
     }
 
+    /* ---------- dailyForms (page8 saved form snapshots) ---------- */
+
+    match /dailyForms/{formId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && (isAdmin() || request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == resource.data.uid);
+    }
+
     /* ---------- messages (contact form) ---------- */
     /* Bounds match the client-side slices in cloud.js saveMessage().
      * Rules cannot rate-limit; App Check is the spam fix (see plan). */
