@@ -178,6 +178,26 @@ const admin = (() => {
   }
 
   function showLoading(show) { $('loading').style.display = show ? 'flex' : 'none'; }
+
+  function confirmDialog(message, onConfirm) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:1000;';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;padding:24px;border-radius:12px;max-width:400px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.2);';
+    box.innerHTML = `
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:#1f1f1f;">تأكيد الحذف</div>
+      <div style="font-size:14px;color:#333;margin-bottom:20px;">${esc(message)}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="confirmCancel" class="btn" style="padding:8px 16px;">إلغاء</button>
+        <button id="confirmOk" class="btn danger" style="padding:8px 16px;">حذف</button>
+      </div>`;
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    box.querySelector('#confirmCancel').onclick = () => { document.body.removeChild(overlay); };
+    box.querySelector('#confirmOk').onclick = () => { document.body.removeChild(overlay); if (onConfirm) onConfirm(); };
+    overlay.onclick = e => { if (e.target === overlay) document.body.removeChild(overlay); };
+  }
+
   function showMsg(text, type) {
     const el = $('msg');
     el.textContent = text;
@@ -280,18 +300,19 @@ const admin = (() => {
       showMsg('لا يمكنك تعطيل حسابك الحالي', 'error');
       return;
     }
-    if (!confirm('سيتم تعطيل الحساب وإلغاء جميع صلاحياته. متابعة؟')) return;
-    try {
-      await Cloud.updateUser(currentEditUid, {
-        status: 'disabled', role: 'user', permissions: Auth.emptyPerms()
-      });
-      showMsg('تم تعطيل الحساب وإلغاء صلاحياته', 'success');
-      currentEditUid = null;
-      $('editorCard').style.display = 'none';
-      loadUsers();
-    } catch (e) {
-      showMsg('فشل التعطيل: ' + e.message, 'error');
-    }
+    confirmDialog('سيتم تعطيل الحساب وإلغاء جميع صلاحياته. متابعة؟', async () => {
+      try {
+        await Cloud.updateUser(currentEditUid, {
+          status: 'disabled', role: 'user', permissions: Auth.emptyPerms()
+        });
+        showMsg('تم تعطيل الحساب وإلغاء صلاحياته', 'success');
+        currentEditUid = null;
+        $('editorCard').style.display = 'none';
+        loadUsers();
+      } catch (e) {
+        showMsg('فشل التعطيل: ' + e.message, 'error');
+      }
+    });
   }
 
   function cancelEdit() {
@@ -387,11 +408,12 @@ const admin = (() => {
   }
 
   async function deleteDailyForm(id) {
-    if (!confirm('حذف هذه الإستمارة؟')) return;
-    try { await Cloud.deleteDailyForm(id); } catch (_) { /* ignore */ }
-    try { if (window.Storage) Storage.deleteRecord('page8', id); } catch (_) { /* ignore */ }
-    setDataStatus('تم حذف الإستمارة');
-    showDailyForms();
+    confirmDialog('حذف هذه الإستمارة؟', async () => {
+      try { await Cloud.deleteDailyForm(id); } catch (_) { /* ignore */ }
+      try { if (window.Storage) Storage.deleteRecord('page8', id); } catch (_) { /* ignore */ }
+      setDataStatus('تم حذف الإستمارة');
+      showDailyForms();
+    });
   }
 
   function renderSavedGrids(grids) {
@@ -701,26 +723,31 @@ const admin = (() => {
   }
 
   async function deleteGrid(id) {
-    if (!confirm('حذف هذا الجدول المحفوظ؟')) return;
-    try {
-      const d = db;
-      await d.collection('grids').doc(id).delete();
-      setDataStatus('✅ تم حذف الجدول');
-      showSavedGrids();
-    } catch (e) {
-      setDataStatus('فشل الحذف: ' + e.message);
-    }
+    confirmDialog('حذف هذا الجدول المحفوظ؟', async () => {
+      try {
+        const ok = await Cloud.deleteGrid(id);
+        if (ok) {
+          setDataStatus('✅ تم حذف الجدول');
+          showSavedGrids();
+        } else {
+          setDataStatus('فشل الحذف: تعذر الحذف');
+        }
+      } catch (e) {
+        setDataStatus('فشل الحذف: ' + e.message);
+      }
+    });
   }
 
   async function deleteReport(id) {
-    if (!confirm('حذف هذه الفاتوره؟')) return;
-    try {
-      await Cloud.deleteReport(id);
-      setDataStatus('✅ تم حذف الفاتوره');
-      showSavedReports();
-    } catch (e) {
-      setDataStatus('فشل الحذف: ' + e.message);
-    }
+    confirmDialog('حذف هذه الفاتوره؟', async () => {
+      try {
+        await Cloud.deleteReport(id);
+        setDataStatus('✅ تم حذف الفاتوره');
+        showSavedReports();
+      } catch (e) {
+        setDataStatus('فشل الحذف: ' + e.message);
+      }
+    });
   }
 
   function closeSavedData() {
@@ -823,10 +850,11 @@ const admin = (() => {
   }
 
   async function removeMessage(id) {
-    if (!confirm('حذف هذه الرسالة؟')) return;
-    const ok = await Cloud.deleteMessage(id);
-    setDataStatus(ok ? '✅ تم حذف الرسالة' : '❌ فشل الحذف');
-    showMessages();
+    confirmDialog('حذف هذه الرسالة؟', async () => {
+      const ok = await Cloud.deleteMessage(id);
+      setDataStatus(ok ? '✅ تم حذف الرسالة' : '❌ فشل الحذف');
+      showMessages();
+    });
   }
 
   async function exportAllData() {

@@ -172,4 +172,7 @@ const firebase = {
 if (typeof window !== 'undefined') {
   window.firebase = firebase;
   window.aga = Object.assign(window.aga || {}, { isDesktop: true, backend: 'sqlite' });
+  window.electronAPI = {
+    print: (options) => ipcRenderer.invoke('print', options)
+  };
 }

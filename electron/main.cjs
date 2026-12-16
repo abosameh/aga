@@ -42,6 +42,13 @@ function createWindow() {
     shell.openExternal(url);
     return { action: 'deny' };
   });
+
+  // Handle print from renderer
+  win.webContents.on('print', (e, options) => {
+    e.preventDefault();
+    win.webContents.print(options);
+  });
+
   return win;
 }
 
@@ -67,6 +74,15 @@ app.whenReady().then(() => {
   ipcMain.handle('kv:get', (e, k) => db.getKv(k));
   ipcMain.handle('kv:set', (e, { k, v }) => { db.setKv(k, v); return true; });
   ipcMain.handle('kv:del', (e, k) => { db.delKv(k); return true; });
+
+  /* ---------------- IPC: print ---------------- */
+  ipcMain.handle('print', (e, options = {}) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (win) {
+      win.webContents.print({ silent: false, printBackground: true, ...options });
+    }
+    return { success: true };
+  });
 
   /* ---------------- IPC: auth ---------------- */
   ipcMain.handle('auth:create', (e, { email, password, name }) => db.createCred(email, password, name));

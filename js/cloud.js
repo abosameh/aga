@@ -124,6 +124,17 @@ const Cloud = (() => {
     }
   }
 
+  async function deleteGrid(id) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
+    try {
+      await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'grids', id));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /* periodKey already includes the sheet prefix (page1_2026_12_P1).
    * If a caller passes the sheetId separately, never double-prefix. */
   function docId(periodKey) {
@@ -378,7 +389,7 @@ const Cloud = (() => {
 
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
-    getGrid, saveGrid, listGrids,
+    getGrid, saveGrid, listGrids, deleteGrid,
     listReports, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
