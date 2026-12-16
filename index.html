@@ -150,7 +150,13 @@ AppBootstrap.init(async () => {
   /* Build service cards from config (single source of truth) */
   const servicesGrid = document.getElementById('servicesGrid');
   if (servicesGrid && typeof SHEETS !== 'undefined') {
-    servicesGrid.innerHTML = SHEETS.map(s => `
+    servicesGrid.innerHTML = `
+      <div class="service-card">
+        <div class="service-icon">📋</div>
+        <h3>الحركة اليومية</h3>
+        <p>إستمارة الحركة اليومية لحصر الوجبات المنصرفة للمرضى والعاملين (نموذج قابل للطباعة).</p>
+        <a href="page8.html" class="btn btn-outline">فتح</a>
+      </div>` + SHEETS.map(s => `
       <div class="service-card">
         <div class="service-icon">${escapeHtml(s.icon || '📋')}</div>
         <h3>${escapeHtml((s.title || '').replace('جدول تفريغ وجبات', 'وجبات'))}</h3>
@@ -168,12 +174,6 @@ AppBootstrap.init(async () => {
         <h3>فاتوره العاملين</h3>
         <p>إدخال أعداد وجبات العاملين وإنشاء الفاتوره آلياً.</p>
         <a href="page7.html" class="btn btn-outline">فتح</a>
-      </div>
-      <div class="service-card">
-        <div class="service-icon">📋</div>
-        <h3>الحركة اليومية</h3>
-        <p>إستمارة الحركة اليومية لحصر الوجبات المنصرفة للمرضى والعاملين (نموذج قابل للطباعة).</p>
-        <a href="page8.html" class="btn btn-outline">فتح</a>
       </div>`;
   }
 
