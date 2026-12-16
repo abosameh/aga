@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.css">
 <style>
   .daily-form { background:#fff; padding:14px 16px; }
   .daily-form .form-head { display:flex; justify-content:space-between; align-items:flex-start; }
@@ -80,6 +81,13 @@
           <option value="">اختر إستمارة…</option>
         </select>
       </label>
+      <label style="margin-inline-start:10px;">استخراج من صورة:
+        <select id="photoSelect" aria-label="اختر صورة للاستخراج">
+          <option value="">اختر صورة…</option>
+        </select>
+      </label>
+      <button type="button" class="btn" id="extractBtn">🔍 استخراج البيانات</button>
+      <span id="extractStatus" class="status" style="margin-inline-start:8px;"></span>
       <button type="button" class="btn primary" id="saveOnlineBtn">💾 حفظ أونلاين</button>
       <button type="button" class="btn primary" id="saveGridsBtn">💾 حفظ في الجداول</button>
       <button type="button" class="btn" onclick="window.print()">🖨️ طباعة الإستمارة</button>
@@ -215,6 +223,7 @@
 <script src="js/storage.js"></script>
 <script src="js/cells.js"></script>
 <script src="js/app-bootstrap.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
 <script>
 /* Quantity cells are directly editable (typed values print with the form). */
 document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach((td, i) => {
@@ -579,6 +588,244 @@ document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach((t
   populateForms().catch(() => {});
   const fid = new URLSearchParams(window.location.search).get('form');
   if (fid) loadForm(fid);
+})();
+
+/* ---- Photo extraction (OCR + pre-extracted JSON) ---- */
+(function () {
+  const photoSel = document.getElementById('photoSelect');
+  const extractBtn = document.getElementById('extractBtn');
+  const extractStatus = document.getElementById('extractStatus');
+  let tesseractWorker = null;
+
+  const PICS_MANIFEST = [
+    { id: '11', file: '11.jpg', json: '11.json', title: 'إستمارة 1/9/2026 (الثلاثاء)' }
+  ];
+
+  function setExtractStatus(msg, isError = false) {
+    if (extractStatus) {
+      extractStatus.textContent = msg;
+      extractStatus.style.color = isError ? '#c62828' : '#2e7d32';
+    }
+  }
+
+  function populatePhotoSelect() {
+    photoSel.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = 'اختر صورة…';
+    photoSel.appendChild(ph);
+    PICS_MANIFEST.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title;
+      photoSel.appendChild(opt);
+    });
+  }
+
+  async function loadPhotoData(photoId) {
+    const p = PICS_MANIFEST.find(x => x.id === photoId);
+    if (!p) return null;
+    try {
+      const res = await fetch('pics/' + p.json);
+      if (!res.ok) throw new Error('JSON not found');
+      return await res.json();
+    } catch (e) {
+      setExtractStatus('فشل تحميل بيانات الصورة: ' + e.message, true);
+      return null;
+    }
+  }
+
+  async function runOCR(imageUrl) {
+    if (!window.Tesseract) {
+      setExtractStatus('Tesseract.js غير متاح — استخدم بيانات JSON المرفقة', true);
+      return null;
+    }
+    setExtractStatus('جاري تشغيل OCR…');
+    try {
+      if (!tesseractWorker) {
+        tesseractWorker = await Tesseract.createWorker('ara', 1, {
+          logger: m => { if (m.status === 'recognizing text') setExtractStatus('OCR: ' + Math.round(m.progress * 100) + '%'); }
+        });
+      }
+      const { data: { text } } = await tesseractWorker.recognize(imageUrl);
+      return text;
+    } catch (e) {
+      setExtractStatus('فشل OCR: ' + e.message, true);
+      return null;
+    }
+  }
+
+  function mapDataToCells(data) {
+    const tables = document.querySelectorAll('.daily-form table');
+    const cells = document.querySelectorAll('.daily-form tbody td[contenteditable="true"]');
+    const mapped = [];
+
+    /* Clear uncertain marks */
+    cells.forEach(td => td.classList.remove('uncertain'));
+
+    if (!data || !data.sections) return;
+
+    const clearAll = () => cells.forEach(td => td.textContent = '');
+
+    /* Patients table (table 0) */
+    if (data.sections.patients) {
+      const pt = tables[0];
+      const prows = pt.querySelectorAll('tbody tr');
+      data.sections.patients.rows.forEach((row, r) => {
+        const base = (r % 3 === 0) ? 2 : 1;
+        Object.entries(row.data).forEach(([dept, val]) => {
+          const colIdx = ['اعتيادي','درن','صدر','ضغط','سكرى','كبدى','ت سكرى','كلوي','سوائل','رايل','رايل ت','سهل البلع','كلوي سكرى','حمي','شهور','١:٢','٢:٤','٤:٨','٨:١٢','مراهق'].indexOf(dept);
+          if (colIdx >= 0) {
+            const td = prows[r]?.children[base + colIdx];
+            if (td) { td.textContent = String(val); mapped.push({td, val, section:'patients', dept, meal: row.meal, group: row.group}); }
+          }
+        });
+      });
+    }
+
+    /* Workers table (table 1) */
+    if (data.sections.workers) {
+      const wt = tables[1];
+      const wrows = wt.querySelectorAll('tbody tr');
+      const deptOrder = ['أطباء','تمريض','عمال','معمل','بنك الدم','كاتب استقبال','تخدير','ماكينة','صيدلي طوارئ','صيانة','أشعة','عمال غاز'];
+      data.sections.workers.rows.forEach((row, r) => {
+        const base = r === 0 ? 2 : 1;
+        Object.entries(row.data).forEach((dept, val) => {
+          const idx = deptOrder.indexOf(dept);
+          if (idx >= 0) {
+            const td = wrows[r]?.children[base + idx];
+            if (td) { td.textContent = String(val); mapped.push({td, val, section:'workers', dept, meal: row.meal}); }
+          }
+        });
+      });
+    }
+
+    /* Dialysis table (table 2) */
+    if (data.sections.dialysis) {
+      const dial = tables[2].querySelectorAll('tbody tr');
+      data.sections.dialysis.rows.forEach((row, r) => {
+        const shiftOrder = ['شفت أول','شفت ثاني','شفت ثالث'];
+        Object.entries(row.data).forEach((shift, val) => {
+          const idx = shiftOrder.indexOf(shift);
+          if (idx >= 0) {
+            const td = dial[r]?.children[1 + idx];
+            if (td) { td.textContent = String(val); mapped.push({td, val, section:'dialysis', group: row.group, shift}); }
+          }
+        });
+      });
+    }
+
+    /* Categories table (table 3) */
+    if (data.sections.categories) {
+      const cat = tables[3].querySelectorAll('tbody tr')[0]?.children;
+      const catOrder = ['بلهارسيا','ناقلات','ملاريا','وحدات','أشعة'];
+      data.sections.categories.rows[0]?.data && Object.entries(data.sections.categories.rows[0].data).forEach((dept, val) => {
+        const idx = catOrder.indexOf(dept);
+        if (idx >= 0 && cat) {
+          const td = cat[1 + idx];
+          if (td) { td.textContent = String(val); mapped.push({td, val, section:'categories', dept}); }
+        }
+      });
+    }
+
+    /* Milk table (table 4) */
+    if (data.sections.milk) {
+      const milk = tables[4].querySelectorAll('tbody tr')[0]?.children;
+      const milkOrder = ['مغسلة','تعقيم','الأشعة'];
+      data.sections.milk.rows[0]?.data && Object.entries(data.sections.milk.rows[0].data).forEach((dept, val) => {
+        const idx = milkOrder.indexOf(dept);
+        if (idx >= 0 && milk) {
+          const td = milk[idx];
+          if (td) { td.textContent = String(val); mapped.push({td, val, section:'milk', dept}); }
+        }
+      });
+      /* Trigger live sum on all three input cells + force total */
+      if (milk && milk.length >= 4) {
+        [0, 1, 2].forEach(k => {
+          const td = milk[k];
+          if (td) {
+            td.dispatchEvent(new Event('input', { bubbles: true }));
+            td.dispatchEvent(new Event('blur', { bubbles: true }));
+          }
+        });
+        /* Force total calculation as fallback */
+        let sum = 0;
+        [0, 1, 2].forEach(k => { sum += toNum(milk[k]?.textContent); });
+        if (milk[3]) milk[3].textContent = sum ? String(sum) : '';
+      }
+    }
+
+    /* Mark uncertain cells from JSON */
+    if (data.uncertain) {
+      data.uncertain.forEach(u => {
+        const [section, ...rest] = u.split(': ');
+        const desc = rest.join(': ');
+        cells.forEach(td => {
+          const text = td.textContent.trim();
+          if (text) {
+            td.classList.add('uncertain');
+            td.title = 'قيمة غير مؤكدة: ' + desc;
+          }
+        });
+      });
+    }
+
+    return mapped;
+  }
+
+  async function handleExtract() {
+    const photoId = photoSel.value;
+    if (!photoId) { setExtractStatus('اختر صورة أولاً', true); return; }
+
+    extractBtn.disabled = true;
+    setExtractStatus('جاري تحميل البيانات…');
+
+    const data = await loadPhotoData(photoId);
+    if (!data) { extractBtn.disabled = false; return; }
+
+    setExtractStatus('جاري تعبئة الجداول…');
+    clearAllCells();
+    const mapped = mapDataToCells(data);
+
+    setExtractStatus(`تم استخراج ${mapped.length} قيمة — راجع الخلايا المميزة (⚠️) ثم احفظ`, false);
+    extractBtn.disabled = false;
+
+    /* Scroll to first uncertain cell */
+    const firstUncertain = document.querySelector('.daily-form td.uncertain');
+    if (firstUncertain) firstUncertain.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearAllCells() {
+    document.querySelectorAll('.daily-form tbody td[contenteditable="true"]').forEach(td => {
+      td.textContent = '';
+      td.classList.remove('uncertain');
+      td.title = '';
+    });
+  }
+
+  populatePhotoSelect();
+  extractBtn.addEventListener('click', handleExtract);
+  photoSel.addEventListener('change', () => {
+    if (photoSel.value) setExtractStatus('');
+  });
+
+  /* CSS for uncertain cells */
+  const style = document.createElement('style');
+  style.textContent = `
+    .daily-form td.uncertain {
+      background: #fff3cd !important;
+      border: 2px solid #ffc107 !important;
+      position: relative;
+    }
+    .daily-form td.uncertain::after {
+      content: '⚠️';
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      font-size: 10px;
+    }
+  `;
+  document.head.appendChild(style);
 })();
 
 AppBootstrap.init(() => {});
