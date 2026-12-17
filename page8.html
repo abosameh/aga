@@ -306,6 +306,17 @@ function clearDailyForm() {
 document.getElementById('clearBtn').addEventListener('click', clearDailyForm);
 
 /* Page8 auth/profile init (simplified - not using SheetApp grid logic) */
+window.__page8Profile = null;
+
+function forbiddenPage8Html() {
+  return `
+    <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
+      <h2 style="color:#c62828">غير مسموح لك بعرض هذه الصفحة</h2>
+      <p style="color:#64748b;margin:12px 0 24px">يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p>
+      <a href="index.html" style="padding:10px 22px;background:#1565c0;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">العودة للرئيسية</a>
+    </div>`;
+}
+
 async function initPage8Auth() {
   if (await Auth.guardBootstrap()) return;
   const sdk = await FirebaseInit.ready();
@@ -315,6 +326,26 @@ async function initPage8Auth() {
   if (sdk && !fbUser) {
     window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
     return;
+  }
+
+  if (!Auth.can(profile, 'page3', 'read')) {
+    document.body.innerHTML = forbiddenPage8Html();
+    return;
+  }
+
+  window.__page8Profile = profile;
+
+  if (!Auth.can(profile, 'page3', 'update')) {
+    editableCells.forEach(td => td.removeAttribute('contenteditable'));
+  }
+  const saveOnlineBtn = document.getElementById('saveOnlineBtn');
+  if (saveOnlineBtn) saveOnlineBtn.disabled = !Auth.can(profile, 'page3', 'save');
+  const saveGridsBtn = document.getElementById('saveGridsBtn');
+  if (saveGridsBtn) {
+    const canAnyGrid = ['page1', 'page2', 'page3', 'page4', 'page5'].some(id =>
+      Auth.can(profile, id, 'save') && (Auth.can(profile, id, 'update') || Auth.can(profile, id, 'create'))
+    );
+    saveGridsBtn.disabled = !canAnyGrid;
   }
 
   /* Update user chip */
@@ -342,11 +373,21 @@ async function initPage8Auth() {
     });
   }
   if (pwdBtn) {
-    pwdBtn.addEventListener('click', () => {
-      const newPwd = prompt('كلمة المرور الجديدة:');
-      if (newPwd) {
-        Auth.changePassword(newPwd).then(() => alert('تم تغيير كلمة المرور')).catch(e => alert('فشل: ' + e.message));
+    pwdBtn.addEventListener('click', async () => {
+      if (!FirebaseInit.isConfigured() || profile.isGuest) return;
+      const cur = prompt('كلمة المرور الحالية:');
+      if (!cur) return;
+      const nw = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):');
+      if (!nw) return;
+      if (nw.length < 6) {
+        const statusEl = document.getElementById('saveStatus');
+        if (statusEl) statusEl.textContent = 'كلمة المرور قصيرة (٦ أحرف على الأقل)';
+        return;
       }
+      const res = await Auth.changePassword(cur, nw);
+      const statusEl = document.getElementById('saveStatus');
+      if (statusEl) statusEl.textContent = res.ok ? '✅ تم تغيير كلمة المرور' : '❌ ' + res.error;
+      if (!res.ok) alert('فشل تغيير كلمة المرور: ' + res.error);
     });
   }
 
@@ -555,9 +596,14 @@ initPage8Auth();
     const bySheet = {};
     entries.forEach(e => { (bySheet[e.sheetId] = bySheet[e.sheetId] || []).push(e); });
 
+    const profile = window.__page8Profile || await Auth.currentProfile();
     const sdk = await FirebaseInit.ready();
     const done = [], failed = [];
     for (const sheetId of Object.keys(bySheet)) {
+      if (!Auth.can(profile, sheetId, 'save') || (!Auth.can(profile, sheetId, 'update') && !Auth.can(profile, sheetId, 'create'))) {
+        failed.push(sheetId);
+        continue;
+      }
       const periodKey = buildPeriodKey(sheetId, y, m, period);
       try {
         const { cells, meta } = await loadCells(sheetId, periodKey);
@@ -674,6 +720,8 @@ initPage8Auth();
   }
 
   async function saveFormOnline() {
+    const profile = window.__page8Profile || await Auth.currentProfile();
+    if (!Auth.can(profile, 'page3', 'save')) { setStatus('غير مسموح لك بحفظ الإستمارة'); return; }
     const { year, month, day } = readDate();
     if (!year || !month || !day) { setStatus('اختر التاريخ أولاً'); return; }
     const cells = collectCells();

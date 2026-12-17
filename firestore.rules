@@ -144,11 +144,20 @@ service cloud.firestore {
     /* ---------- dailyForms (page8 saved form snapshots) ---------- */
 
     match /dailyForms/{formId} {
-      allow read: if signedIn();
-      allow create, update: if signedIn()
-        && (isAdmin() || request.resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && hasPerm('read', 'page3'));
+      allow create: if isAdmin()
+        || (signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && hasPerm('save', 'page3'));
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == resource.data.uid
+          && request.resource.data.uid == resource.data.uid
+          && hasPerm('save', 'page3'));
       allow delete: if isAdmin()
-        || (signedIn() && request.auth.uid == resource.data.uid);
+        || (signedIn()
+          && request.auth.uid == resource.data.uid
+          && hasPerm('delete', 'page3'));
     }
 
     /* ---------- messages (contact form) ---------- */

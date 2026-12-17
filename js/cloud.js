@@ -231,7 +231,8 @@ const Cloud = (() => {
 
   /* ---------------- backup / restore (admin) ---------------- */
 
-  const BACKUP_COLLECTIONS = ['grids', 'reports', 'users', 'messages'];
+  const BACKUP_COLLECTIONS = ['grids', 'reports', 'dailyForms', 'users', 'messages'];
+  const ALLOWED_IMPORT_COLLECTIONS = new Set([...BACKUP_COLLECTIONS, 'system']);
 
   function packValue(v) {
     if (v && typeof v.toDate === 'function') return { __type: 'timestamp', value: v.toDate().toISOString() };
@@ -289,7 +290,7 @@ const Cloud = (() => {
     if (!payload || !payload.collections) return { ok: false, error: 'ملف نسخة احتياطية غير صالح' };
     const counts = {};
     for (const [name, docs] of Object.entries(payload.collections)) {
-      if (!Array.isArray(docs)) continue;
+      if (!ALLOWED_IMPORT_COLLECTIONS.has(name) || !Array.isArray(docs)) continue;
       let n = 0;
       for (const entry of docs) {
         const data = mapData(entry.data || {}, v => unpackValue(sdk, v));

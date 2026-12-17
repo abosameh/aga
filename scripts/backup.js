@@ -19,7 +19,7 @@ import fs from 'fs';
 import admin from 'firebase-admin';
 
 const PROJECT_ID = 'agahospital-ba7d1';
-const COLLECTIONS = ['grids', 'reports', 'users', 'messages', 'system'];
+const COLLECTIONS = ['grids', 'reports', 'dailyForms', 'users', 'messages', 'system'];
 
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: PROJECT_ID });
 const db = admin.firestore();

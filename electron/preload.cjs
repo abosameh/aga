@@ -173,6 +173,7 @@ if (typeof window !== 'undefined') {
   window.firebase = firebase;
   window.aga = Object.assign(window.aga || {}, { isDesktop: true, backend: 'sqlite' });
   window.electronAPI = {
-    print: (options) => ipcRenderer.invoke('print', options)
+    print: (options) => ipcRenderer.invoke('print', options),
+    nvidiaVision: ({ base64, mimeType, apiKey }) => ipcRenderer.invoke('nvidia-vision', { base64, mimeType, apiKey })
   };
 }

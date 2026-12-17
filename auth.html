@@ -87,8 +87,24 @@ body {
     document.getElementById('localNote').style.display = 'block';
   }
 
+  function safeReturnUrl(raw) {
+    if (!raw || typeof raw !== 'string') return 'index.html';
+    const val = raw.trim();
+    if (!val || /[\x00-\x1f\\]/.test(val) || val.startsWith('//') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(val)) {
+      return 'index.html';
+    }
+    try {
+      const resolved = new URL(val, window.location.href);
+      if (resolved.protocol !== window.location.protocol) return 'index.html';
+      if (resolved.protocol !== 'file:' && resolved.origin !== window.location.origin) return 'index.html';
+      return resolved.pathname + resolved.search + resolved.hash;
+    } catch (_) {
+      return 'index.html';
+    }
+  }
+
   const params = new URLSearchParams(window.location.search);
-  const returnUrl = params.get('return') || 'index.html';
+  const returnUrl = safeReturnUrl(params.get('return'));
 
   function showError(msg) { errorEl.textContent = msg; errorEl.style.display = 'block'; }
   function hideError() { errorEl.style.display = 'none'; }

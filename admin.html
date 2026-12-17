@@ -162,6 +162,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
 <script src="js/cloud.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/cells.js"></script>
 <script>
 let auth = null, db = null, sdk = null;
 
@@ -514,7 +515,8 @@ const admin = (() => {
    * rebuilt from the sheet config + saved cells. */
   function viewGrid(g) {
     const sheet = SHEETS.find(s => s.id === g.sheetId);
-    const cells = g.cells || {};
+    const rawCells = g.cells || {};
+    const cells = sheet ? CellCodec.upgrade(rawCells, sheet) : rawCells;
     const w = window.open('', '_blank');
     if (!w) return;
     w.document.open();
@@ -523,8 +525,8 @@ const admin = (() => {
 
     const head = w.document.createElement('div');
     head.className = 'header-top';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.hospitalName}</div>
-      <div class="sheet-subtitle">${g.periodKey || ''}</div>`;
+    head.innerHTML = `<div class="org-name">${esc(APP_CONFIG.hospitalName)}</div>
+      <div class="sheet-subtitle">${esc(g.periodKey || '')}</div>`;
     w.document.body.appendChild(head);
 
     const title = w.document.createElement('h2');
@@ -592,8 +594,9 @@ const admin = (() => {
       tr.appendChild(dateCell);
       for (let c = 1; c <= colsCount; c++) {
         const td = w.document.createElement('td');
-        td.textContent = cells[`C${c}${r}`] || '';
-        if (c - 1 !== finalSumCol) totals[c - 1] += toNum(cells[`C${c}${r}`]);
+        const val = sheet ? CellCodec.get(cells, c, r) : (cells[`C${c}_${r}`] ?? cells[`C${c}${r}`] ?? '');
+        td.textContent = val;
+        if (c - 1 !== finalSumCol) totals[c - 1] += toNum(val);
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
