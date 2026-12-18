@@ -74,6 +74,15 @@
     transition: transform .15s ease; transform-origin: center center; border-radius: 6px;
   }
 
+  .pics-gallery { border: 1px solid var(--v-border); border-radius: 10px; padding: 8px 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+  .pics-gallery-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #334155; }
+  .pics-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; min-height: 64px; }
+  .pic-thumb { border: 2px solid transparent; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; flex: 0 0 auto; }
+  .pic-thumb img { width: 88px; height: 64px; object-fit: cover; border-radius: 6px; display: block; }
+  .pic-thumb span { display: block; font-size: 10px; text-align: center; color: #475569; margin-top: 2px; }
+  .pic-thumb.active { border-color: var(--v-blue); }
+  .pic-thumb:hover { border-color: #93c5fd; }
+
   .progress-wrap { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: none; }
   .progress-wrap .fill {
     height: 100%; width: 35%; background: linear-gradient(90deg, var(--v-blue), #38bdf8);
@@ -310,6 +319,7 @@
       <button type="button" class="btn" id="pickImageBtn">📁 اختر صورة</button>
       <button type="button" class="btn" id="loadSampleBtn">📷 الصورة النموذجية</button>
       <button type="button" class="btn primary" id="runVisionBtn" disabled>✨ استخراج بـ Vision AI</button>
+      <button type="button" class="btn" id="runTesseractBtn" disabled>🔤 OCR محلي (Tesseract)</button>
       <button type="button" class="btn" id="applyEditorBtn">📥 تعبئة من المحرر</button>
       <button type="button" class="btn" id="loadDemoDataBtn">📋 بيانات النموذج (17/9/2026)</button>
       <button type="button" class="btn danger" id="clearAllBtn">🗑️ مسح الكل</button>
@@ -341,6 +351,18 @@
             <span>يدعم السحب والإفلات أو اللصق المباشر (Ctrl+V)</span>
           </div>
           <img id="imagePreview" src="" alt="معاينة صورة الإستمارة">
+        </div>
+        <div id="picsGallery" class="pics-gallery">
+          <div class="pics-gallery-head">
+            <strong>📁 صور مجلد pics/</strong>
+            <span id="picsGalleryStatus">جاري تحميل قائمة الصور...</span>
+            <span style="margin-inline-start:auto;display:flex;gap:6px;">
+              <button type="button" class="btn" id="prevPicBtn" disabled>‹ السابق</button>
+              <button type="button" class="btn" id="nextPicBtn" disabled>التالي ›</button>
+            </span>
+          </div>
+          <div id="picsThumbs" class="pics-thumbs"></div>
+          <div class="hint" style="font-size:11px;color:#64748b;">كل الصور بنفس تصميم الإستمارة — اضغط صورة لتحميلها، ودورها (↺/↻) إن كانت جانبية؛ تُحفظ زاوية التدوير لكل صورة تلقائياً.</div>
         </div>
       </div>
     </section>
@@ -391,6 +413,7 @@
   <div class="form-toolbar no-print">
     <div class="hint">💡 <strong>ملاحظة:</strong> جميع خلايا الأرقام قابلة للتعديل مباشرة بالضغط عليها — الخلايا الصفراء تشير لقيم غير مؤكدة من نموذج الرؤية.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn" id="todayBtn">📅 تاريخ اليوم</button>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة الاستمارة (A4 أفقي)</button>
       <button type="button" class="btn danger" id="clearFormBtn">🗑️ مسح الجداول</button>
       <a class="btn" href="page8.html">➡️ صفحة الحركة اليومية</a>
@@ -597,6 +620,10 @@
               <td class="meal-cell">العدد</td>
               <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
             </tr>
+            <tr>
+              <td class="meal-cell">صف2</td>
+              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -614,6 +641,9 @@
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
+            </tr>
             <tr>
               <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
             </tr>
@@ -680,13 +710,19 @@
         <label for="cfgProvider">المزوّد (Provider)</label>
         <select id="cfgProvider">
           <option value="gemini">Google Gemini Vision (generativelanguage.googleapis.com)</option>
+          <option value="nvidia">NVIDIA NIM Vision (integrate.api.nvidia.com) — يحتاج Proxy من GitHub Pages</option>
           <option value="openai">OpenAI Compatible (OpenAI / OpenRouter / Ollama / LM Studio)</option>
         </select>
       </div>
       <div class="field" id="endpointField" style="display:none;">
         <label for="cfgEndpoint">رابط الـ API (Endpoint)</label>
         <input type="url" id="cfgEndpoint" dir="ltr" placeholder="https://api.openai.com/v1/chat/completions">
-        <small>مثال لـ Ollama المحلي: http://localhost:11434/v1/chat/completions</small>
+        <small id="endpointHint">مثال لـ Ollama المحلي: http://localhost:11434/v1/chat/completions</small>
+      </div>
+      <div class="field" id="proxyField" style="display:none;">
+        <label for="cfgProxy">CORS Proxy (اختياري — مطلوب مع NVIDIA على GitHub Pages)</label>
+        <input type="url" id="cfgProxy" dir="ltr" placeholder="https://your-worker.workers.dev/?url=">
+        <small>NVIDIA لا يسمح بالاتصال المباشر من المتصفح (CORS). انشر ملف <span dir="ltr">nvidia-proxy.js</span> في repo كـ Cloudflare Worker ثم ضع رابطه هنا منتهياً بـ <span dir="ltr">?url=</span></small>
       </div>
       <div class="field">
         <label for="cfgModel">اسم النموذج (Model)</label>
@@ -722,10 +758,13 @@
   'use strict';
 
   const VISION_CFG_KEY = 'aga_vision_cfg';
+  const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
+  const NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
   const DEFAULT_CFG = {
-    provider: 'gemini',
-    model: 'gemini-2.5-flash',
-    endpoint: 'https://api.openai.com/v1/chat/completions',
+    provider: 'nvidia',
+    model: NVIDIA_MODEL,
+    endpoint: NVIDIA_ENDPOINT,
+    proxy: 'https://ahahospital.abosameheltholth.workers.dev/?url=',
     apiKey: ''
   };
 
@@ -735,6 +774,10 @@
   let zoomed = false;
   let editorMode = 'json';
   let lastData = null;
+  let currentPicName = '';
+  let picsList = [];
+  let picIndex = -1;
+  let tesseractWorker = null;
 
   const $ = id => document.getElementById(id);
   const statusEl = $('status');
@@ -753,6 +796,7 @@
     progressBar.style.display = busy ? 'block' : 'none';
     progressBar.classList.toggle('indeterminate', busy);
     $('runVisionBtn').disabled = busy || !currentBlob;
+    $('runTesseractBtn').disabled = busy || !currentBlob;
   }
 
   /* ---------------- Arabic Number Words (matching code.html dual-cell style) ---------------- */
@@ -814,8 +858,9 @@
     const cfg = loadCfg();
     const pill = $('providerPill');
     const ready = !!cfg.apiKey || (cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint));
-    const label = cfg.provider === 'gemini' ? 'Gemini' : 'OpenAI-Compatible';
-    pill.textContent = ready ? `✨ ${label}: ${cfg.model}` : `⚠️ ${label}: بدون مفتاح API`;
+    const label = { gemini: 'Gemini', nvidia: 'NVIDIA', openai: 'OpenAI-Compatible' }[cfg.provider] || 'OpenAI-Compatible';
+    const proxyNote = cfg.provider === 'nvidia' && !cfg.proxy && !isLocalEndpoint(cfg.endpoint) && !/workers\.dev|corsproxy|proxy/i.test(cfg.endpoint || '') ? ' — ⚠️ proxy مطلوب' : '';
+    pill.textContent = ready ? `✨ ${label}: ${cfg.model}${proxyNote}` : `⚠️ ${label}: بدون مفتاح API`;
     pill.classList.toggle('missing', !ready);
   }
 
@@ -825,18 +870,30 @@
     $('cfgEndpoint').value = cfg.endpoint;
     $('cfgModel').value = cfg.model;
     $('cfgApiKey').value = cfg.apiKey;
+    $('cfgProxy').value = cfg.proxy || '';
     toggleProviderFields();
   }
 
+  function providerDefaults(provider) {
+    if (provider === 'nvidia') return { endpoint: NVIDIA_ENDPOINT, model: NVIDIA_MODEL };
+    if (provider === 'openai') return { endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' };
+    return { endpoint: NVIDIA_ENDPOINT, model: 'gemini-2.5-flash' };
+  }
+
   function toggleProviderFields() {
-    const isOai = $('cfgProvider').value === 'openai';
-    $('endpointField').style.display = isOai ? '' : 'none';
-    $('modelHint').textContent = isOai
-      ? 'نماذج مقترحة: gpt-4o أو gpt-4o-mini أو qwen2.5vl (محلي)'
-      : 'نماذج مقترحة: gemini-2.5-flash أو gemini-2.5-pro';
-    if (!$('cfgModel').value.trim()) {
-      $('cfgModel').value = isOai ? 'gpt-4o-mini' : 'gemini-2.5-flash';
-    }
+    const provider = $('cfgProvider').value;
+    const isOaiLike = provider === 'openai' || provider === 'nvidia';
+    $('endpointField').style.display = isOaiLike ? '' : 'none';
+    $('proxyField').style.display = isOaiLike ? '' : 'none';
+    $('endpointHint').textContent = provider === 'nvidia'
+      ? 'اتركه افتراضياً إلا إذا كنت تستخدم Proxy مخصصاً كاملاً'
+      : 'مثال لـ Ollama المحلي: http://localhost:11434/v1/chat/completions';
+    $('modelHint').textContent = provider === 'nvidia'
+      ? 'نماذج Vision حيّة حالياً: nvidia/nemotron-3.5-super-vl-120b-a12b أو google/gemma-3-12b-it (نماذج llama-3.2-vision منتهية 410)'
+      : provider === 'openai'
+        ? 'نماذج مقترحة: gpt-4o أو gpt-4o-mini أو qwen2.5vl (محلي)'
+        : 'نماذج مقترحة: gemini-2.5-flash أو gemini-2.5-pro';
+    if (!$('cfgModel').value.trim()) $('cfgModel').value = providerDefaults(provider).model;
   }
 
   /* ---------------- Image Loading & Transform ---------------- */
@@ -844,13 +901,14 @@
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(blob);
     currentBlob = blob;
+    currentPicName = '';
     rotationDeg = 0;
     zoomed = false;
     imagePreview.src = previewUrl;
     imagePreview.style.display = 'block';
     imagePreview.style.transform = '';
     noImageMsg.style.display = 'none';
-    ['runVisionBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = false; });
+    ['runVisionBtn', 'runTesseractBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = false; });
     setStatus('تم تحميل الصورة — اضغط «استخراج بـ Vision AI»', 'ok');
   }
 
@@ -861,7 +919,9 @@
 
   async function renderPreparedImageBase64() {
     if (!currentBlob) throw new Error('لا توجد صورة محملة');
-    const bmp = await createImageBitmap(currentBlob);
+    let bmp;
+    try { bmp = await createImageBitmap(currentBlob, { imageOrientation: 'from-image' }); }
+    catch (_) { bmp = await createImageBitmap(currentBlob); }
     const swap = Math.abs(rotationDeg) % 180 === 90;
     const rawW = swap ? bmp.height : bmp.width;
     const rawH = swap ? bmp.width : bmp.height;
@@ -876,7 +936,8 @@
     ctx.drawImage(bmp, -bmp.width * scale / 2, -bmp.height * scale / 2, bmp.width * scale, bmp.height * scale);
     bmp.close();
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-    return { dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+    return { dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', blob };
   }
 
   /* ---------------- Vision Model API ---------------- */
@@ -921,12 +982,35 @@ ${JSON.stringify(OCR.WORKER_DEPTS)}
 Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" for empty/slash cells.`;
   }
 
+  function apiErrorMessage(json, status) {
+    return json?.error?.message || json?.detail || json?.title || json?.message || `HTTP ${status}`;
+  }
+
+  function networkErrorMessage(targetUrl, cfg) {
+    let host = '';
+    try { host = new URL(targetUrl).host; } catch (_) { host = String(targetUrl || ''); }
+    const hints = [];
+    if (cfg.provider === 'nvidia' && !cfg.proxy) hints.push('NVIDIA لا يرسل CORS headers — الاتصال المباشر من GitHub Pages محظور. انشر nvidia-proxy.js كـ Cloudflare Worker وضع رابطه في «CORS Proxy» بالإعدادات');
+    if (location.protocol === 'https:' && String(targetUrl).startsWith('http://')) hints.push('الصفحة HTTPS ولا يمكنها الاتصال بـ http:// (Mixed Content) — استخدم https أو شغّل Ollama بدون SSL محلياً فقط');
+    hints.push('تحقق من الإنترنت، ومن صحة الـ Endpoint (' + host + ')، وافتح Console (F12) لرسالة الشبكة الكاملة');
+    return `NetworkError عند الاتصال بـ ${host}: ${hints.join('؛ ')}`;
+  }
+
+  async function fetchVision(targetUrl, cfg, options) {
+    const url = cfg.proxy ? cfg.proxy + encodeURIComponent(targetUrl) : targetUrl;
+    try {
+      return await fetch(url, options);
+    } catch (e) {
+      throw new Error(networkErrorMessage(targetUrl, cfg));
+    }
+  }
+
   async function callVisionApi(imgPayload, cfg) {
     const prompt = buildVisionPrompt();
 
     if (cfg.provider === 'gemini') {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-      const res = await fetch(url, {
+      const res = await fetchVision(url, cfg, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -940,32 +1024,32 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
         })
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
+      if (!res.ok) throw new Error(apiErrorMessage(json, res.status));
       const text = (json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
       if (!text) throw new Error('استجابة فارغة من Gemini');
       return text;
     }
 
+    const isNvidia = cfg.provider === 'nvidia';
+    const targetUrl = cfg.endpoint || providerDefaults(cfg.provider).endpoint;
     const headers = { 'Content-Type': 'application/json' };
     if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
-    const res = await fetch(cfg.endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model: cfg.model,
-        temperature: 0,
-        response_format: { type: 'json_object' },
-        messages: [{
-          role: 'user',
-          content: [
-            { type: 'text', text: prompt },
-            { type: 'image_url', image_url: { url: imgPayload.dataUrl, detail: 'high' } }
-          ]
-        }]
-      })
-    });
+    const body = {
+      model: cfg.model,
+      temperature: 0,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'text', text: prompt },
+          { type: 'image_url', image_url: { url: imgPayload.dataUrl, detail: 'high' } }
+        ]
+      }]
+    };
+    if (isNvidia) { body.max_tokens = 4096; body.stream = false; }
+    else body.response_format = { type: 'json_object' };
+    const res = await fetchVision(targetUrl, cfg, { method: 'POST', headers, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
+    if (!res.ok) throw new Error(apiErrorMessage(json, res.status) + (res.status === 410 ? ' — النموذج منتهي، اختر نموذجاً حياً من الإعدادات' : res.status === 401 ? ' — مفتاح API غير صالح' : ''));
     const text = json.choices?.[0]?.message?.content || '';
     if (!text) throw new Error('استجابة فارغة من نموذج الرؤية');
     return text;
@@ -1199,8 +1283,128 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('kpiWorkers').textContent = sumTable('tblWorkers');
     $('kpiDialysis').textContent = sumTable('tblDialysis');
     $('kpiCategory').textContent = sumTable('tblCategory');
-    const milkRow = $('tblMilk').querySelector('tbody tr');
-    $('kpiMilk').textContent = milkRow ? toNum(milkRow.querySelectorAll('td[contenteditable="true"]')[3]?.dataset.val || '') : 0;
+    let milkTotal = 0;
+    $('tblMilk').querySelectorAll('tbody tr').forEach(row => {
+      milkTotal += toNum(row.querySelectorAll('td[contenteditable="true"]')[3]?.dataset.val || '');
+    });
+    $('kpiMilk').textContent = milkTotal;
+  }
+
+  /* ---------------- pics/ Gallery ---------------- */
+  function savedRotation(name) {
+    try { return Number(localStorage.getItem('aga_rot_' + name)) || 0; } catch (_) { return 0; }
+  }
+
+  function rememberRotation() {
+    if (!currentPicName) return;
+    try { localStorage.setItem('aga_rot_' + currentPicName, String(((rotationDeg % 360) + 360) % 360)); } catch (_) {}
+  }
+
+  function markActiveThumb() {
+    document.querySelectorAll('.pic-thumb').forEach(el => {
+      el.classList.toggle('active', el.dataset.file === currentPicName);
+    });
+    $('prevPicBtn').disabled = picIndex <= 0;
+    $('nextPicBtn').disabled = picIndex < 0 || picIndex >= picsList.length - 1;
+  }
+
+  async function loadPic(file, preferredRotation) {
+    const resp = await fetch('pics/' + encodeURIComponent(file), { cache: 'no-store' });
+    if (!resp.ok) throw new Error('الصورة غير موجودة: pics/' + file);
+    setImageBlob(await resp.blob());
+    currentPicName = file;
+    picIndex = picsList.findIndex(p => p.file === file);
+    const rot = savedRotation(file) || Number(preferredRotation) || 0;
+    if (rot) { rotationDeg = rot; applyTransform(); }
+    markActiveThumb();
+    setStatus(`تم تحميل pics/${file}` + (rot ? ` (تدوير ${rot}°)` : ''), 'ok');
+  }
+
+  async function initPicsGallery() {
+    const status = $('picsGalleryStatus');
+    const thumbs = $('picsThumbs');
+    let list = [];
+    try {
+      const resp = await fetch('pics/manifest.json', { cache: 'no-store' });
+      if (resp.ok) {
+        const j = await resp.json();
+        list = (Array.isArray(j) ? j : j.pics || []).map(p => typeof p === 'string' ? { file: p } : p).filter(p => p && p.file);
+      }
+    } catch (_) {}
+    if (!list.length) {
+      for (const cand of [{ file: '11.jpg', rotation: 90 }, { file: '2_rotated.jpg', rotation: 0 }, { file: '7.jpeg', rotation: 0 }]) {
+        try { if ((await fetch('pics/' + cand.file, { method: 'HEAD' })).ok) list.push(cand); } catch (_) {}
+      }
+    }
+    picsList = list;
+    thumbs.replaceChildren();
+    if (!list.length) {
+      status.textContent = 'لا توجد صور في pics/ — أضف صورة ثم حدّث pics/manifest.json أو ارفعها بالزر أعلاه';
+      return;
+    }
+    status.textContent = `${list.length} صورة`;
+    list.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pic-thumb';
+      btn.dataset.file = p.file;
+      btn.title = 'pics/' + p.file;
+      btn.innerHTML = `<img src="pics/${escapeHtml(encodeURIComponent(p.file))}" alt="${escapeHtml(p.file)}" loading="lazy"><span>${escapeHtml(p.file)}</span>`;
+      btn.addEventListener('click', () => loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'warn')));
+      thumbs.appendChild(btn);
+    });
+    loadPic(list[0].file, list[0].rotation).catch(e => setStatus('❌ ' + e.message, 'warn'));
+  }
+
+  /* ---------------- Local Tesseract OCR ---------------- */
+  async function getTesseractWorker() {
+    if (tesseractWorker) return tesseractWorker;
+    if (!window.Tesseract) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('تعذر تحميل مكتبة Tesseract.js من CDN'));
+        document.head.appendChild(s);
+      });
+    }
+    try {
+      tesseractWorker = await Tesseract.createWorker('ara', 1, { langPath: './', gzip: false });
+    } catch (_) {
+      tesseractWorker = await Tesseract.createWorker('ara', 1, {
+        langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+        gzip: true
+      });
+    }
+    return tesseractWorker;
+  }
+
+  async function runTesseract() {
+    setBusy(true);
+    setStatus('جاري تشغيل OCR المحلي (Tesseract ara) على الصورة المدوّرة...');
+    try {
+      const worker = await getTesseractWorker();
+      const img = await renderPreparedImageBase64();
+      const { data } = await worker.recognize(img.blob, {}, { text: true, tsv: true });
+      const text = OCR.formatRecognizedResult({ tsv: data.tsv, text: data.text }, data.text);
+      editorMode = 'text';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'text'));
+      ocrResult.value = text;
+      const parsed = OCR.parse(text);
+      const countVals = obj => obj && typeof obj === 'object'
+        ? Object.values(obj).reduce((n, v) => n + (typeof v === 'object' && v !== null ? countVals(v) : (String(v ?? '') !== '' ? 1 : 0)), 0) : 0;
+      if (countVals(parsed) > 0) {
+        populateTables(normalizeStructuredData(parsed));
+        setStatus('✅ تم OCR المحلي وتعبئة الجداول — راجع الخلايا (الخط اليدوي قد يحتاج تصحيحاً يدوياً أو Vision AI)', 'ok');
+      } else {
+        setStatus('⚠️ OCR المحلي لم يجد قيماً منظمة — النص الخام في المحرر، جرّب تدوير الصورة 90° أو Vision AI', 'warn');
+      }
+    } catch (e) {
+      console.error('Tesseract error:', e);
+      setStatus('❌ فشل OCR المحلي: ' + (e.message || e), 'warn');
+    } finally {
+      setBusy(false);
+    }
   }
 
   /* ---------------- Actions ---------------- */
@@ -1211,6 +1415,13 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       syncSettingsModal();
       $('settingsModal').classList.add('open');
       setStatus('يرجى إدخال مفتاح Vision API أولاً', 'warn');
+      return;
+    }
+    const endpointHost = (() => { try { return new URL(cfg.endpoint || '').host; } catch (_) { return ''; } })();
+    if (cfg.provider === 'nvidia' && !cfg.proxy && endpointHost === 'integrate.api.nvidia.com' && location.protocol === 'https:') {
+      syncSettingsModal();
+      $('settingsModal').classList.add('open');
+      setStatus('⚠️ NVIDIA من GitHub Pages يحتاج CORS Proxy: انشر nvidia-proxy.js (Cloudflare Worker) وضع رابطه في حقل Proxy', 'warn');
       return;
     }
     setBusy(true);
@@ -1306,7 +1517,8 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     imagePreview.style.display = 'none';
     noImageMsg.style.display = '';
     ocrResult.value = '';
-    ['runVisionBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = true; });
+    ['runVisionBtn', 'runTesseractBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = true; });
+    currentPicName = '';
     clearFormOnly();
     setStatus('تم مسح الصورة والجداول');
   }
@@ -1472,18 +1684,25 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     });
 
     $('loadSampleBtn').addEventListener('click', async () => {
-      setStatus('جاري تحميل الصورة النموذجية...');
+      setStatus('جاري تحميل الصورة النموذجية من pics/...');
       try {
-        const resp = await fetch('pics/2_rotated.jpg');
-        if (!resp.ok) throw new Error('الصورة غير موجودة');
-        setImageBlob(await resp.blob());
+        await loadPic(picsList[0]?.file || '11.jpg', picsList[0]?.rotation ?? 90);
       } catch (e) {
         setStatus('فشل التحميل: ' + e.message, 'warn');
       }
     });
 
-    $('rotateLeftBtn').addEventListener('click', () => { rotationDeg -= 90; applyTransform(); });
-    $('rotateRightBtn').addEventListener('click', () => { rotationDeg += 90; applyTransform(); });
+    $('prevPicBtn').addEventListener('click', () => {
+      const p = picsList[picIndex - 1];
+      if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'warn'));
+    });
+    $('nextPicBtn').addEventListener('click', () => {
+      const p = picsList[picIndex + 1];
+      if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'warn'));
+    });
+
+    $('rotateLeftBtn').addEventListener('click', () => { rotationDeg -= 90; applyTransform(); rememberRotation(); });
+    $('rotateRightBtn').addEventListener('click', () => { rotationDeg += 90; applyTransform(); rememberRotation(); });
     $('zoomBtn').addEventListener('click', () => {
       zoomed = !zoomed;
       $('zoomBtn').textContent = zoomed ? '🔍 تصغير' : '🔍 تكبير';
@@ -1491,6 +1710,8 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     });
 
     $('runVisionBtn').addEventListener('click', runVision);
+    $('runTesseractBtn').addEventListener('click', runTesseract);
+    $('todayBtn').addEventListener('click', clearFormOnly);
     $('applyEditorBtn').addEventListener('click', applyFromEditor);
     $('loadDemoDataBtn').addEventListener('click', loadForm179Sample);
     $('clearAllBtn').addEventListener('click', clearAll);
@@ -1535,13 +1756,16 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('settingsModal').addEventListener('click', e => { if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open'); });
     $('cfgProvider').addEventListener('change', () => {
       $('cfgModel').value = '';
+      $('cfgEndpoint').value = providerDefaults($('cfgProvider').value).endpoint;
       toggleProviderFields();
     });
     $('saveSettingsBtn').addEventListener('click', () => {
+      const provider = $('cfgProvider').value;
       saveCfg({
-        provider: $('cfgProvider').value,
-        endpoint: $('cfgEndpoint').value.trim() || DEFAULT_CFG.endpoint,
-        model: $('cfgModel').value.trim() || ($('cfgProvider').value === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash'),
+        provider,
+        endpoint: $('cfgEndpoint').value.trim() || providerDefaults(provider).endpoint,
+        model: $('cfgModel').value.trim() || providerDefaults(provider).model,
+        proxy: $('cfgProxy').value.trim(),
         apiKey: $('cfgApiKey').value.trim()
       });
       $('settingsModal').classList.remove('open');
@@ -1559,7 +1783,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
   initDatePicker();
   initGridNavigation();
   wireEvents();
-  loadForm179Sample();
+  initPicsGallery();
   AppBootstrap.init(() => initAuth());
 })();
 </script>
