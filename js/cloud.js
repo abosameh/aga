@@ -232,7 +232,7 @@ const Cloud = (() => {
   /* ---------------- backup / restore (admin) ---------------- */
 
   const BACKUP_COLLECTIONS = ['grids', 'reports', 'dailyForms', 'users', 'messages'];
-  const ALLOWED_IMPORT_COLLECTIONS = new Set([...BACKUP_COLLECTIONS, 'system']);
+  const ALLOWED_IMPORT_COLLECTIONS = new Set(BACKUP_COLLECTIONS); // 'system' excluded — bootstrap state must not be importable
 
   function packValue(v) {
     if (v && typeof v.toDate === 'function') return { __type: 'timestamp', value: v.toDate().toISOString() };

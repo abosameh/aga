@@ -48,7 +48,6 @@ const PRECACHE = [
   './js/summary-engine.js',
   './js/work-engine.js',
   './js/app-bootstrap.js',
-  './pics/2_rotated.jpg',
   './logo.png',
   './sw.js'
 ];

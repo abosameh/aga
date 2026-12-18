@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="description" content="استخراج بيانات إستمارة الحركة اليومية باستخدام Vision API">
+<title>استخراج إستمارة الحركة اليومية (Vision AI) — نظام إدارة الوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  :root {
+    --v-navy: #0d47a1;
+    --v-blue: #1565c0;
+    --v-sky: #e8f0fe;
+    --v-border: #cbd5e1;
+    --v-muted: #64748b;
+    --v-warn-bg: #fff8e1;
+    --v-warn-bd: #f59e0b;
+    --v-ok: #15803d;
+  }
+
+  .vision-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--v-border); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(13,71,161,0.06);
+  }
+  .vision-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .vision-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .provider-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--v-sky); color: var(--v-navy); border: 1px solid #bfdbfe;
+  }
+  .provider-pill.missing { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .status { font-size: 12px; font-weight: 600; color: #334155; max-width: 420px; }
+  .status.status-ok { color: var(--v-ok); }
+  .status.status-warn { color: #b45309; }
+
+  .workbench { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 960px) { .workbench { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fff; border: 1px solid var(--v-border); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; background: linear-gradient(90deg, #f8fafc, #eef4ff);
+    border-bottom: 1px solid var(--v-border);
+  }
+  .panel-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--v-navy); }
+  .panel-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .panel-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+  .dropzone {
+    position: relative; min-height: 270px; max-height: 420px;
+    border: 2px dashed #93c5fd; border-radius: 10px; background: #f8fafc;
+    display: flex; align-items: center; justify-content: center; overflow: auto;
+    transition: border-color .2s, background .2s;
+  }
+  .dropzone.dragover { border-color: var(--v-blue); background: #eff6ff; }
+  .dropzone-empty { text-align: center; padding: 28px 16px; color: var(--v-muted); cursor: pointer; }
+  .dropzone-empty .dz-icon { font-size: 36px; margin-bottom: 6px; }
+  .dropzone-empty strong { display: block; color: var(--v-navy); font-size: 14px; margin-bottom: 4px; }
+  .dropzone img {
+    max-width: 100%; max-height: 400px; object-fit: contain; display: none;
+    transition: transform .15s ease; transform-origin: center center; border-radius: 6px;
+  }
+
+  .progress-wrap { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: none; }
+  .progress-wrap .fill {
+    height: 100%; width: 35%; background: linear-gradient(90deg, var(--v-blue), #38bdf8);
+    border-radius: 999px; transition: width .25s ease;
+  }
+  .progress-wrap.indeterminate .fill { animation: v-slide 1.2s infinite ease-in-out; }
+  @keyframes v-slide { 0% { transform: translateX(100%); } 100% { transform: translateX(-250%); } }
+
+  .tab-group { display: inline-flex; background: #e2e8f0; border-radius: 8px; padding: 2px; gap: 2px; }
+  .tab-btn {
+    border: none; background: transparent; padding: 4px 10px; border-radius: 6px;
+    font-family: inherit; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer;
+  }
+  .tab-btn.active { background: #fff; color: var(--v-navy); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .ocr-editor {
+    width: 100%; flex: 1; min-height: 270px; max-height: 420px; resize: vertical;
+    padding: 12px; border: 1px solid var(--v-border); border-radius: 8px;
+    background: #f8fafc; color: #0f172a; font-family: 'Cairo', ui-monospace, monospace;
+    font-size: 12px; line-height: 1.6; direction: ltr; text-align: left;
+  }
+  .ocr-editor.rtl-text { direction: rtl; text-align: right; }
+  .ocr-editor:focus { outline: 2px solid var(--v-blue); background: #fff; }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 820px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: #fff; border: 1px solid var(--v-border); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+    border-inline-start: 4px solid var(--v-blue);
+  }
+  .kpi-card .kpi-label { font-size: 11.5px; color: var(--v-muted); font-weight: 700; }
+  .kpi-card .kpi-val { font-size: 20px; font-weight: 800; color: var(--v-navy); }
+
+  .form-toolbar {
+    max-width: 297mm; margin: 0 auto 10px auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: #fff; padding: 10px 16px; border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08); border: 1px solid #cbd5e1;
+  }
+  .form-toolbar .hint { font-size: 12px; color: #334155; margin: 0; text-align: right; }
+
+  .daily-form.sheet {
+    width: 100%; max-width: 297mm; min-height: 200mm; margin: 0 auto;
+    background: #ffffff; padding: 8mm 10mm; color: #000;
+    border: 1px solid #94a3b8; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); border-radius: 4px;
+    font-size: 11px; line-height: 1.3;
+  }
+
+  .sheet-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 6px;
+  }
+  .sheet-header-right { text-align: right; font-weight: 700; font-size: 12px; line-height: 1.5; width: 22%; }
+  .sheet-header-center { text-align: center; width: 56%; }
+  .sheet-header-center h1 { font-size: 17px; font-weight: 700; margin: 0 0 4px; color: #000; }
+  .sheet-header-center .date-line { font-size: 13px; font-weight: 600; }
+  .sheet-header-center .blank-line {
+    display: inline-block; min-width: 80px; border-bottom: 1px dashed #475569; padding: 0 6px;
+  }
+  .sheet-header-center .date-picker {
+    display: inline-flex; gap: 6px; align-items: center; margin-inline-start: 10px; font-size: 12px; font-weight: 600;
+  }
+  .sheet-header-center .date-picker select { padding: 2px 5px; font-size: 12px; }
+  .sheet-header-left { width: 22%; display: flex; justify-content: flex-end; }
+  .logo-box {
+    width: 68px; height: 68px; border: 1.5px solid #000; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; font-size: 9px; font-weight: 700; padding: 4px; background-color: #f8fafc;
+  }
+
+  .table-responsive { width: 100%; overflow-x: auto; }
+  .daily-form table {
+    width: 100%; border-collapse: collapse; margin-bottom: 8px; table-layout: fixed; min-width: 860px;
+  }
+  .daily-form .sub-table-wrap table { min-width: 0; margin-bottom: 0; height: 100%; }
+  .daily-form th, .daily-form td {
+    border: 1px solid #000; padding: 3px 2px; text-align: center;
+    vertical-align: middle; word-wrap: break-word;
+  }
+  .daily-form th { background-color: #e2e8f0; font-weight: 700; font-size: 10px; color: #000; }
+  .daily-form td { font-size: 10px; height: 24px; background: #fff; }
+  .daily-form .cat-cell {
+    background-color: #f1f5f9; font-weight: 700; font-size: 11px;
+    writing-mode: vertical-rl; transform: rotate(180deg); padding: 4px 2px; width: 24px;
+  }
+  .daily-form .meal-cell { background-color: #f8fafc; font-weight: 700; width: 38px; }
+  .daily-form .total-row td, .daily-form .total-row th {
+    background-color: #e2e8f0 !important; font-weight: 700; height: 25px;
+  }
+
+  .daily-form td[contenteditable="true"] { cursor: text; }
+  .daily-form td[contenteditable="true"]:focus { outline: 2px solid #0f766e; outline-offset: -2px; background-color: #f0fdfa; }
+  .daily-form td.cell-filled { background-color: #f0fdf4; }
+  .daily-form td.cell-uncertain { background-color: var(--v-warn-bg) !important; box-shadow: inset 0 0 0 2px var(--v-warn-bd); }
+
+  .cell-val { font-weight: 700; display: block; font-size: 10.5px; line-height: 1.15; color: #000; }
+  .cell-word { font-size: 8px; color: #1e293b; display: block; line-height: 1.05; }
+  .cell-empty { color: #64748b; }
+
+  .section-title {
+    font-weight: 700; font-size: 11.5px; margin: 4px 0 0; text-align: right;
+    background: #f1f5f9; border: 1px solid #000; border-bottom: none;
+    padding: 2px 8px; display: inline-block;
+  }
+
+  .bottom-tables {
+    display: flex; justify-content: space-between; gap: 12px;
+    margin-top: 8px; margin-bottom: 10px; align-items: stretch;
+  }
+  .sub-table-wrap { display: flex; flex-direction: column; }
+  .sub-table-wrap.dialysis { width: 38%; }
+  .sub-table-wrap.other-counts { width: 38%; }
+  .sub-table-wrap.milk { width: 22%; }
+  @media (max-width: 900px) {
+    .bottom-tables { flex-direction: column; }
+    .sub-table-wrap.dialysis, .sub-table-wrap.other-counts, .sub-table-wrap.milk { width: 100%; }
+  }
+  .sub-header {
+    background-color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 3px;
+    text-align: center; border: 1px solid #000; border-bottom: none;
+  }
+
+  .sheet-footer { margin-top: 8px; font-size: 10.5px; }
+  .receiving-box { border-top: 1.5px solid #000; padding-top: 5px; margin-bottom: 8px; line-height: 1.6; }
+  .receiving-box strong { font-size: 11px; }
+  .notes-lines { font-size: 10px; color: #1e293b; margin-top: 2px; padding-right: 12px; }
+  .signatures { display: flex; justify-content: space-between; align-items: flex-start; text-align: center; margin-top: 10px; padding: 0 10px; }
+  .sig-col { width: 24%; }
+  .sig-title { font-weight: 700; font-size: 11px; margin-bottom: 4px; }
+  .sig-names { font-size: 10px; line-height: 1.5; min-height: 36px; }
+  .stamp-circle {
+    width: 64px; height: 64px; border: 1.5px dashed #475569; border-radius: 50%;
+    margin: 2px auto 0 auto; display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: #475569; font-weight: 600;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 3000;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 18px; background: var(--v-navy); color: #fff;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; }
+  .modal-head button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+  .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--v-border); border-radius: 8px;
+    font-family: inherit; font-size: 13px;
+  }
+  .field small { display: block; color: var(--v-muted); font-size: 11px; margin-top: 3px; }
+  .modal-foot {
+    padding: 12px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  .diag-panel {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 14px;
+    font-family: ui-monospace, 'Cairo', monospace; font-size: 11px; line-height: 1.6;
+    margin-bottom: 14px; direction: ltr; text-align: left; display: none;
+    max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .diag-panel.open { display: block; }
+  .diag-panel .diag-ok { color: #4ade80; }
+  .diag-panel .diag-err { color: #f87171; }
+  .diag-panel .diag-warn { color: #fbbf24; }
+  .diag-panel .diag-info { color: #93c5fd; }
+  .diag-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; direction: rtl; text-align: right;
+  }
+  .diag-head strong { color: #fbbf24; font-size: 12px; }
+  .diag-head button {
+    background: #334155; color: #e2e8f0; border: none; border-radius: 6px;
+    padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: inherit;
+  }
+
+  @page { size: A4 landscape; margin: 6mm; }
+  @media print {
+    .no-print, .topbar, .header-top, .vision-bar, .workbench, .kpi-strip, .form-toolbar, .footer, .offline-indicator, .modal-backdrop, .diag-panel {
+      display: none !important;
+    }
+    body { background: #fff; padding: 0; }
+    .app { padding: 0 !important; max-width: none !important; }
+    .daily-form.sheet { border: none; box-shadow: none; padding: 0; max-width: 100%; min-height: auto; }
+    .daily-form table { min-width: 0; }
+    .daily-form th, .daily-form .total-row td, .daily-form .total-row th {
+      background-color: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .daily-form .cat-cell, .daily-form .meal-cell, .daily-form .sub-header, .section-title {
+      background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .daily-form td[contenteditable="true"]:focus { outline: none; background-color: transparent; }
+    .daily-form td.cell-filled, .daily-form td.cell-uncertain { background-color: transparent !important; box-shadow: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
+      <div>
+        <div class="org-name">وزارة الصحة والسكان</div>
+        <div class="org-name">مستشفى أجا النموذجي — قسم التغذية</div>
+      </div>
+    </div>
+    <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">🏠 الرئيسية</a>
+      <a href="page1.html">👥 العاملين</a>
+      <a href="page2.html">🩺 الكلى والوحدات</a>
+      <a href="page3.html">🏥 المجاني</a>
+      <a href="page4.html">💳 التأمين</a>
+      <a href="page5.html">📋 النفقة</a>
+      <a href="page6.html">🧾 بيان فاتوره</a>
+      <a href="page7.html">🧾 فاتوره العاملين</a>
+      <a href="page8.html">📋 الحركة اليومية</a>
+      <a href="ocr.html" class="active">✨ Vision استخراج</a>
+      <a href="admin.html" id="adminLink">⚙️ لوحة المسؤول</a>
+      <span id="userChip" class="user-chip"></span>
+      <button id="changePwdBtn" class="btn btn-sm" style="display:none;">🔑 كلمة المرور</button>
+      <button id="logoutBtn" class="btn btn-sm" style="display:none;">تسجيل الخروج</button>
+    </nav>
+  </div>
+
+  <div class="header-top">
+    <div class="title" id="sheetTitle">استخراج إستمارة الحركة اليومية بالذكاء الاصطناعي (Vision API)</div>
+    <div class="sheet-subtitle">ارفع أو الصق صورة الإستمارة ← استخرج البيانات تلقائياً عبر نموذج الرؤية ← راجع الجدول واطبعه</div>
+  </div>
+
+  <!-- Vision Action Bar -->
+  <div class="vision-bar no-print">
+    <div class="vision-actions">
+      <input type="file" id="fileInput" accept="image/*" style="display:none;">
+      <button type="button" class="btn" id="pickImageBtn">📁 اختر صورة</button>
+      <button type="button" class="btn" id="loadSampleBtn">📷 الصورة النموذجية</button>
+      <button type="button" class="btn primary" id="runVisionBtn" disabled>✨ استخراج بـ Vision AI</button>
+      <button type="button" class="btn" id="applyEditorBtn">📥 تعبئة من المحرر</button>
+      <button type="button" class="btn" id="loadDemoDataBtn">📋 بيانات النموذج (17/9/2026)</button>
+      <button type="button" class="btn danger" id="clearAllBtn">🗑️ مسح الكل</button>
+    </div>
+    <div class="vision-meta">
+      <span class="provider-pill" id="providerPill">⚙️ جاري التهيئة...</span>
+      <button type="button" class="btn" id="testConnBtn" title="اختبار الاتصال بالـ API بدون استهلاك حصة">🔌 اختبار الاتصال</button>
+      <button type="button" class="btn" id="openSettingsBtn">🔑 إعدادات API</button>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- Diagnostic Panel -->
+  <div class="diag-panel" id="diagPanel" dir="ltr">
+    <div class="diag-head" dir="rtl">
+      <strong>🩺 لوحة التشخيص (Network / API)</strong>
+      <button type="button" id="closeDiagBtn">إغلاق</button>
+    </div>
+    <div id="diagContent"></div>
+  </div>
+
+  <!-- Two-Column Vision Workbench -->
+  <div class="workbench">
+    <section class="panel">
+      <div class="panel-head">
+        <h3>🖼️ صورة الإستمارة</h3>
+        <div class="panel-tools">
+          <button type="button" class="btn" id="rotateLeftBtn" title="تدوير عكس عقارب الساعة" disabled>↺ 90°</button>
+          <button type="button" class="btn" id="rotateRightBtn" title="تدوير مع عقارب الساعة" disabled>↻ 90°</button>
+          <button type="button" class="btn" id="zoomBtn" title="تكبير / تصغير" disabled>🔍 تكبير</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="progress-wrap" id="progressBar"><div class="fill"></div></div>
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-empty" id="noImageMsg">
+            <div class="dz-icon">📄</div>
+            <strong>اسحب صورة الإستمارة هنا أو اضغط للاختيار</strong>
+            <span>يدعم السحب والإفلات أو اللصق المباشر (Ctrl+V)</span>
+          </div>
+          <img id="imagePreview" src="" alt="معاينة صورة الإستمارة">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>🧾 البيانات المستخرجة (JSON / نص منظم)</h3>
+        <div class="panel-tools">
+          <div class="tab-group">
+            <button type="button" class="tab-btn active" data-mode="json">JSON</button>
+            <button type="button" class="tab-btn" data-mode="text">نص منظم</button>
+          </div>
+          <button type="button" class="btn" id="copyBtn">📋 نسخ</button>
+          <button type="button" class="btn" id="exportJsonBtn">⬇️ تصدير JSON</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <textarea id="ocrResult" class="ocr-editor" spellcheck="false" placeholder="ستظهر هنا البيانات المستخرجة من نموذج الرؤية بصيغة JSON أو نص منظم قابل للتعديل..."></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Live Totals Summary Strip -->
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <span class="kpi-label">إجمالي وجبات المرضى</span>
+      <span class="kpi-val" id="kpiPatients">0</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">إجمالي وجبات العاملين</span>
+      <span class="kpi-val" id="kpiWorkers">0</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">الغسيل الكلوي</span>
+      <span class="kpi-val" id="kpiDialysis">0</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">الفئات الأخرى</span>
+      <span class="kpi-val" id="kpiCategory">0</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">مقنن اللبن</span>
+      <span class="kpi-val" id="kpiMilk">0</span>
+    </div>
+  </div>
+
+  <!-- Form Toolbar -->
+  <div class="form-toolbar no-print">
+    <div class="hint">💡 <strong>ملاحظة:</strong> جميع خلايا الأرقام قابلة للتعديل مباشرة بالضغط عليها — الخلايا الصفراء تشير لقيم غير مؤكدة من نموذج الرؤية.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn primary" id="printBtn">🖨️ طباعة الاستمارة (A4 أفقي)</button>
+      <button type="button" class="btn danger" id="clearFormBtn">🗑️ مسح الجداول</button>
+      <a class="btn" href="page8.html">➡️ صفحة الحركة اليومية</a>
+    </div>
+  </div>
+
+  <!-- Main Form Sheet -->
+  <div class="daily-form sheet">
+
+    <!-- 1. Sheet Header -->
+    <div class="sheet-header">
+      <div class="sheet-header-right">
+        مديرية الصحة والسكان<br>
+        مستشفى أجا النموذجي<br>
+        قسم التغذية
+      </div>
+      <div class="sheet-header-center">
+        <h1>استمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى والعاملين</h1>
+        <div class="date-line">
+          عن يوم: <span class="blank-line" id="formWeekday">&nbsp;</span>
+          &nbsp;&nbsp; الموافق: <span class="blank-line" id="formDateText">&nbsp;</span> م
+          <span class="no-print date-picker">
+            <label>اليوم <select id="fdDay" aria-label="اليوم"></select></label>
+            <label>الشهر <select id="fdMonth" aria-label="الشهر"></select></label>
+            <label>السنة <select id="fdYear" aria-label="السنة"></select></label>
+          </span>
+        </div>
+      </div>
+      <div class="sheet-header-left">
+        <div class="logo-box">
+          <span>وزارة الصحة</span>
+          <span>والسكان</span>
+          <span style="font-size: 7px; margin-top: 2px;">شعار المستشفى</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Main Top Table: المرضى -->
+    <div class="table-responsive">
+      <table id="tblPatients">
+        <thead>
+          <tr>
+            <th rowspan="2" colspan="2" style="width: 64px;">أنواع الوجبات المنصرفة</th>
+            <th rowspan="2">اعتيادي</th>
+            <th rowspan="2">درن وعالي</th>
+            <th rowspan="2">صدر</th>
+            <th rowspan="2">ضغط</th>
+            <th rowspan="2">سكري</th>
+            <th rowspan="2">كبدي</th>
+            <th rowspan="2">تليف سكري</th>
+            <th rowspan="2">كلوي</th>
+            <th rowspan="2">سوائل</th>
+            <th rowspan="2">رايل</th>
+            <th rowspan="2">رايل ت</th>
+            <th rowspan="2">سهل البلع</th>
+            <th rowspan="2">كلوي سكري</th>
+            <th rowspan="2">حمى</th>
+            <th colspan="7">الأطفال</th>
+          </tr>
+          <tr>
+            <th>شهور</th>
+            <th>1 - 2</th>
+            <th>2 - 4</th>
+            <th>4 - 8</th>
+            <th>8 - 12</th>
+            <th>مراهق</th>
+            <th>أخرى</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- مجاني -->
+          <tr>
+            <td class="cat-cell" rowspan="3">مجاني</td>
+            <td class="meal-cell">إفطار</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">غداء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">عشاء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <!-- التأمين الصحي -->
+          <tr>
+            <td class="cat-cell" rowspan="3">التأمين الصحي</td>
+            <td class="meal-cell">إفطار</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">غداء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">عشاء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <!-- نفقة الدولة -->
+          <tr>
+            <td class="cat-cell" rowspan="3">نفقة الدولة</td>
+            <td class="meal-cell">إفطار</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">غداء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">عشاء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <!-- Total Row -->
+          <tr class="total-row">
+            <td colspan="2">العدد الإجمالي</td>
+            <td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 3. Middle Table: العاملين -->
+    <div class="section-title">بيان وجبات العاملين</div>
+    <div class="table-responsive">
+      <table id="tblWorkers">
+        <thead>
+          <tr>
+            <th style="width: 55px;">الوجبة</th>
+            <th>أطباء</th>
+            <th>تمريض</th>
+            <th>عمال</th>
+            <th>معمل</th>
+            <th>بنك الدم</th>
+            <th>كاتب استقبال</th>
+            <th>تخدير</th>
+            <th>ماكينة</th>
+            <th>طوارئ</th>
+            <th>صيدلي طوارئ</th>
+            <th>صيانة</th>
+            <th>أشعة</th>
+            <th>عمال الغاز</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="meal-cell">إفطار</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">غداء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="meal-cell">عشاء</td>
+            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 4. Bottom Row: 3 Side-by-Side Compact Tables -->
+    <div class="bottom-tables">
+      <!-- Right: الغسيل الكلوي -->
+      <div class="sub-table-wrap dialysis">
+        <div class="sub-header">الغسيل الكلوي</div>
+        <table id="tblDialysis">
+          <thead>
+            <tr>
+              <th>الفئة</th>
+              <th>الشفت الأول</th>
+              <th>الشفت الثاني</th>
+              <th>الشفت الثالث</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="meal-cell" style="width: 28%;">نفقة دولة</td>
+              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+            </tr>
+            <tr>
+              <td class="meal-cell" style="width: 28%;">تأمين صحي</td>
+              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Middle: فئات أخرى -->
+      <div class="sub-table-wrap other-counts">
+        <div class="sub-header">فئات أخرى</div>
+        <table id="tblCategory">
+          <thead>
+            <tr>
+              <th>الفئة</th>
+              <th>بلهارسيا</th>
+              <th>ناقلات</th>
+              <th>ملاريا</th>
+              <th>الوحدات</th>
+              <th>أشعة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="meal-cell">العدد</td>
+              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Left: مقنن اللبن -->
+      <div class="sub-table-wrap milk">
+        <div class="sub-header">مقنن اللبن</div>
+        <table id="tblMilk">
+          <thead>
+            <tr>
+              <th>المغسلة</th>
+              <th>التعقيم</th>
+              <th>الأشعة</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. Form Footer: محضر استلام والتوقيعات -->
+    <div class="sheet-footer">
+      <div class="receiving-box">
+        <strong>محضر استلام:</strong> تم استلام أصناف الأغذية الموردة لتجهيز الوجبات المطلوب إعدادها بمعرفة اللجنة.
+        <div class="notes-lines" id="receiptNotes" contenteditable="true">
+          * توقيع غرامة نقص العمالة عن العدد المطلوب ( ٤ ) جدول رقم ( ٩ ).<br>
+          * توقيع غرامة عدم الالتزام بالمواعيد المقررة لتقديم الوجبات جدول رقم ( ٦ ).
+        </div>
+      </div>
+
+      <div class="signatures">
+        <div class="sig-col">
+          <div class="sig-title">اللجنة</div>
+          <div class="sig-names" id="committeeNames" contenteditable="true">
+            أسماء محمد عابدين<br>
+            هند محمد سليمان
+          </div>
+        </div>
+        <div class="sig-col">
+          <div class="sig-title">رئيس اللجنة</div>
+          <div class="sig-names" contenteditable="true">........................................</div>
+        </div>
+        <div class="sig-col">
+          <div class="sig-title">المدير المالي والإداري</div>
+          <div class="sig-names" contenteditable="true">........................................</div>
+        </div>
+        <div class="sig-col">
+          <div class="sig-title">مدير المستشفى</div>
+          <div class="stamp-circle">خاتم<br>المستشفى</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة © <span id="currentYear"></span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث
+    </div>
+    <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+</div>
+
+<!-- Vision API Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="settingsTitle">🔑 إعدادات نموذج الرؤية (Vision API)</h3>
+      <button type="button" id="closeSettingsBtn" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="cfgProvider">المزوّد (Provider)</label>
+        <select id="cfgProvider">
+          <option value="gemini">Google Gemini Vision (generativelanguage.googleapis.com)</option>
+          <option value="openai">OpenAI Compatible (OpenAI / OpenRouter / Ollama / LM Studio)</option>
+        </select>
+      </div>
+      <div class="field" id="endpointField" style="display:none;">
+        <label for="cfgEndpoint">رابط الـ API (Endpoint)</label>
+        <input type="url" id="cfgEndpoint" dir="ltr" placeholder="https://api.openai.com/v1/chat/completions">
+        <small>مثال لـ Ollama المحلي: http://localhost:11434/v1/chat/completions — أو للبروكسي المحلي: http://127.0.0.1:8000/proxy/vision</small>
+      </div>
+      <div class="field">
+        <label for="cfgModel">اسم النموذج (Model)</label>
+        <input type="text" id="cfgModel" dir="ltr" placeholder="gemini-2.5-flash">
+        <small id="modelHint">نماذج مقترحة: gemini-2.5-flash أو gemini-2.5-pro</small>
+      </div>
+      <div class="field">
+        <label for="cfgApiKey">مفتاح الـ API (API Key)</label>
+        <input type="password" id="cfgApiKey" dir="ltr" autocomplete="off" placeholder="AIza... أو sk-...">
+        <small>يُحفظ في sessionStorage (يُمسح عند إغلاق التبويب) ولا يُرسل لأي طرف آخر سوى مزود النموذج (أو البروكسي المحلي).</small>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn danger" id="clearKeyBtn">مسح المفتاح</button>
+      <button type="button" class="btn primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+    </div>
+  </div>
+</div>
+
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/cells.js"></script>
+<script src="js/ocr-parser.js"></script>
+<script src="js/app-bootstrap.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ====================================================================
+   * 0. DEFENSIVE FALLBACKS
+   * ==================================================================== */
+  const hasOCR = typeof OCR !== 'undefined' && OCR && typeof OCR === 'object';
+  const hasAuth = typeof Auth !== 'undefined' && Auth;
+  const hasFirebaseInit = typeof FirebaseInit !== 'undefined' && FirebaseInit;
+  const hasAppBootstrap = typeof AppBootstrap !== 'undefined' && AppBootstrap;
+
+  const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+  function normalizeDigits(input) {
+    if (typeof window.normalizeDigits === 'function') return window.normalizeDigits(input);
+    return String(input == null ? '' : input).replace(/[٠-٩]/g, d => String(ARABIC_DIGITS.indexOf(d)));
+  }
+  function toNum(input) {
+    if (typeof window.toNum === 'function') return window.toNum(input);
+    const n = Number(normalizeDigits(input).replace(/[^\d.\-]/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+  function daysInMonth(year, month) {
+    if (typeof window.daysInMonth === 'function') return window.daysInMonth(year, month);
+    return new Date(year, month, 0).getDate();
+  }
+  function escapeHtml(str) {
+    if (typeof window.escapeHtml === 'function') return window.escapeHtml(str);
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  const FALLBACK_OCR = {
+    PATIENT_GROUPS: ['مجاني', 'التأمين الصحي', 'نفقة الدولة'],
+    PATIENT_MEALS: ['إفطار', 'غداء', 'عشاء'],
+    PATIENT_DEPTS: [
+      'اعتيادي', 'درن وعالي', 'صدر', 'ضغط', 'سكري', 'كبدي', 'تليف سكري', 'كلوي',
+      'سوائل', 'رايل', 'رايل ت', 'سهل البلع', 'كلوي سكري', 'حمى',
+      'شهور', '1 - 2', '2 - 4', '4 - 8', '8 - 12', 'مراهق', 'أخرى'
+    ],
+    TOTAL_KEY: 'العدد الإجمالي',
+    WORKER_MEALS: ['إفطار', 'غداء', 'عشاء'],
+    WORKER_DEPTS: [
+      'أطباء', 'تمريض', 'عمال', 'معمل', 'بنك الدم', 'كاتب استقبال', 'تخدير',
+      'ماكينة', 'طوارئ', 'صيدلي طوارئ', 'صيانة', 'أشعة', 'عمال الغاز'
+    ],
+    DIALYSIS_ROWS: ['نفقة دولة', 'تأمين صحي'],
+    DIALYSIS_SHIFTS: ['الشفت الأول', 'الشفت الثاني', 'الشفت الثالث'],
+    CATEGORY_ROWS: ['العدد'],
+    CATEGORY_DEPTS: ['بلهارسيا', 'ناقلات', 'ملاريا', 'الوحدات', 'أشعة'],
+    MILK_ROWS: ['صف1'],
+    MILK_COLS: ['مغسلة', 'تعقيم', 'الأشعة', 'الإجمالي']
+  };
+
+  const OCR_CTX = hasOCR ? OCR : FALLBACK_OCR;
+  Object.keys(FALLBACK_OCR).forEach(k => {
+    if (!Array.isArray(OCR_CTX[k]) && typeof FALLBACK_OCR[k] !== 'string') OCR_CTX[k] = FALLBACK_OCR[k];
+  });
+
+  /* ====================================================================
+   * 1. CONFIG & STATE
+   * ==================================================================== */
+  const VISION_CFG_KEY = 'aga_vision_cfg';
+  const SESSION_KEY_SUFFIX = '_sessionKey';
+  const DEFAULT_CFG = {
+    provider: 'gemini',
+    model: 'gemini-2.5-flash',
+    endpoint: 'https://api.openai.com/v1/chat/completions',
+    apiKey: '',
+    models: { gemini: 'gemini-2.5-flash', openai: 'gpt-4o-mini' }
+  };
+
+  let currentBlob = null;
+  let previewUrl = '';
+  let rotationDeg = 0;
+  let zoomed = false;
+  let editorMode = 'json';
+  let lastData = null;
+  let busy = false;
+
+  const $ = id => document.getElementById(id);
+  const statusEl = $('status');
+  const progressBar = $('progressBar');
+  const ocrResult = $('ocrResult');
+  const imagePreview = $('imagePreview');
+  const noImageMsg = $('noImageMsg');
+  const dropzone = $('dropzone');
+  const diagPanel = $('diagPanel');
+  const diagContent = $('diagContent');
+
+  function setStatus(msg, kind = '') {
+    statusEl.textContent = msg;
+    statusEl.className = 'status' + (kind === 'ok' ? ' status-ok' : kind === 'warn' ? ' status-warn' : '');
+  }
+
+  function setBusy(b) {
+    busy = !!b;
+    progressBar.style.display = busy ? 'block' : 'none';
+    progressBar.classList.toggle('indeterminate', busy);
+    const ids = ['runVisionBtn', 'applyEditorBtn', 'loadDemoDataBtn', 'clearAllBtn', 'clearFormBtn',
+                 'pickImageBtn', 'loadSampleBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn',
+                 'printBtn', 'exportJsonBtn', 'copyBtn', 'testConnBtn'];
+    ids.forEach(id => { const el = $(id); if (el) el.disabled = busy; });
+    if (!busy && !currentBlob) {
+      ['runVisionBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { if ($(id)) $(id).disabled = true; });
+    }
+  }
+
+  /* ====================================================================
+   * 2. DIAGNOSTIC LOGGING
+   * ==================================================================== */
+  const diagLines = [];
+  function diagLog(msg, kind = 'info') {
+    const time = new Date().toLocaleTimeString('en-GB');
+    const cls = kind === 'ok' ? 'diag-ok' : kind === 'err' ? 'diag-err' : kind === 'warn' ? 'diag-warn' : 'diag-info';
+    diagLines.push(`<span class="${cls}">[${time}] ${escapeHtml(msg)}</span>`);
+    if (diagLines.length > 200) diagLines.shift();
+    if (diagContent) diagContent.innerHTML = diagLines.join('\n');
+    if (diagPanel) diagPanel.scrollTop = diagPanel.scrollHeight;
+  }
+  function openDiag() { if (diagPanel) diagPanel.classList.add('open'); }
+  function closeDiag() { if (diagPanel) diagPanel.classList.remove('open'); }
+  function clearDiag() { diagLines.length = 0; if (diagContent) diagContent.innerHTML = ''; }
+
+  /* ====================================================================
+   * 3. ARABIC NUMBER WORDS
+   * ==================================================================== */
+  const AR_ONES = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة',
+    'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+  const AR_TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  const AR_HUNDREDS = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+
+  function toArabicWord(val) {
+    const n = Number(val);
+    if (!Number.isInteger(n) || n < 0 || n > 999) return '';
+    if (n === 0) return 'صفر';
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    let tail = '';
+    if (rem > 0 && rem < 20) tail = AR_ONES[rem];
+    else if (rem >= 20) {
+      const u = rem % 10, t = Math.floor(rem / 10);
+      tail = u ? `${AR_ONES[u]} و${AR_TENS[t]}` : AR_TENS[t];
+    }
+    if (h && tail) return `${AR_HUNDREDS[h]} و${tail}`;
+    return h ? AR_HUNDREDS[h] : tail;
+  }
+
+  function renderFormCell(td, val, showSlash = true) {
+    const clean = val === undefined || val === null ? '' : String(val).trim();
+    td.dataset.val = clean;
+    if (!clean) {
+      td.innerHTML = showSlash ? '<span class="cell-empty">/</span>' : '';
+      td.classList.remove('cell-filled');
+      return;
+    }
+    const word = toArabicWord(clean);
+    td.innerHTML = `<span class="cell-val">${escapeHtml(clean)}</span>` +
+      (word ? `<span class="cell-word">${escapeHtml(word)}</span>` : '');
+    td.classList.add('cell-filled');
+  }
+
+  /* ====================================================================
+   * 4. VISION CONFIG
+   * ==================================================================== */
+  function loadCfg() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VISION_CFG_KEY) || '{}');
+      const merged = { ...DEFAULT_CFG, ...saved };
+      const sessionKey = sessionStorage.getItem(VISION_CFG_KEY + SESSION_KEY_SUFFIX);
+      if (sessionKey) merged.apiKey = sessionKey;
+      if (!merged.models) merged.models = { ...DEFAULT_CFG.models };
+      return merged;
+    } catch (_) {
+      return { ...DEFAULT_CFG, models: { ...DEFAULT_CFG.models } };
+    }
+  }
+
+  function saveCfg(cfg) {
+    try {
+      const { apiKey, ...rest } = cfg;
+      localStorage.setItem(VISION_CFG_KEY, JSON.stringify(rest));
+      if (apiKey) sessionStorage.setItem(VISION_CFG_KEY + SESSION_KEY_SUFFIX, apiKey);
+      else sessionStorage.removeItem(VISION_CFG_KEY + SESSION_KEY_SUFFIX);
+    } catch (_) {}
+    refreshProviderPill();
+  }
+
+  function isLocalEndpoint(url) {
+    return /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)(:\d+)?(\/|$)/i.test(String(url || '').trim());
+  }
+
+  function refreshProviderPill() {
+    const cfg = loadCfg();
+    const pill = $('providerPill');
+    if (!pill) return;
+    const ready = !!cfg.apiKey || (cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint));
+    const label = cfg.provider === 'gemini' ? 'Gemini' : 'OpenAI-Compatible';
+    pill.textContent = ready ? `✨ ${label}: ${cfg.model}` : `⚠️ ${label}: بدون مفتاح API`;
+    pill.classList.toggle('missing', !ready);
+  }
+
+  function syncSettingsModal() {
+    const cfg = loadCfg();
+    $('cfgProvider').value = cfg.provider;
+    $('cfgEndpoint').value = cfg.endpoint;
+    $('cfgModel').value = cfg.models?.[cfg.provider] || cfg.model;
+    $('cfgApiKey').value = cfg.apiKey;
+    toggleProviderFields();
+  }
+
+  function toggleProviderFields() {
+    const provider = $('cfgProvider').value;
+    const isOai = provider === 'openai';
+    $('endpointField').style.display = isOai ? '' : 'none';
+    $('modelHint').textContent = isOai
+      ? 'نماذج مقترحة: gpt-4o أو gpt-4o-mini أو qwen2.5vl (محلي)'
+      : 'نماذج مقترحة: gemini-2.5-flash أو gemini-2.5-pro';
+    const cfg = loadCfg();
+    const savedModel = cfg.models?.[provider];
+    if (savedModel) $('cfgModel').value = savedModel;
+    else if (!$('cfgModel').value.trim()) {
+      $('cfgModel').value = isOai ? 'gpt-4o-mini' : 'gemini-2.5-flash';
+    }
+  }
+
+  /* ====================================================================
+   * 5. IMAGE LOADING & TRANSFORM
+   * ==================================================================== */
+  function setImageBlob(blob) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(blob);
+    currentBlob = blob;
+    rotationDeg = 0;
+    zoomed = false;
+    imagePreview.src = previewUrl;
+    imagePreview.style.display = 'block';
+    imagePreview.style.transform = '';
+    noImageMsg.style.display = 'none';
+    ['runVisionBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = false; });
+    setStatus('تم تحميل الصورة — اضغط «استخراج بـ Vision AI»', 'ok');
+    diagLog(`Image loaded: ${(blob.size / 1024).toFixed(1)} KB, type=${blob.type}`, 'ok');
+  }
+
+  function applyTransform() {
+    const scale = zoomed ? 1.55 : 1;
+    imagePreview.style.transform = `rotate(${rotationDeg}deg) scale(${scale})`;
+  }
+
+  async function loadBitmap(blob) {
+    if (typeof createImageBitmap === 'function') {
+      try { return await createImageBitmap(blob); } catch (_) { /* fall through */ }
+    }
+    return await new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(blob);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('تعذر تحميل الصورة')); };
+      img.src = url;
+    });
+  }
+
+  async function renderPreparedImageBase64() {
+    if (!currentBlob) throw new Error('لا توجد صورة محملة');
+    const bmp = await loadBitmap(currentBlob);
+    const srcW = bmp.width || bmp.naturalWidth;
+    const srcH = bmp.height || bmp.naturalHeight;
+    const swap = Math.abs(rotationDeg) % 180 === 90;
+    const rawW = swap ? srcH : srcW;
+    const rawH = swap ? srcW : srcH;
+    const maxDim = 2048;
+    const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(rawW * scale));
+    canvas.height = Math.max(1, Math.round(rawH * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((rotationDeg * Math.PI) / 180);
+    ctx.drawImage(bmp, -srcW * scale / 2, -srcH * scale / 2, srcW * scale, srcH * scale);
+    if (typeof bmp.close === 'function') { try { bmp.close(); } catch (_) {} }
+    let dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const MAX_B64 = 4 * 1024 * 1024;
+    if (dataUrl.length > MAX_B64) dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+    return { dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
+  }
+
+  /* ====================================================================
+   * 6. VISION PROMPT
+   * ==================================================================== */
+  function buildVisionPrompt() {
+    const groups = OCR_CTX.PATIENT_GROUPS;
+    const meals = OCR_CTX.PATIENT_MEALS;
+    const depts = OCR_CTX.PATIENT_DEPTS;
+    const wMeals = OCR_CTX.WORKER_MEALS;
+    const wDepts = OCR_CTX.WORKER_DEPTS;
+    const totalKey = OCR_CTX.TOTAL_KEY;
+
+    const patientSchema = groups.map(g => {
+      const mealObj = meals.map(m => `"${m}": { ${depts.map(d => `"${d}": ""`).join(', ')} }`).join(', ');
+      return `"${g}": { ${mealObj} }`;
+    }).join(', ');
+
+    const totalSchema = `"${totalKey}": { ${depts.map(d => `"${d}": ""`).join(', ')} }`;
+
+    const workerSchema = wMeals.map(m =>
+      `"${m}": { ${wDepts.map(d => `"${d}": ""`).join(', ')} }`
+    ).join(', ');
+
+    return `You are a precise Arabic OCR & data-entry assistant for an Egyptian hospital daily meal form ("إستمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى والعاملين").
+Read every handwritten and printed cell in the image carefully. Cells often contain BOTH a numeral and a spelled-out Arabic word (e.g. "٦ ستة" -> "6", "٣٩ تسعة وثلاثون" -> "39"). Empty cells marked with "/" or "-" or blank must be "".
+Return ONLY a valid JSON object (no markdown fences) matching this exact schema. Use the EXACT keys provided — do not translate, pluralize, or alter any key:
+{
+  "date": { "weekday": "الاثنين", "day": "17", "month": "9", "year": "2026" },
+  "patients": {
+    ${patientSchema},
+    ${totalSchema}
+  },
+  "workers": { ${workerSchema} },
+  "dialysis": {
+    ${OCR_CTX.DIALYSIS_ROWS.map(r => `"${r}": { ${OCR_CTX.DIALYSIS_SHIFTS.map(s => `"${s}": ""`).join(', ')} }`).join(', ')}
+  },
+  "category": {
+    ${OCR_CTX.CATEGORY_ROWS.map(r => `"${r}": { ${OCR_CTX.CATEGORY_DEPTS.map(d => `"${d}": ""`).join(', ')} }`).join(', ')}
+  },
+  "milk": {
+    ${OCR_CTX.MILK_ROWS.map(r => `"${r}": { ${OCR_CTX.MILK_COLS.map(c => `"${c}": ""`).join(', ')} }`).join(', ')}
+  },
+  "notes": "optional handwritten committee notes",
+  "committee": "optional committee member names separated by newline",
+  "uncertain": ["optional list of dot-paths like patients.مجاني.غداء.اعتيادي if handwriting is ambiguous"]
+}
+
+Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" for empty/slash cells.
+The patient groups are exactly: ${JSON.stringify(groups)}.
+The patient meals are exactly: ${JSON.stringify(meals)}.
+The patient departments are exactly: ${JSON.stringify(depts)}.
+The worker meals are exactly: ${JSON.stringify(wMeals)}.
+The worker departments are exactly: ${JSON.stringify(wDepts)}.`;
+  }
+
+  /* ====================================================================
+   * 7. DIAGNOSTIC FETCH WITH RETRY
+   * ==================================================================== */
+  function classifyNetworkError(url, msg) {
+    const isLocal = isLocalEndpoint(url);
+    const pageIsHttps = location.protocol === 'https:';
+    const pageIsFile = location.protocol === 'file:';
+
+    if (pageIsFile) {
+      return 'الصفحة مفتوحة من ملف محلي (file://). شغّل الصفحة عبر سيرفر محلي (python -m http.server 8000) أو Electron.';
+    }
+    if (pageIsHttps && isLocal) {
+      return 'الصفحة على HTTPS والنموذج المحلي على HTTP — المتصفح يحجب الطلب (Mixed Content). استخدم HTTPS tunnel (ngrok/Cloudflare) أو شغّل الصفحة على HTTP.';
+    }
+    if (isLocal) {
+      return 'النموذج المحلي لا يرسل ترويسات CORS. لـ Ollama: شغّله بـ OLLAMA_ORIGINS="*" ollama serve. لـ LM Studio: فعّل CORS في إعدادات السيرفر.';
+    }
+    return 'تحقق من: (1) صحة الرابط، (2) اتصال الإنترنت، (3) عدم حجب الـ firewall/VPN، (4) أن الـ endpoint يدعم CORS من المتصفح.';
+  }
+
+  async function fetchWithRetry(url, options, maxAttempts = 3) {
+    let lastErr;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        diagLog(`Attempt ${attempt}/${maxAttempts} → ${url}`, 'info');
+        diagLog(`Headers: ${JSON.stringify(options.headers || {})}`, 'info');
+        const t0 = performance.now();
+        const res = await fetch(url, options);
+        const dt = (performance.now() - t0).toFixed(0);
+        diagLog(`Response: ${res.status} ${res.statusText} (${dt}ms)`, res.ok ? 'ok' : 'warn');
+
+        const acao = res.headers.get('access-control-allow-origin');
+        if (acao) diagLog(`CORS: Access-Control-Allow-Origin = ${acao}`, 'ok');
+
+        if (res.ok) return res;
+
+        const bodyText = await res.clone().text().catch(() => '');
+        if (bodyText) diagLog(`Body: ${bodyText.slice(0, 500)}`, 'warn');
+
+        if (res.status === 429 || res.status >= 500) {
+          lastErr = new Error(`HTTP ${res.status} — ${res.statusText}`);
+          if (attempt < maxAttempts) {
+            const wait = 1000 * Math.pow(2, attempt - 1);
+            diagLog(`Retrying in ${wait}ms...`, 'warn');
+            await new Promise(r => setTimeout(r, wait));
+            continue;
+          }
+        }
+        return res;
+      } catch (e) {
+        lastErr = e;
+        const msg = String(e && e.message || e);
+        diagLog(`Fetch threw: ${msg}`, 'err');
+
+        const isNetwork = /networkerror|failed to fetch|load failed|network request failed/i.test(msg);
+        if (isNetwork) {
+          const hint = classifyNetworkError(url, msg);
+          diagLog(`Diagnosis: ${hint}`, 'err');
+          e = new Error(`تعذر الوصول للـ API (${msg}). ${hint}`);
+        }
+
+        if (attempt < maxAttempts && isNetwork) {
+          const wait = 1000 * Math.pow(2, attempt - 1);
+          diagLog(`Network error — retrying in ${wait}ms...`, 'warn');
+          await new Promise(r => setTimeout(r, wait));
+          continue;
+        }
+        throw e;
+      }
+    }
+    throw lastErr;
+  }
+
+  /* ====================================================================
+   * 8. CONNECTIVITY PROBE (no quota consumed)
+   * ==================================================================== */
+  async function probeEndpoint(cfg) {
+    // For local proxies, hit /health if present; otherwise fall back to /models
+    let url;
+    if (cfg.provider === 'gemini') {
+      url = 'https://generativelanguage.googleapis.com/';
+    } else if (isLocalEndpoint(cfg.endpoint)) {
+      // Try the proxy health endpoint first
+      const base = cfg.endpoint.replace(/\/proxy\/[^/]+.*$/, '');
+      url = base && base !== cfg.endpoint ? `${base}/health` : cfg.endpoint.replace(/\/chat\/completions.*$/, '/models');
+    } else {
+      url = cfg.endpoint.replace(/\/chat\/completions.*$/, '/models');
+    }
+
+    diagLog(`Probing: ${url}`, 'info');
+    try {
+      const res = await fetch(url, { method: 'GET', mode: 'cors' });
+      diagLog(`Probe response: ${res.status} ${res.statusText}`, res.ok || res.status === 401 ? 'ok' : 'warn');
+      if (res.ok || res.status === 401 || res.status === 403) {
+        return { ok: true, status: res.status };
+      }
+      return { ok: false, status: res.status, error: `HTTP ${res.status} ${res.statusText}` };
+    } catch (e) {
+      const msg = String(e && e.message || e);
+      const hint = classifyNetworkError(url, msg);
+      diagLog(`Probe failed: ${msg} — ${hint}`, 'err');
+      return { ok: false, error: msg, hint };
+    }
+  }
+
+  async function testConnection() {
+    if (busy) return;
+    const cfg = loadCfg();
+    clearDiag();
+    openDiag();
+    setStatus('جاري اختبار الاتصال...');
+    diagLog(`Provider: ${cfg.provider}`, 'info');
+    diagLog(`Model: ${cfg.model}`, 'info');
+    diagLog(`Endpoint: ${cfg.provider === 'gemini' ? 'generativelanguage.googleapis.com (v1beta)' : cfg.endpoint}`, 'info');
+    diagLog(`Page protocol: ${location.protocol}`, 'info');
+    diagLog(`API key: ${cfg.apiKey ? '✓ present (' + cfg.apiKey.length + ' chars)' : '✗ missing'}`, cfg.apiKey ? 'ok' : 'warn');
+    if (cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint)) {
+      diagLog(`Local proxy detected — key will be sent in request body as _api_key`, 'info');
+    }
+
+    setBusy(true);
+    try {
+      const probe = await probeEndpoint(cfg);
+      if (probe.ok) {
+        diagLog(`✅ الاتصال ناجح — السيرفر استجاب (HTTP ${probe.status})`, 'ok');
+        setStatus('✅ الاتصال بالـ API ناجح', 'ok');
+      } else {
+        diagLog(`❌ فشل الاتصال: ${probe.error}`, 'err');
+        if (probe.hint) diagLog(`💡 ${probe.hint}`, 'err');
+        setStatus('❌ فشل الاتصال — راجع لوحة التشخيص', 'warn');
+      }
+    } catch (e) {
+      diagLog(`Unexpected probe error: ${e.message || e}`, 'err');
+      setStatus('❌ خطأ غير متوقع في الاختبار', 'warn');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ====================================================================
+   * 9. VISION API CALL  ← MODIFIED FOR LOCAL PROXY
+   * ==================================================================== */
+  async function callVisionApi(imgPayload, cfg) {
+    const prompt = buildVisionPrompt();
+    diagLog(`Prompt length: ${prompt.length} chars, image: ${(imgPayload.base64.length / 1024).toFixed(1)} KB base64`, 'info');
+
+    if (cfg.provider === 'gemini') {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const body = {
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: imgPayload.mimeType, data: imgPayload.base64 } }
+          ]
+        }],
+        generationConfig: { temperature: 0, topP: 0, responseMimeType: 'application/json' }
+      };
+      let res = await fetchWithRetry(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.status === 400) {
+        diagLog('Gemini returned 400 — retrying without responseMimeType', 'warn');
+        delete body.generationConfig.responseMimeType;
+        res = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      }
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const errMsg = json.error?.message || `HTTP ${res.status}`;
+        diagLog(`Gemini error: ${errMsg}`, 'err');
+        throw new Error(errMsg);
+      }
+      const text = (json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+      if (!text) throw new Error('استجابة فارغة من Gemini');
+      diagLog(`Gemini response: ${text.length} chars`, 'ok');
+      return text;
+    }
+
+    // OpenAI-compatible
+    const headers = { 'Content-Type': 'application/json' };
+    const isLocalProxy = isLocalEndpoint(cfg.endpoint);
+    const body = {
+      model: cfg.model,
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'text', text: prompt },
+          { type: 'image_url', image_url: { url: imgPayload.dataUrl, detail: 'high' } }
+        ]
+      }]
+    };
+
+    if (isLocalProxy) {
+      // Local proxy: pass key in body, no Authorization header.
+      // The proxy strips _api_key and forwards it as Authorization to the real provider.
+      body._api_key = cfg.apiKey;
+      diagLog(`Using local proxy: key passed as body._api_key, no Authorization header`, 'info');
+    } else if (cfg.apiKey) {
+      // Direct call (OpenAI / OpenRouter / NVIDIA etc.): keep Authorization header
+      headers.Authorization = `Bearer ${cfg.apiKey}`;
+    }
+
+    let res = await fetchWithRetry(cfg.endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body)
+    });
+    if (res.status === 400) {
+      diagLog('OpenAI-compatible returned 400 — retrying without response_format', 'warn');
+      delete body.response_format;
+      res = await fetchWithRetry(cfg.endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body)
+      });
+    }
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const errMsg = json.error?.message || `HTTP ${res.status}`;
+      diagLog(`API error: ${errMsg}`, 'err');
+      throw new Error(errMsg);
+    }
+    const text = json.choices?.[0]?.message?.content || '';
+    if (!text) throw new Error('استجابة فارغة من نموذج الرؤية');
+    diagLog(`API response: ${text.length} chars`, 'ok');
+    return text;
+  }
+
+  /* ====================================================================
+   * 10. NORMALIZATION
+   * ==================================================================== */
+  function cleanNumericCell(val) {
+    if (val === null || val === undefined) return '';
+    const s = normalizeDigits(String(val)).trim();
+    if (!s || /^[/\\\-—–._]+$/.test(s)) return '';
+    const m = s.match(/-?\d+(?:\.\d+)?/);
+    return m ? m[0] : '';
+  }
+
+  function normalizeStructuredData(raw) {
+    if (!raw || typeof raw !== 'object') throw new Error('بيانات غير صالحة');
+    const out = {
+      date: {
+        weekday: String(raw?.date?.weekday || '').trim(),
+        day: cleanNumericCell(raw?.date?.day),
+        month: cleanNumericCell(raw?.date?.month),
+        year: cleanNumericCell(raw?.date?.year)
+      },
+      patients: {}, workers: {}, dialysis: {}, category: {}, milk: {},
+      notes: String(raw?.notes || '').trim(),
+      committee: String(raw?.committee || '').trim(),
+      uncertain: Array.isArray(raw?.uncertain) ? raw.uncertain.map(String) : []
+    };
+
+    OCR_CTX.PATIENT_GROUPS.forEach(g => {
+      out.patients[g] = {};
+      OCR_CTX.PATIENT_MEALS.forEach(m => {
+        out.patients[g][m] = {};
+        const src = raw?.patients?.[g]?.[m] || {};
+        OCR_CTX.PATIENT_DEPTS.forEach(d => {
+          const v = cleanNumericCell(src[d]);
+          if (v !== '') out.patients[g][m][d] = v;
+        });
+      });
+    });
+    if (raw?.patients?.[OCR_CTX.TOTAL_KEY]) {
+      out.patients[OCR_CTX.TOTAL_KEY] = {};
+      OCR_CTX.PATIENT_DEPTS.forEach(d => {
+        const v = cleanNumericCell(raw.patients[OCR_CTX.TOTAL_KEY][d]);
+        if (v !== '') out.patients[OCR_CTX.TOTAL_KEY][d] = v;
+      });
+    }
+
+    OCR_CTX.WORKER_MEALS.forEach(m => {
+      out.workers[m] = {};
+      const src = raw?.workers?.[m] || {};
+      OCR_CTX.WORKER_DEPTS.forEach(d => {
+        const v = cleanNumericCell(src[d]);
+        if (v !== '') out.workers[m][d] = v;
+      });
+    });
+
+    OCR_CTX.DIALYSIS_ROWS.forEach(r => {
+      out.dialysis[r] = {};
+      const src = raw?.dialysis?.[r] || {};
+      OCR_CTX.DIALYSIS_SHIFTS.forEach(s => {
+        const v = cleanNumericCell(src[s]);
+        if (v !== '') out.dialysis[r][s] = v;
+      });
+    });
+
+    OCR_CTX.CATEGORY_ROWS.forEach(r => {
+      out.category[r] = {};
+      const src = raw?.category?.[r] || {};
+      OCR_CTX.CATEGORY_DEPTS.forEach(d => {
+        const v = cleanNumericCell(src[d]);
+        if (v !== '') out.category[r][d] = v;
+      });
+    });
+
+    OCR_CTX.MILK_ROWS.forEach(r => {
+      out.milk[r] = {};
+      const src = raw?.milk?.[r] || {};
+      OCR_CTX.MILK_COLS.forEach(c => {
+        const v = cleanNumericCell(src[c]);
+        if (v !== '') out.milk[r][c] = v;
+      });
+    });
+
+    return out;
+  }
+
+  function parseFlexibleInput(text) {
+    const trimmed = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    if (!trimmed) throw new Error('النص فارغ');
+    if (trimmed.startsWith('{')) {
+      let parsed;
+      try { parsed = JSON.parse(trimmed); }
+      catch (e) { throw new Error('JSON غير صالح: ' + e.message); }
+      return normalizeStructuredData(parsed);
+    }
+    if (typeof OCR_CTX.parse !== 'function') {
+      throw new Error('لا يمكن قراءة النص المنظم — ملف ocr-parser.js غير محمّل');
+    }
+    return normalizeStructuredData(OCR_CTX.parse(trimmed));
+  }
+
+  function renderEditor(data) {
+    lastData = data;
+    if (editorMode === 'json') {
+      ocrResult.classList.remove('rtl-text');
+      ocrResult.value = JSON.stringify(data, null, 2);
+    } else {
+      ocrResult.classList.add('rtl-text');
+      ocrResult.value = typeof OCR_CTX.serializeData === 'function'
+        ? OCR_CTX.serializeData(data)
+        : JSON.stringify(data, null, 2);
+    }
+  }
+
+  /* ====================================================================
+   * 11. TABLE POPULATION
+   * ==================================================================== */
+  function populateTables(data) {
+    document.querySelectorAll('.daily-form td[contenteditable="true"]').forEach(td => {
+      renderFormCell(td, '', !td.classList.contains('total-cell'));
+      td.classList.remove('cell-uncertain');
+      td.removeAttribute('title');
+    });
+
+    const uncertainSet = new Set(data.uncertain || []);
+    const setCell = (tableId, rowIdx, cellIdx, value, pathKey) => {
+      const table = $(tableId);
+      if (!table) return;
+      const row = table.querySelectorAll('tbody tr')[rowIdx];
+      if (!row) return;
+      const cell = row.querySelectorAll('td[contenteditable="true"]')[cellIdx];
+      if (!cell) return;
+      renderFormCell(cell, value || '', !cell.classList.contains('total-cell'));
+      if (pathKey && uncertainSet.has(pathKey)) {
+        cell.classList.add('cell-uncertain');
+        cell.title = '⚠️ يرجى مراجعة هذه الخلية يدوياً';
+      }
+    };
+
+    let rowOffset = 0;
+    const mealsPerGroup = OCR_CTX.PATIENT_MEALS.length;
+    OCR_CTX.PATIENT_GROUPS.forEach(group => {
+      OCR_CTX.PATIENT_MEALS.forEach((meal, mi) => {
+        const mealData = data.patients[group]?.[meal] || {};
+        OCR_CTX.PATIENT_DEPTS.forEach((dept, di) => {
+          setCell('tblPatients', rowOffset + mi, di, mealData[dept], `patients.${group}.${meal}.${dept}`);
+        });
+      });
+      rowOffset += mealsPerGroup;
+    });
+
+    const totalRow = $('tblPatients').querySelector('tr.total-row');
+    const totalData = data.patients[OCR_CTX.TOTAL_KEY] || {};
+    if (totalRow) {
+      const totalCells = totalRow.querySelectorAll('td[contenteditable="true"]');
+      OCR_CTX.PATIENT_DEPTS.forEach((dept, di) => {
+        const val = totalData[dept];
+        if (val !== undefined && val !== '' && totalCells[di]) {
+          renderFormCell(totalCells[di], val, false);
+        }
+      });
+    }
+    recalcPatientTotals();
+
+    OCR_CTX.WORKER_MEALS.forEach((meal, mi) => {
+      const mealData = data.workers[meal] || {};
+      OCR_CTX.WORKER_DEPTS.forEach((dept, di) => {
+        setCell('tblWorkers', mi, di, mealData[dept], `workers.${meal}.${dept}`);
+      });
+    });
+
+    OCR_CTX.DIALYSIS_ROWS.forEach((row, ri) => {
+      const rowData = data.dialysis[row] || {};
+      OCR_CTX.DIALYSIS_SHIFTS.forEach((shift, si) => {
+        setCell('tblDialysis', ri, si, rowData[shift], `dialysis.${row}.${shift}`);
+      });
+    });
+
+    OCR_CTX.CATEGORY_ROWS.forEach((row, ri) => {
+      const rowData = data.category[row] || {};
+      OCR_CTX.CATEGORY_DEPTS.forEach((dept, di) => {
+        setCell('tblCategory', ri, di, rowData[dept], `category.${row}.${dept}`);
+      });
+    });
+
+    OCR_CTX.MILK_ROWS.forEach((row, ri) => {
+      const rowData = data.milk[row] || {};
+      OCR_CTX.MILK_COLS.forEach((col, ci) => {
+        setCell('tblMilk', ri, ci, rowData[col], `milk.${row}.${col}`);
+      });
+    });
+    recalcMilkTotals();
+
+    if (data.date.year) {
+      const yearSel = $('fdYear');
+      const yr = String(data.date.year);
+      if (yearSel && ![...yearSel.options].some(o => o.value === yr)) {
+        yearSel.add(new Option(yr, yr));
+      }
+      if (yearSel) { yearSel.value = yr; yearSel.dispatchEvent(new Event('change')); }
+    }
+    if (data.date.month) {
+      const monthSel = $('fdMonth');
+      if (monthSel) { monthSel.value = String(Number(data.date.month)); monthSel.dispatchEvent(new Event('change')); }
+    }
+    if (data.date.day) {
+      const daySel = $('fdDay');
+      if (daySel) { daySel.value = String(Number(data.date.day)); daySel.dispatchEvent(new Event('change')); }
+    }
+    if (data.date.weekday) $('formWeekday').textContent = data.date.weekday;
+    if (data.date.day && data.date.month && data.date.year) {
+      $('formDateText').textContent = `${Number(data.date.day)} / ${Number(data.date.month)} / ${data.date.year}`;
+    }
+
+    if (data.notes) $('receiptNotes').innerHTML = escapeHtml(data.notes).replace(/\n/g, '<br>');
+    if (data.committee) $('committeeNames').innerHTML = escapeHtml(data.committee).replace(/\n/g, '<br>');
+
+    updateKpis();
+    renderEditor(data);
+  }
+
+  function recalcPatientTotals() {
+    const totalRow = $('tblPatients').querySelector('tr.total-row');
+    if (!totalRow) return;
+    const totalCells = totalRow.querySelectorAll('td[contenteditable="true"]');
+    if (!totalCells.length) return;
+    const mealRows = Array.from($('tblPatients').querySelectorAll('tbody tr'))
+      .filter(tr => !tr.classList.contains('total-row'));
+    for (let col = 0; col < totalCells.length; col++) {
+      let sum = 0, hasAny = false;
+      for (const row of mealRows) {
+        const cells = row.querySelectorAll('td[contenteditable="true"]');
+        const val = cells[col]?.dataset.val || '';
+        if (val !== '') { hasAny = true; sum += toNum(val); }
+      }
+      renderFormCell(totalCells[col], hasAny ? String(sum) : '', false);
+    }
+  }
+
+  function recalcMilkTotals() {
+    const table = $('tblMilk');
+    if (!table) return;
+    table.querySelectorAll('tbody tr').forEach(row => {
+      const cells = row.querySelectorAll('td[contenteditable="true"]');
+      if (cells.length < 4) return;
+      let sum = 0, hasAny = false;
+      for (let i = 0; i < 3; i++) {
+        const val = cells[i].dataset.val || '';
+        if (val !== '') { hasAny = true; sum += toNum(val); }
+      }
+      renderFormCell(cells[3], hasAny ? String(sum) : '', false);
+    });
+  }
+
+  function sumTable(tableId, excludeTotalRow = false) {
+    const table = $(tableId);
+    if (!table) return 0;
+    let total = 0;
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      if (excludeTotalRow && tr.classList.contains('total-row')) return;
+      tr.querySelectorAll('td[contenteditable="true"]').forEach(td => {
+        total += toNum(td.dataset.val || '') || 0;
+      });
+    });
+    return total;
+  }
+
+  function updateKpis() {
+    $('kpiPatients').textContent = sumTable('tblPatients', true);
+    $('kpiWorkers').textContent = sumTable('tblWorkers');
+    $('kpiDialysis').textContent = sumTable('tblDialysis');
+    $('kpiCategory').textContent = sumTable('tblCategory');
+    const milkTotal = $('tblMilk')?.querySelector('td.total-cell');
+    $('kpiMilk').textContent = milkTotal ? toNum(milkTotal.dataset.val || '') : 0;
+  }
+
+  /* ====================================================================
+   * 12. ACTIONS
+   * ==================================================================== */
+  async function runVision() {
+    if (busy) return;
+    const cfg = loadCfg();
+    const ready = !!cfg.apiKey || (cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint));
+    if (!ready) {
+      syncSettingsModal();
+      $('settingsModal').classList.add('open');
+      setStatus('يرجى إدخال مفتاح Vision API أولاً', 'warn');
+      return;
+    }
+    if (!currentBlob) {
+      setStatus('يرجى اختيار صورة أولاً', 'warn');
+      return;
+    }
+
+    clearDiag();
+    openDiag();
+    setBusy(true);
+    setStatus('جاري تحليل الصورة عبر نموذج الرؤية...');
+    diagLog(`=== Vision extraction started ===`, 'info');
+    diagLog(`Provider: ${cfg.provider}, Model: ${cfg.model}`, 'info');
+
+    try {
+      // Connectivity probe first (fast fail with clear diagnosis).
+      // Skip probe when using a local proxy — the proxy may not expose /models,
+      // and the actual call will surface any error anyway.
+      const isProxy = cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint);
+      if (isProxy) {
+        diagLog(`ℹ️ Using local proxy — skipping probe`, 'info');
+      } else {
+        const probe = await probeEndpoint(cfg);
+        if (!probe.ok) {
+          const hint = probe.hint || '';
+          setStatus(`❌ تعذر الوصول للـ endpoint: ${probe.error}${hint ? ' — ' + hint : ''}`, 'warn');
+          diagLog(`❌ Probe failed — aborting before API call`, 'err');
+          return;
+        }
+        diagLog(`✅ Probe OK (HTTP ${probe.status}) — proceeding with API call`, 'ok');
+      }
+
+      const imgPayload = await renderPreparedImageBase64();
+      const rawText = await callVisionApi(imgPayload, cfg);
+      const data = parseFlexibleInput(rawText);
+      populateTables(data);
+      const warnCount = data.uncertain.length;
+      diagLog(`✅ Extraction complete. Uncertain cells: ${warnCount}`, 'ok');
+      setStatus(warnCount ? `✅ تم الاستخراج (يرجى مراجعة ${warnCount} خلايا غير مؤكدة)` : '✅ تم استخراج وتنظيم جميع البيانات بنجاح', 'ok');
+    } catch (e) {
+      console.error('Vision API error:', e);
+      diagLog(`❌ Extraction failed: ${e.message || e}`, 'err');
+      setStatus('❌ فشل الاستخراج: ' + (e.message || e), 'warn');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function applyFromEditor() {
+    if (busy) return;
+    const raw = ocrResult.value.trim();
+    if (!raw) { setStatus('المحرر فارغ', 'warn'); return; }
+    try {
+      const data = parseFlexibleInput(raw);
+      populateTables(data);
+      setStatus('✅ تم تحديث الجداول من المحرر', 'ok');
+    } catch (e) {
+      setStatus('❌ تعذر قراءة النص/JSON: ' + e.message, 'warn');
+    }
+  }
+
+  function loadForm179Sample() {
+    const sample = {
+      date: { weekday: 'الاثنين', day: '17', month: '9', year: '2026' },
+      patients: {}, workers: {}, dialysis: {}, category: {}, milk: {},
+      notes: '* توقيع غرامة نقص العمالة عن العدد المطلوب ( ٤ ) جدول رقم ( ٩ ).\n* توقيع غرامة عدم الالتزام بالمواعيد المقررة لتقديم الوجبات جدول رقم ( ٦ ).',
+      committee: 'أسماء محمد عابدين\nهند محمد سليمان'
+    };
+
+    const findDept = (candidates) => {
+      for (const c of candidates) if (OCR_CTX.PATIENT_DEPTS.includes(c)) return c;
+      return candidates[0];
+    };
+    const D = {
+      regular: findDept(['اعتيادي']),
+      tb: findDept(['درن وعالي', 'درن و عالى']),
+      pressure: findDept(['ضغط']),
+      diabetic: findDept(['سكري', 'سكرى']),
+      renal: findDept(['كلوي']),
+      fluids: findDept(['سوائل']),
+      rail: findDept(['رايل']),
+      easySwallow: findDept(['سهل البلع']),
+      months: findDept(['شهور']),
+      age1_2: findDept(['1 - 2', '١ : ٢']),
+      age2_4: findDept(['2 - 4', '٢ : ٤']),
+      age4_8: findDept(['4 - 8', '٤ : ٨']),
+      age8_12: findDept(['8 - 12', '٨ : ١٢']),
+      teen: findDept(['مراهق']),
+      other: findDept(['أخرى'])
+    };
+
+    sample.patients['مجاني'] = {
+      'إفطار': { [D.regular]: '6', [D.tb]: '1', [D.pressure]: '1', [D.diabetic]: '2', [D.renal]: '2', [D.fluids]: '2', [D.age1_2]: '1', [D.age2_4]: '2', [D.teen]: '2', [D.other]: '1' },
+      'غداء': { [D.regular]: '5', [D.tb]: '1', [D.pressure]: '1', [D.diabetic]: '2', [D.renal]: '2', [D.fluids]: '2', [D.age1_2]: '1', [D.age2_4]: '2', [D.teen]: '2', [D.other]: '1' },
+      'عشاء': { [D.regular]: '3', [D.tb]: '1', [D.pressure]: '1', [D.diabetic]: '2', [D.teen]: '1' }
+    };
+    sample.patients['التأمين الصحي'] = {
+      'إفطار': { [D.regular]: '3', [D.renal]: '1', [D.fluids]: '2', [D.rail]: '1', [D.easySwallow]: '1', [D.age4_8]: '2', [D.age8_12]: '1', [D.teen]: '1' },
+      'غداء': { [D.regular]: '3', [D.renal]: '1', [D.fluids]: '2', [D.rail]: '1', [D.easySwallow]: '1', [D.age4_8]: '1', [D.age8_12]: '1' },
+      'عشاء': { [D.regular]: '3', [D.renal]: '1', [D.fluids]: '1', [D.rail]: '1', [D.easySwallow]: '1', [D.months]: '1', [D.age1_2]: '1', [D.age2_4]: '1', [D.age4_8]: '2', [D.age8_12]: '1' }
+    };
+    sample.patients['نفقة الدولة'] = {
+      'إفطار': { [D.regular]: '9', [D.pressure]: '1', [D.diabetic]: '3', [D.renal]: '1', [D.fluids]: '4', [D.rail]: '2', [D.easySwallow]: '2' },
+      'غداء': { [D.regular]: '8', [D.pressure]: '1', [D.diabetic]: '3', [D.renal]: '1', [D.fluids]: '4', [D.rail]: '2', [D.easySwallow]: '2' },
+      'عشاء': { [D.regular]: '8', [D.pressure]: '2', [D.diabetic]: '4', [D.renal]: '1', [D.fluids]: '3', [D.rail]: '2', [D.easySwallow]: '2' }
+    };
+
+    const hasWorkerDept = d => OCR_CTX.WORKER_DEPTS.includes(d);
+    const w = {};
+    if (hasWorkerDept('أطباء')) w['أطباء'] = '39';
+    if (hasWorkerDept('تمريض')) w['تمريض'] = '42';
+    if (hasWorkerDept('عمال')) w['عمال'] = '2';
+    if (hasWorkerDept('معمل')) w['معمل'] = '2';
+    if (hasWorkerDept('بنك الدم')) w['بنك الدم'] = '2';
+    if (hasWorkerDept('كاتب استقبال')) w['كاتب استقبال'] = '1';
+    if (hasWorkerDept('تخدير')) w['تخدير'] = '2';
+    if (hasWorkerDept('طوارئ')) w['طوارئ'] = '1';
+    if (hasWorkerDept('صيانة')) w['صيانة'] = '2';
+    if (hasWorkerDept('أشعة')) w['أشعة'] = '3';
+    if (hasWorkerDept('عمال الغاز')) w['عمال الغاز'] = '1';
+    sample.workers['غداء'] = w;
+
+    const wDinner = {};
+    if (hasWorkerDept('أطباء')) wDinner['أطباء'] = '31';
+    if (hasWorkerDept('تمريض')) wDinner['تمريض'] = '42';
+    if (hasWorkerDept('عمال')) wDinner['عمال'] = '1';
+    if (hasWorkerDept('معمل')) wDinner['معمل'] = '1';
+    if (hasWorkerDept('بنك الدم')) wDinner['بنك الدم'] = '1';
+    if (hasWorkerDept('كاتب استقبال')) wDinner['كاتب استقبال'] = '1';
+    if (hasWorkerDept('تخدير')) wDinner['تخدير'] = '1';
+    if (hasWorkerDept('ماكينة')) wDinner['ماكينة'] = '1';
+    if (hasWorkerDept('طوارئ')) wDinner['طوارئ'] = '1';
+    if (hasWorkerDept('صيانة')) wDinner['صيانة'] = '1';
+    if (hasWorkerDept('أشعة')) wDinner['أشعة'] = '2';
+    if (hasWorkerDept('عمال الغاز')) wDinner['عمال الغاز'] = '1';
+    sample.workers['عشاء'] = wDinner;
+    sample.workers['إفطار'] = hasWorkerDept('عمال الغاز') ? { 'عمال الغاز': '1' } : {};
+
+    if (OCR_CTX.DIALYSIS_ROWS.includes('نفقة دولة')) {
+      sample.dialysis['نفقة دولة'] = { 'الشفت الأول': '21', 'الشفت الثاني': '20', 'الشفت الثالث': '10' };
+    }
+    if (OCR_CTX.DIALYSIS_ROWS.includes('تأمين صحي')) {
+      sample.dialysis['تأمين صحي'] = { 'الشفت الأول': '18', 'الشفت الثاني': '12', 'الشفت الثالث': '3' };
+    }
+    if (OCR_CTX.CATEGORY_ROWS.includes('العدد')) {
+      sample.category['العدد'] = {};
+      if (OCR_CTX.CATEGORY_DEPTS.includes('بلهارسيا')) sample.category['العدد']['بلهارسيا'] = '12';
+      if (OCR_CTX.CATEGORY_DEPTS.includes('ناقلات')) sample.category['العدد']['ناقلات'] = '5';
+      if (OCR_CTX.CATEGORY_DEPTS.includes('ملاريا')) sample.category['العدد']['ملاريا'] = '7';
+      if (OCR_CTX.CATEGORY_DEPTS.includes('الوحدات')) sample.category['العدد']['الوحدات'] = '18';
+      if (OCR_CTX.CATEGORY_DEPTS.includes('أشعة')) sample.category['العدد']['أشعة'] = '11';
+    }
+    if (OCR_CTX.MILK_ROWS.length && OCR_CTX.MILK_COLS.length >= 4) {
+      sample.milk[OCR_CTX.MILK_ROWS[0]] = {};
+      sample.milk[OCR_CTX.MILK_ROWS[0]][OCR_CTX.MILK_COLS[0]] = '1';
+      sample.milk[OCR_CTX.MILK_ROWS[0]][OCR_CTX.MILK_COLS[1]] = '1';
+      sample.milk[OCR_CTX.MILK_ROWS[0]][OCR_CTX.MILK_COLS[2]] = '5';
+      sample.milk[OCR_CTX.MILK_ROWS[0]][OCR_CTX.MILK_COLS[3]] = '7';
+    }
+
+    populateTables(normalizeStructuredData(sample));
+    setStatus('تم تحميل وتنظيم بيانات استمارة 17/9/2026', 'ok');
+  }
+
+  function clearFormOnly() {
+    document.querySelectorAll('.daily-form td[contenteditable="true"]').forEach(td => {
+      renderFormCell(td, '', !td.classList.contains('total-cell'));
+      td.classList.remove('cell-uncertain');
+      td.removeAttribute('title');
+    });
+    const notes = $('receiptNotes'); if (notes) notes.innerHTML = '';
+    const committee = $('committeeNames'); if (committee) committee.innerHTML = '';
+    const now = new Date();
+    const setSel = (id, val) => {
+      const sel = $(id); if (!sel) return;
+      sel.value = String(val); sel.dispatchEvent(new Event('change'));
+    };
+    setSel('fdYear', now.getFullYear());
+    setSel('fdMonth', now.getMonth() + 1);
+    setSel('fdDay', now.getDate());
+    updateKpis();
+    setStatus('تم مسح الجداول');
+  }
+
+  function clearAll() {
+    if (busy) return;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = ''; currentBlob = null; rotationDeg = 0; zoomed = false;
+    imagePreview.src = ''; imagePreview.style.display = 'none'; noImageMsg.style.display = '';
+    ocrResult.value = ''; lastData = null;
+    ['runVisionBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = true; });
+    clearFormOnly();
+    clearDiag(); closeDiag();
+    setStatus('تم مسح الصورة والجداول');
+  }
+
+  /* ====================================================================
+   * 13. DATE PICKER & GRID NAVIGATION
+   * ==================================================================== */
+  function initDatePicker() {
+    const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const daySel = $('fdDay'), monthSel = $('fdMonth'), yearSel = $('fdYear');
+    if (!daySel || !monthSel || !yearSel) return;
+
+    const today = new Date();
+    let selYear = today.getFullYear(), selMonth = today.getMonth() + 1, selDay = today.getDate();
+
+    const fillOpts = (sel, arr, val) => {
+      sel.innerHTML = arr.map(v => `<option value="${v}"${v === val ? ' selected' : ''}>${v}</option>`).join('');
+    };
+    const fillDays = () => {
+      const max = daysInMonth(selYear, selMonth);
+      selDay = Math.min(Math.max(selDay || 1, 1), max);
+      fillOpts(daySel, Array.from({ length: max }, (_, i) => i + 1), selDay);
+    };
+    const renderDate = () => {
+      const dt = new Date(selYear, selMonth - 1, selDay);
+      const valid = dt.getFullYear() === selYear && dt.getMonth() === selMonth - 1 && dt.getDate() === selDay;
+      $('formWeekday').textContent = valid ? WEEKDAYS[dt.getDay()] : '';
+      $('formDateText').textContent = `${selDay} / ${selMonth} / ${selYear}`;
+    };
+
+    fillOpts(monthSel, Array.from({ length: 12 }, (_, i) => i + 1), selMonth);
+    fillOpts(yearSel, Array.from({ length: 11 }, (_, i) => selYear - 5 + i), selYear);
+    fillDays(); renderDate();
+
+    daySel.addEventListener('change', () => { selDay = Number(daySel.value); renderDate(); });
+    monthSel.addEventListener('change', () => { selMonth = Number(monthSel.value); fillDays(); renderDate(); });
+    yearSel.addEventListener('change', () => { selYear = Number(yearSel.value); fillDays(); renderDate(); });
+  }
+
+  function initGridNavigation() {
+    const formEl = document.querySelector('.daily-form');
+    if (!formEl) return;
+    const getEditableCells = () => Array.from(formEl.querySelectorAll('td[contenteditable="true"]'));
+    const moveNext = cur => {
+      const all = getEditableCells();
+      const idx = all.indexOf(cur);
+      if (idx >= 0 && idx + 1 < all.length) all[idx + 1].focus();
+    };
+    const moveCell = (dir, cur) => {
+      const row = cur.closest('tr');
+      if (!row) return;
+      const rowCells = Array.from(row.querySelectorAll('td[contenteditable="true"]'));
+      const ci = rowCells.indexOf(cur);
+      if (dir === 'ArrowLeft') {
+        if (ci + 1 < rowCells.length) rowCells[ci + 1].focus();
+        else moveNext(cur);
+      } else if (dir === 'ArrowRight') {
+        if (ci > 0) rowCells[ci - 1].focus();
+        else {
+          const prev = row.previousElementSibling;
+          const prevCells = prev ? Array.from(prev.querySelectorAll('td[contenteditable="true"]')) : [];
+          if (prevCells.length) prevCells[prevCells.length - 1].focus();
+        }
+      } else if (dir === 'ArrowDown') {
+        const next = row.nextElementSibling;
+        const nextCells = next ? Array.from(next.querySelectorAll('td[contenteditable="true"]')) : [];
+        if (nextCells.length) nextCells[Math.min(ci, nextCells.length - 1)].focus();
+      } else if (dir === 'ArrowUp') {
+        const prev = row.previousElementSibling;
+        const prevCells = prev ? Array.from(prev.querySelectorAll('td[contenteditable="true"]')) : [];
+        if (prevCells.length) prevCells[Math.min(ci, prevCells.length - 1)].focus();
+      }
+    };
+
+    formEl.addEventListener('focusin', e => {
+      const td = e.target.closest('td[contenteditable="true"]');
+      if (!td) return;
+      td.textContent = td.dataset.val || '';
+      const sel = window.getSelection();
+      if (sel) sel.selectAllChildren(td);
+    });
+
+    formEl.addEventListener('keydown', e => {
+      const td = e.target.closest('td[contenteditable="true"]');
+      if (!td) return;
+      if (e.key === 'Enter') { e.preventDefault(); td.blur(); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); moveNext(td); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        if (e.shiftKey) moveCell('ArrowRight', td);
+        else moveCell('ArrowLeft', td);
+      } else if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        moveCell(e.key, td);
+      }
+    });
+
+    formEl.addEventListener('focusout', e => {
+      const td = e.target.closest('td[contenteditable="true"]');
+      if (!td) return;
+      const raw = normalizeDigits(td.textContent).replace(/[،,]/g, '.').replace(/[^\d.\-]/g, '');
+      td.classList.remove('cell-uncertain');
+      td.removeAttribute('title');
+      renderFormCell(td, raw, !td.classList.contains('total-cell'));
+      if (td.closest('#tblPatients') && !td.classList.contains('total-cell')) recalcPatientTotals();
+      if (td.closest('#tblMilk') && !td.classList.contains('total-cell')) recalcMilkTotals();
+      updateKpis();
+    });
+  }
+
+  function commitActiveEdit() {
+    const active = document.activeElement;
+    if (active && active.closest && active.closest('td[contenteditable="true"]')) active.blur();
+  }
+
+  /* ====================================================================
+   * 14. AUTH & WIRING
+   * ==================================================================== */
+  function forbiddenHtml() {
+    return `
+      <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
+        <h2 style="color:#c62828">غير مسموح لك بعرض هذه الصفحة</h2>
+        <p style="color:#64748b;margin:12px 0 24px">يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p>
+        <a href="index.html" style="padding:10px 22px;background:#1565c0;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">العودة للرئيسية</a>
+      </div>`;
+  }
+
+  async function initAuth() {
+    if (!hasAuth) {
+      setStatus('⚠️ وحدة المصادقة غير محمّلة — يعمل بوضع محلي', 'warn');
+      $('userChip').textContent = 'وضع محلي';
+      return;
+    }
+    try {
+      if (typeof Auth.guardBootstrap === 'function' && await Auth.guardBootstrap()) return;
+      const sdk = hasFirebaseInit && typeof FirebaseInit.ready === 'function' ? await FirebaseInit.ready() : null;
+      const fbUser = sdk && typeof FirebaseInit.currentUser === 'function' ? await FirebaseInit.currentUser() : null;
+      const profile = typeof Auth.currentProfile === 'function' ? await Auth.currentProfile() : null;
+
+      if (sdk && !fbUser) {
+        window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+        return;
+      }
+      const canAccess = (() => {
+        if (typeof Auth.can !== 'function') return true;
+        if (typeof Auth.can(profile, 'ocr', 'read') === 'boolean' && Auth.can(profile, 'ocr', 'read')) return true;
+        if (typeof Auth.can(profile, 'page8', 'read') === 'boolean' && Auth.can(profile, 'page8', 'read')) return true;
+        return !profile || profile.isGuest || profile.role === 'admin';
+      })();
+      if (!canAccess) { document.body.innerHTML = forbiddenHtml(); return; }
+
+      $('userChip').textContent = profile?.name || (profile?.isGuest ? 'وضع محلي' : '');
+      $('adminLink').style.display = (profile && profile.role === 'admin') ? '' : 'none';
+      const isOnline = hasFirebaseInit && typeof FirebaseInit.isConfigured === 'function'
+        && FirebaseInit.isConfigured() && !profile?.isGuest;
+      $('logoutBtn').style.display = isOnline ? '' : 'none';
+      $('changePwdBtn').style.display = isOnline ? '' : 'none';
+
+      $('logoutBtn').addEventListener('click', async () => {
+        if (typeof Auth.signOut === 'function') await Auth.signOut();
+        window.location.href = 'auth.html';
+      });
+      $('changePwdBtn').addEventListener('click', async () => {
+        if (!hasFirebaseInit || !FirebaseInit.isConfigured?.() || profile?.isGuest) return;
+        const cur = prompt('كلمة المرور الحالية:');
+        if (!cur) return;
+        const nw = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):');
+        if (!nw) return;
+        if (nw.length < 6) { setStatus('كلمة المرور قصيرة (٦ أحرف على الأقل)', 'warn'); return; }
+        const res = await Auth.changePassword(cur, nw);
+        setStatus(res.ok ? '✅ تم تغيير كلمة المرور' : ('❌ ' + res.error), res.ok ? 'ok' : 'warn');
+        if (!res.ok) alert('فشل تغيير كلمة المرور: ' + res.error);
+      });
+    } catch (e) {
+      console.error('Auth init error:', e);
+      setStatus('⚠️ تعذر تهيئة المصادقة — يعمل بوضع محلي', 'warn');
+      $('userChip').textContent = 'وضع محلي';
+    }
+  }
+
+  function wireEvents() {
+    $('pickImageBtn').addEventListener('click', () => $('fileInput').click());
+    noImageMsg.addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { setStatus('الملف المختار ليس صورة', 'warn'); return; }
+      setImageBlob(file);
+    });
+
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) setImageBlob(file);
+    });
+
+    window.addEventListener('paste', e => {
+      const tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('textarea, input, [contenteditable="true"]')) return;
+      const item = Array.from(e.clipboardData?.items || []).find(i => i.type.startsWith('image/'));
+      if (item) { const file = item.getAsFile(); if (file) setImageBlob(file); }
+    });
+
+    $('loadSampleBtn').addEventListener('click', async () => {
+      setStatus('جاري تحميل الصورة النموذجية...');
+      try {
+        const resp = await fetch('pics/2_rotated.jpg');
+        if (!resp.ok) throw new Error('الصورة غير موجودة');
+        setImageBlob(await resp.blob());
+      } catch (e) {
+        setStatus('فشل التحميل: ' + (e.message || 'خطأ في الشبكة'), 'warn');
+      }
+    });
+
+    $('rotateLeftBtn').addEventListener('click', () => { rotationDeg -= 90; applyTransform(); });
+    $('rotateRightBtn').addEventListener('click', () => { rotationDeg += 90; applyTransform(); });
+    $('zoomBtn').addEventListener('click', () => {
+      zoomed = !zoomed;
+      $('zoomBtn').textContent = zoomed ? '🔍 تصغير' : '🔍 تكبير';
+      applyTransform();
+    });
+
+    $('runVisionBtn').addEventListener('click', runVision);
+    $('applyEditorBtn').addEventListener('click', applyFromEditor);
+    $('loadDemoDataBtn').addEventListener('click', loadForm179Sample);
+    $('clearAllBtn').addEventListener('click', clearAll);
+    $('clearFormBtn').addEventListener('click', clearFormOnly);
+    $('testConnBtn').addEventListener('click', testConnection);
+    $('closeDiagBtn').addEventListener('click', closeDiag);
+
+    $('printBtn').addEventListener('click', () => {
+      commitActiveEdit();
+      if (window.electronAPI?.print) window.electronAPI.print({ silent: false, printBackground: true });
+      else window.print();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editorMode = btn.dataset.mode;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (lastData) renderEditor(lastData);
+      });
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      if (!ocrResult.value.trim()) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(ocrResult.value);
+        } else {
+          ocrResult.select();
+          document.execCommand('copy');
+          ocrResult.setSelectionRange(0, 0);
+        }
+        setStatus('✅ تم النسخ إلى الحافظة', 'ok');
+      } catch (_) { setStatus('تعذر النسخ — انسخ يدوياً', 'warn'); }
+    });
+
+    $('exportJsonBtn').addEventListener('click', () => {
+      let text = ocrResult.value.trim();
+      if (!text && lastData) text = JSON.stringify(lastData, null, 2);
+      if (!text) { setStatus('لا توجد بيانات للتصدير', 'warn'); return; }
+      const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      const yr = $('fdYear')?.value || new Date().getFullYear();
+      const mo = $('fdMonth')?.value || (new Date().getMonth() + 1);
+      const dy = $('fdDay')?.value || new Date().getDate();
+      a.href = URL.createObjectURL(blob);
+      a.download = `daily-form_${yr}-${mo}-${dy}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $('openSettingsBtn').addEventListener('click', () => { syncSettingsModal(); $('settingsModal').classList.add('open'); });
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+    $('settingsModal').addEventListener('click', e => { if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open'); });
+    $('cfgProvider').addEventListener('change', () => {
+      const prevProvider = loadCfg().provider;
+      const currentModel = $('cfgModel').value.trim();
+      if (currentModel) {
+        const cfg = loadCfg();
+        if (!cfg.models) cfg.models = {};
+        cfg.models[prevProvider] = currentModel;
+        saveCfg(cfg);
+      }
+      toggleProviderFields();
+    });
+    $('saveSettingsBtn').addEventListener('click', () => {
+      const provider = $('cfgProvider').value;
+      const model = $('cfgModel').value.trim() || (provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+      const cfg = loadCfg();
+      if (!cfg.models) cfg.models = {};
+      cfg.models[provider] = model;
+      saveCfg({
+        provider,
+        endpoint: $('cfgEndpoint').value.trim() || DEFAULT_CFG.endpoint,
+        model, apiKey: $('cfgApiKey').value.trim(), models: cfg.models
+      });
+      $('settingsModal').classList.remove('open');
+      setStatus('✅ تم حفظ إعدادات Vision API', 'ok');
+    });
+    $('clearKeyBtn').addEventListener('click', () => {
+      $('cfgApiKey').value = '';
+      const cfg = loadCfg(); cfg.apiKey = ''; saveCfg(cfg);
+      setStatus('تم مسح مفتاح API');
+    });
+
+    window.addEventListener('beforeunload', e => {
+      const hasData = Array.from(document.querySelectorAll('.daily-form td[contenteditable="true"]'))
+        .some(td => (td.dataset.val || '').trim() !== '');
+      if (hasData && !busy) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  /* ====================================================================
+   * 15. BOOT
+   * ==================================================================== */
+  function boot() {
+    $('currentYear').textContent = new Date().getFullYear();
+    refreshProviderPill();
+    initDatePicker();
+    initGridNavigation();
+    wireEvents();
+    loadForm179Sample();
+
+    if (!hasOCR) setStatus('⚠️ ملف ocr-parser.js غير محمّل — تم استخدام الإعدادات الافتراضية', 'warn');
+
+    if (hasAppBootstrap && typeof AppBootstrap.init === 'function') {
+      AppBootstrap.init(() => initAuth());
+    } else {
+      initAuth();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

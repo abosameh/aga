@@ -47,7 +47,9 @@ const Auth = (() => {
   /* Check one permission for one sheet */
   function can(profile, sheetId, perm) {
     if (!profile) return false;
-    if (profile.role === 'admin' || profile.isGuest) return true;
+    if (profile.isGuest) return true;
+    if (profile.role === 'admin' && profile.status === 'active') return true;
+    if (profile.status !== 'active') return false;
     return !!(profile.permissions && profile.permissions[sheetId] && profile.permissions[sheetId][perm]);
   }
 
@@ -55,7 +57,7 @@ const Auth = (() => {
   function sheetAccess(profile) {
     const map = {};
     SHEETS.forEach(s => {
-      map[s.id] = profile && (profile.role === 'admin' || profile.isGuest)
+      map[s.id] = profile && (profile.role === 'admin' && profile.status === 'active' || profile.isGuest)
         ? { all: true }
         : (profile && profile.permissions ? profile.permissions[s.id] || {} : {});
     });

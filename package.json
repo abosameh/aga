@@ -38,7 +38,6 @@
       "page*.html",
       "css/**/*",
       "js/**/*",
-      "pics/**/*",
       "logo.png",
       "manifest.webmanifest",
       "icon-192.png",

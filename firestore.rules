@@ -36,7 +36,8 @@ service cloud.firestore {
       return signedIn()
         && exists(userDoc(request.auth.uid))
         && 'role' in userData()
-        && userData().role == 'admin';
+        && userData().role == 'admin'
+        && userData().status == 'active';
     }
 
     function hasAdmin() {
@@ -45,10 +46,16 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/system/status).data.hasAdmin == true;
     }
 
-    function hasPerm(perm, sheetId) {
-      return isAdmin() || (
-        signedIn()
+    function isActiveUser() {
+      return signedIn()
         && exists(userDoc(request.auth.uid))
+        && 'status' in userData()
+        && userData().status == 'active';
+    }
+
+    function hasPerm(perm, sheetId) {
+      return (isAdmin() && isActiveUser()) || (
+        isActiveUser()
         && (
           (perm == 'read'   && (permTrue(sheetId, 'read')  || permTrue(sheetId, 'view')))
           || (perm == 'update' && (permTrue(sheetId, 'update') || permTrue(sheetId, 'edit')))
@@ -144,18 +151,20 @@ service cloud.firestore {
     /* ---------- dailyForms (page8 saved form snapshots) ---------- */
 
     match /dailyForms/{formId} {
-      allow read: if isAdmin() || (signedIn() && hasPerm('read', 'page3'));
+      allow read: if isAdmin() || (isActiveUser() && hasPerm('read', 'page3'));
       allow create: if isAdmin()
-        || (signedIn()
+        || (isActiveUser()
           && request.resource.data.uid == request.auth.uid
-          && hasPerm('save', 'page3'));
+          && hasPerm('save', 'page3')
+          && hasPerm('update', 'page3'));
       allow update: if isAdmin()
-        || (signedIn()
+        || (isActiveUser()
           && request.auth.uid == resource.data.uid
           && request.resource.data.uid == resource.data.uid
-          && hasPerm('save', 'page3'));
+          && hasPerm('save', 'page3')
+          && hasPerm('update', 'page3'));
       allow delete: if isAdmin()
-        || (signedIn()
+        || (isActiveUser()
           && request.auth.uid == resource.data.uid
           && hasPerm('delete', 'page3'));
     }
