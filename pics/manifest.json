@@ -1,5 +1,64 @@
 {
   "pics": [
-    { "file": "11.jpg", "rotation": 90 }
+    {
+      "file": "1.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "2.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "3.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "4.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "5.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "6.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "7.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "8.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "9.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "10.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "11.jpg",
+      "rotation": 90
+    },
+    {
+      "file": "12.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "13.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "14.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "15.jpg",
+      "rotation": 0
+    }
   ]
 }

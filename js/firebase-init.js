@@ -54,9 +54,12 @@ const FirebaseInit = (() => {
       collection: (d, name) => d.collection(name),
       doc: (parent, name, id) => (id === undefined ? parent.doc(name) : parent.collection(name).doc(id)),
       getDoc: async ref => wrapSnap(await ref.get()),
+      getDocServer: async ref => wrapSnap(await ref.get({ source: 'server' })),
+      getDocsServer: async q => { const snap = await q.get({ source: 'server' }); return { docs: snap.docs.map(wrapSnap), size: snap.size }; },
       setDoc: (ref, data, opts) => ref.set(data, opts),
       updateDoc: (ref, data) => ref.update(data),
       deleteDoc: ref => ref.delete(),
+      writeBatch: d => { const b = d.batch(); return { set: (ref, data) => b.set(ref, data), commit: () => b.commit() }; },
       addDoc: (colRef, data) => colRef.add(data),
       query: (colRef, ...conds) => {
         conds.forEach(c => {

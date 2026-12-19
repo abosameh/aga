@@ -100,7 +100,8 @@ const Cloud = (() => {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return null;
     try {
-      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)));
+      const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
+      const snap = await fetchDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)));
       return snap.exists() ? { id: snap.id, ...snap.data() } : null;
     } catch (e) {
       return null;
@@ -118,6 +119,27 @@ const Cloud = (() => {
         _meta: data._meta || {},
         updatedAt: sdk.F.serverTimestamp()
       });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function saveGridsBatch(items) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk || !items.length || typeof sdk.F.writeBatch !== 'function') return false;
+    try {
+      const batch = sdk.F.writeBatch(sdk.db);
+      items.forEach(({ periodKey, cells, _meta }) => {
+        batch.set(sdk.F.doc(sdk.db, 'grids', docId(periodKey)), {
+          sheetId: sheetIdOf(periodKey),
+          periodKey,
+          cells: cells || {},
+          _meta: _meta || {},
+          updatedAt: sdk.F.serverTimestamp()
+        });
+      });
+      await batch.commit();
       return true;
     } catch (e) {
       return false;
@@ -189,7 +211,8 @@ const Cloud = (() => {
     if (!sdk) return [];
     try {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'dailyForms'), sdk.F.orderBy('dateKey', 'desc'));
-      const snap = await sdk.F.getDocs(q);
+      const fetchDocs = sdk.F.getDocsServer || sdk.F.getDocsFromServer || sdk.F.getDocs;
+      const snap = await fetchDocs(q);
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) {
       return [];
@@ -200,7 +223,8 @@ const Cloud = (() => {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return null;
     try {
-      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'dailyForms', id));
+      const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
+      const snap = await fetchDoc(sdk.F.doc(sdk.db, 'dailyForms', id));
       return snap.exists() ? { id: snap.id, ...snap.data() } : null;
     } catch (e) {
       return null;
@@ -211,7 +235,7 @@ const Cloud = (() => {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return false;
     try {
-      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'dailyForms', id), data, { merge: true });
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'dailyForms', id), data);
       return true;
     } catch (e) {
       return false;
@@ -390,7 +414,7 @@ const Cloud = (() => {
 
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
-    getGrid, saveGrid, listGrids, deleteGrid,
+    getGrid, saveGrid, saveGridsBatch, listGrids, deleteGrid,
     listReports, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,

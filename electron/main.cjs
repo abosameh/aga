@@ -8,8 +8,27 @@
  * ============================================================ */
 
 const { app, BrowserWindow, Menu, shell, ipcMain, session } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const db = require('./db.cjs');
+
+function refreshPicsManifest() {
+  try {
+    const dir = path.join(__dirname, '..', 'pics');
+    if (!fs.existsSync(dir)) return;
+    const exts = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.avif']);
+    const manifestPath = path.join(dir, 'manifest.json');
+    let existing = [];
+    try { existing = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).pics || []; } catch (_) {}
+    const byFile = new Map(existing.filter(p => p && p.file).map(p => [p.file, p]));
+    const files = fs.readdirSync(dir, { withFileTypes: true })
+      .filter(d => d.isFile() && exts.has(path.extname(d.name).toLowerCase()))
+      .map(d => d.name)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const next = JSON.stringify({ pics: files.map(file => byFile.get(file) || { file, rotation: 0 }) }, null, 2) + '\n';
+    if (!fs.existsSync(manifestPath) || fs.readFileSync(manifestPath, 'utf8') !== next) fs.writeFileSync(manifestPath, next);
+  } catch (_) {}
+}
 
 const isMac = process.platform === 'darwin';
 
@@ -54,6 +73,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  refreshPicsManifest();
   db.init(app.getPath('userData'));
 
   /* Force the offline backend: never load the real Firebase SDK. */

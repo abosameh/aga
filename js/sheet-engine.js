@@ -96,9 +96,7 @@ const SheetApp = (() => {
     wirePeriodSync();
     applyPermissions();
     await refreshSavedReports();
-    if (FirebaseInit.isConfigured()) {
-      await loadOnlineSilent();
-    }
+    await loadOnlineSilent();
     return;
   }
 
@@ -748,32 +746,45 @@ const SheetApp = (() => {
     setStatusEl(ok ? `✅ تم الحفظ أونلاين للفترة ${key}` : '❌ فشل الحفظ أونلاين: تحقق من الاتصال والصلاحيات');
   }
 
+  function recordTs(r) {
+    if (!r) return 0;
+    const u = r.updatedAt;
+    if (u) {
+      if (typeof u.toDate === 'function') return u.toDate().getTime();
+      if (u.seconds) return u.seconds * 1000;
+      const t = Date.parse(u);
+      if (!Number.isNaN(t)) return t;
+    }
+    return r.savedAt ? Date.parse(r.savedAt) || 0 : 0;
+  }
+
+  function pickRecord(cloudRec, localRec) {
+    if (!cloudRec) return localRec;
+    if (!localRec) return cloudRec;
+    return recordTs(localRec) > recordTs(cloudRec) + 30000 ? localRec : cloudRec;
+  }
+
   async function loadOnline() {
     const key = periodKey();
-    let loaded = false;
+    let cloudRec = null;
     if (FirebaseInit.isConfigured()) {
       setStatusEl('جاري التحميل أونلاين...');
-      const rec = await Cloud.getGrid(sheet.id, key);
-      if (rec) {
-        applyData(rec.cells || rec);
-        setStatusEl(`✅ تم التحميل أونلاين للفترة ${key}`);
-        loaded = true;
-      }
+      cloudRec = await Cloud.getGrid(sheet.id, key);
     }
-    if (!loaded) {
-      const local = Storage.getRecord(sheet.id, key);
-      if (local) {
-        applyData(local.cells || local);
-        setStatusEl(`✅ تم التحميل محلياً للفترة ${key}`);
-      } else {
-        setStatusEl(`⚠️ لا توجد بيانات محفوظة للفترة ${key}`);
-      }
+    const localRec = Storage.getRecord(sheet.id, key);
+    const rec = pickRecord(cloudRec, localRec);
+    if (rec) {
+      applyData(rec.cells || rec);
+      setStatusEl(rec === cloudRec ? `✅ تم التحميل أونلاين للفترة ${key}` : `✅ تم التحميل محلياً للفترة ${key}`);
+    } else {
+      setStatusEl(`⚠️ لا توجد بيانات محفوظة للفترة ${key}`);
     }
   }
 
   async function loadOnlineSilent() {
-    if (!FirebaseInit.isConfigured()) return;
-    const rec = await Cloud.getGrid(sheet.id, periodKey());
+    let cloudRec = null;
+    if (FirebaseInit.isConfigured()) cloudRec = await Cloud.getGrid(sheet.id, periodKey());
+    const rec = pickRecord(cloudRec, Storage.getRecord(sheet.id, periodKey()));
     if (rec) applyData(rec.cells || rec);
   }
 

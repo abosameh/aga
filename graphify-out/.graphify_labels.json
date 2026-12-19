@@ -27,5 +27,9 @@
   "25": "work-engine.js",
   "26": "manifest.json",
   "27": "sw.js",
-  "28": "nvidia-proxy.js"
+  "28": "nvidia-proxy.js",
+  "29": "app-state.js",
+  "30": "form-templates.js",
+  "31": "nvidia-proxy.js",
+  "32": "generate-pics-manifest.js"
 }

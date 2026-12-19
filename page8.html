@@ -27,9 +27,12 @@
   .daily-form th { background:#dbe7f3; font-weight:700; }
   .daily-form td.grp, .daily-form th.grp { background:#cfe3c3; font-weight:700; white-space:nowrap; }
   .daily-form td.lbl { background:#dbe7f3; font-weight:700; text-align:right; padding-right:6px; }
+  .daily-form table:first-of-type tbody tr:nth-child(3n) td { border-bottom:3px solid #223; }
   .daily-form table:first-of-type thead th { white-space:nowrap; font-size:11px; }
   .daily-form td[contenteditable="true"] { cursor:text; }
   .daily-form td[contenteditable="true"]:focus { outline:2px solid #0d47a1; outline-offset:-2px; background:#fffbe6; }
+  .daily-form .cell-val { font-weight:700; display:block; font-size:11px; line-height:1.1; }
+  .daily-form .cell-word { font-size:8px; display:block; line-height:1.05; color:#334155; }
   .daily-form .sub-tables { display:flex; gap:14px; align-items:flex-start; }
   .daily-form .sub-tables table { flex:1; }
   .daily-form .sign-line { border-bottom:1px solid #333; display:inline-block; min-width:120px; }
@@ -46,6 +49,8 @@
     .daily-form table:first-of-type thead th { font-size:10px; }
     .daily-form .receipt { font-size:12px; margin:3px 0 7px; }
     .daily-form .sigs { font-size:12px; margin-top:8px; }
+    .daily-form .cell-val { font-size:10px; }
+    .daily-form .cell-word { font-size:7.5px; }
     .daily-form .print-header { display:block !important; text-align:right; font-size:11px; font-weight:700; line-height:1.5; margin-bottom:4px; color:#000; }
   }
   @page { size: A4 landscape; margin: 12mm 6mm; }
@@ -140,7 +145,6 @@
         <tr><td class="grp" rowspan="3">نفقة الدولة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="grp">العدد الإجمالي</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
       </tbody>
     </table>
 
@@ -150,15 +154,15 @@
         <tr>
           <th class="grp" style="width:5%"></th>
           <th style="width:5%"></th>
-          <th>أطباء</th><th>تمريض</th><th>عمال</th><th>معمل</th><th>بنك الدم</th>
-          <th>كاتب استقبال</th><th>تخدير</th><th>ماكينة</th><th>صيدلي طوارئ</th>
-          <th>صيانة</th><th>أشعة</th><th>عمال غاز</th>
+          <th>أطباء</th><th>تمريض</th><th>عمال</th><th>معمل</th><th>بنك دم</th>
+          <th>كاتب استقبال</th><th>تخدير</th><th>ماكينة</th><th>طوارئ</th><th>صيدلي طوارئ</th>
+          <th>صيانة</th><th>فني اشعة</th><th>عمال غاز</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td class="grp" rowspan="3">الوجبة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">الوجبة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
       </tbody>
     </table>
 
@@ -232,11 +236,49 @@
 <script src="js/app-bootstrap.js"></script>
 <script>
 /* Quantity cells are directly editable (typed values print with the form). */
+const AR_ONES = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة',
+  'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+const AR_TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+const AR_HUNDREDS = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+
+function page8ArabicWord(val) {
+  const n = Number(val);
+  if (!Number.isInteger(n) || n < 0 || n > 999) return '';
+  if (n === 0) return 'صفر';
+  const h = Math.floor(n / 100);
+  const rem = n % 100;
+  let tail = '';
+  if (rem > 0 && rem < 20) tail = AR_ONES[rem];
+  else if (rem >= 20) {
+    const u = rem % 10, t = Math.floor(rem / 10);
+    tail = u ? `${AR_ONES[u]} و${AR_TENS[t]}` : AR_TENS[t];
+  }
+  if (h && tail) return `${AR_HUNDREDS[h]} و${tail}`;
+  return h ? AR_HUNDREDS[h] : tail;
+}
+
+function page8CleanCell(val) {
+  return normalizeDigits(String(val ?? '')).replace(/[^\d.\-]/g, '');
+}
+
+function page8RenderCell(td, val) {
+  const clean = page8CleanCell(val);
+  td.dataset.val = clean;
+  if (!clean) { td.innerHTML = ''; return; }
+  const word = page8ArabicWord(clean);
+  td.innerHTML = `<span class="cell-val">${clean}</span>` + (word ? `<span class="cell-word">${word}</span>` : '');
+}
+
 const editableCells = document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)');
 editableCells.forEach((td, i) => {
   td.contentEditable = 'true';
   td.spellcheck = false;
   td.dataset.cellKey = 'c' + i;
+  td.addEventListener('focus', () => {
+    td.textContent = td.dataset.val || '';
+    const sel = window.getSelection();
+    if (sel) sel.selectAllChildren(td);
+  });
   td.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); td.blur(); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); moveToNextCell(td); }
@@ -245,7 +287,7 @@ editableCells.forEach((td, i) => {
     }
   });
   td.addEventListener('blur', () => {
-    td.textContent = normalizeDigits(td.textContent).replace(/[^\d.\-]/g, '');
+    page8RenderCell(td, td.textContent);
   });
 });
 
@@ -296,9 +338,9 @@ function moveCell(dir, current) {
 /* Clear all data in daily-form tables */
 function clearDailyForm() {
   if (!confirm('هل تريد مسح جميع البيانات في الإستمارة؟')) return;
-  editableCells.forEach(td => { td.textContent = ''; });
+  editableCells.forEach(td => page8RenderCell(td, ''));
   const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
-  if (milkRow) milkRow.children[3].textContent = '';
+  if (milkRow) page8RenderCell(milkRow.children[3], '');
   const statusEl = document.getElementById('saveStatus');
   if (statusEl) statusEl.textContent = 'تم المسح';
 }
@@ -339,7 +381,7 @@ async function initPage8Auth() {
     editableCells.forEach(td => td.removeAttribute('contenteditable'));
   }
   const saveOnlineBtn = document.getElementById('saveOnlineBtn');
-  if (saveOnlineBtn) saveOnlineBtn.disabled = !Auth.can(profile, 'page3', 'save');
+  if (saveOnlineBtn) saveOnlineBtn.disabled = !Auth.can(profile, 'page3', 'save') || !Auth.can(profile, 'page3', 'update');
   const saveGridsBtn = document.getElementById('saveGridsBtn');
   if (saveGridsBtn) {
     const canAnyGrid = ['page1', 'page2', 'page3', 'page4', 'page5'].some(id =>
@@ -404,7 +446,7 @@ initPage8Auth();
   const recalc = () => {
     let sum = 0;
     [0, 1, 2].forEach(k => { sum += toNum(milkRow.children[k]?.textContent); });
-    totalCell.textContent = sum ? String(sum) : '';
+    page8RenderCell(totalCell, sum ? String(sum) : '');
   };
   [0, 1, 2].forEach(k => {
     milkRow.children[k].addEventListener('input', recalc);
@@ -447,8 +489,9 @@ initPage8Auth();
 
 /* ---- Save into the sheet grids (pages 1–5) ----
  * Each entered quantity is written (replaced) into the target
- * sheet's cell for the chosen date; the sheets then sum/report
- * as usual. Blank cells are left unchanged. */
+ * sheet's cell for the chosen date; blank form cells clear the
+ * target cell so the grid matches the saved form exactly.
+ * Quantities with no grid column are reported as dropped. */
 (function () {
   const GROUP_SHEET = { 'مجاني': 'page3', 'التأمين': 'page4', 'نفقة الدولة': 'page5' };
   const DEPT_MAP = { 'درن و عالى': 'درن و عالى البروتين' };
@@ -478,11 +521,13 @@ initPage8Auth();
   }
 
   function collectEntries() {
-    const entries = []; // {sheetId, col, value}
+    const entries = []; // {sheetId, col, value|null} null = blank in form → clear grid cell
+    const dropped = [];
     const tables = document.querySelectorAll('.daily-form table');
-    const add = (sheetId, col, td) => {
-      if (!sheetId || col < 0 || !txt(td)) return;
-      entries.push({ sheetId, col, value: toNum(td.textContent) });
+    const add = (sheetId, col, td, label) => {
+      if (!sheetId) return;
+      if (col < 0) { if (td && txt(td)) dropped.push(label || '?'); return; }
+      entries.push({ sheetId, col, value: txt(td) ? toNum(td.textContent) : null });
     };
 
     /* patients table */
@@ -502,7 +547,7 @@ initPage8Auth();
       if (sheet) {
         deptNames.forEach((name, ci) => {
           const target = DEPT_MAP[name] || name;
-          add(sheetId, mealCol(sheet, target, meal), dataCells[ci]);
+          add(sheetId, mealCol(sheet, target, meal), dataCells[ci], `${group}/${meal}/${name}`);
         });
         /* children: شهور + age bands summed into اطفال; مراهق column → مراهق dept */
         let bandSum = 0, anyBand = false;
@@ -513,8 +558,11 @@ initPage8Auth();
         if (anyBand) {
           const col = mealCol(sheet, 'اطفال', meal);
           if (col >= 0) entries.push({ sheetId, col, value: bandSum });
+        } else {
+          const col = mealCol(sheet, 'اطفال', meal);
+          if (col >= 0) entries.push({ sheetId, col, value: null });
         }
-        add(sheetId, mealCol(sheet, 'مراهق', meal), dataCells[19]);
+        add(sheetId, mealCol(sheet, 'مراهق', meal), dataCells[19], `${group}/${meal}/مراهق`);
       }
     });
 
@@ -530,7 +578,7 @@ initPage8Auth();
       if (wLeft === 0) { wLeft = Number(cells[0].rowSpan || 1); i = 1; }
       wLeft--;
       const meal = txt(cells[i]); i++;
-      wDepts.forEach((name, ci) => add('page1', mealCol(page1, name, meal), cells[i + ci]));
+      wDepts.forEach((name, ci) => add('page1', mealCol(page1, name, meal), cells[i + ci], `${meal}/${name}`));
     });
 
     /* sub-tables */
@@ -541,12 +589,12 @@ initPage8Auth();
     subs[2].querySelectorAll('tbody tr').forEach(row => {
       const dept = dialRows[txt(row.children[0])];
       if (!dept) return;
-      for (let s = 0; s < 3; s++) add('page2', deptOffsetOf(page2, dept) + s, row.children[1 + s]);
+      for (let s = 0; s < 3; s++) add('page2', deptOffsetOf(page2, dept) + s, row.children[1 + s], `${txt(row.children[0])} شفت ${s + 1}`);
     });
     /* الفئة → page1 (first row only) */
     const catHead = Array.from(subs[3].querySelectorAll('thead tr th')).map(txt).slice(1);
     const catRow = subs[3].querySelector('tbody tr');
-    if (catRow) catHead.forEach((name, ci) => add('page1', mealCol(page1, name, 'فطار'), catRow.children[1 + ci]));
+    if (catRow) catHead.forEach((name, ci) => add('page1', mealCol(page1, name, 'فطار'), catRow.children[1 + ci], name));
     /* لبن تعقيم: مغسلة + تعقيم + الأشعة summed → الإجمالي cell → page1 لبن تعقيم
      * (its page1 shift label is blank in config, so use the offset) */
     const milkRow = subs[4].querySelector('tbody tr');
@@ -557,21 +605,35 @@ initPage8Auth();
         if (td && txt(td)) { any = true; sum += toNum(td.textContent); }
       });
       if (any) entries.push({ sheetId: 'page1', col: deptOffsetOf(page1, 'لبن تعقيم'), value: sum });
+      else {
+        const col = deptOffsetOf(page1, 'لبن تعقيم');
+        if (col >= 0) entries.push({ sheetId: 'page1', col, value: null });
+      }
     }
 
-    return entries;
+    return { entries, dropped };
+  }
+
+  function recordTs(r) {
+    if (!r) return 0;
+    const u = r.updatedAt;
+    if (u) {
+      if (typeof u.toDate === 'function') return u.toDate().getTime();
+      if (u.seconds) return u.seconds * 1000;
+      const t = Date.parse(u);
+      if (!Number.isNaN(t)) return t;
+    }
+    return r.savedAt ? Date.parse(r.savedAt) || 0 : 0;
   }
 
   async function loadCells(sheetId, periodKey) {
-    let cells = null, meta = {};
-    try {
-      const g = await Cloud.getGrid(sheetId, periodKey);
-      if (g) { cells = g.cells; meta = g._meta || {}; }
-    } catch (_) { /* fall through to local */ }
-    if (!cells) {
-      const r = Storage.getRecord(sheetId, periodKey);
-      if (r) { cells = r.cells || r; meta = r._meta || {}; }
-    }
+    let cloudRec = null;
+    try { cloudRec = await Cloud.getGrid(sheetId, periodKey); } catch (_) { /* local only */ }
+    const localRec = Storage.getRecord(sheetId, periodKey);
+    const useLocal = localRec && (!cloudRec || recordTs(localRec) > recordTs(cloudRec) + 30000);
+    const src = useLocal ? localRec : cloudRec;
+    const cells = src ? (src.cells || src) : null;
+    const meta = src ? (src._meta || {}) : {};
     const cloned = cells ? JSON.parse(JSON.stringify(cells)) : {};
     return { cells: CellCodec.upgrade(cloned, sheetDef(sheetId)), meta };
   }
@@ -589,16 +651,17 @@ initPage8Auth();
     const period = d <= 15 ? 1 : 2;
     const row = (period === 1 ? d - 1 : d - 16) + 1; // 1-based data row in the sheet grid
 
-    const entries = collectEntries();
+    const { entries, dropped } = collectEntries();
     if (!entries.length) { setStatus('لا توجد كميات مُدخلة للحفظ'); return; }
-    if (!confirm(`حفظ كميات يوم ${d} / ${m} / ${y} في جداول الوجبات؟ سيتم استبدال قيم هذا اليوم في الجداول.`)) return;
+    if (!confirm(`حفظ كميات يوم ${d} / ${m} / ${y} في جداول الوجبات؟ سيتم استبدال قيم هذا اليوم في الجداول (الخانات الفارغة في الإستمارة ستُمسح من الجداول).`)) return;
 
     const bySheet = {};
     entries.forEach(e => { (bySheet[e.sheetId] = bySheet[e.sheetId] || []).push(e); });
 
     const profile = window.__page8Profile || await Auth.currentProfile();
     const sdk = await FirebaseInit.ready();
-    const done = [], failed = [];
+    const failed = [];
+    const prepared = [];
     for (const sheetId of Object.keys(bySheet)) {
       if (!Auth.can(profile, sheetId, 'save') || (!Auth.can(profile, sheetId, 'update') && !Auth.can(profile, sheetId, 'create'))) {
         failed.push(sheetId);
@@ -609,19 +672,22 @@ initPage8Auth();
         const { cells, meta } = await loadCells(sheetId, periodKey);
         bySheet[sheetId].forEach(e => {
           const k = CellCodec.key(e.col + 1, row);
-          if (e.value) cells[k] = String(e.value); else delete cells[k];
+          if (e.value === null) delete cells[k]; else cells[k] = String(e.value);
         });
-        const payloadMeta = { ...meta, period, month: m, year: y };
-        Storage.saveRecord(sheetId, periodKey, { cells, _meta: payloadMeta });
-        let cloudOk = false;
-        if (sdk) cloudOk = await Cloud.saveGrid(sheetId, periodKey, { cells, _meta: payloadMeta });
-        done.push(sheetId + (sdk ? (cloudOk ? ' ☁️' : ' 📴') : ' 📴'));
+        prepared.push({ sheetId, periodKey, cells, _meta: { ...meta, period, month: m, year: y } });
       } catch (e) {
         failed.push(sheetId);
       }
     }
+
+    let cloudOk = false;
+    if (sdk && prepared.length) cloudOk = await Cloud.saveGridsBatch(prepared);
+    prepared.forEach(p => Storage.saveRecord(p.sheetId, p.periodKey, { cells: p.cells, _meta: p._meta }));
+    const done = prepared.map(p => p.sheetId + (sdk && cloudOk ? ' ☁️' : ' 📴'));
     setStatus(`تم الحفظ ليوم ${d} / ${m} / ${y}: ${done.join('، ')}` +
-      (failed.length ? ` — تعذّر: ${failed.join('، ')}` : ''));
+      (failed.length ? ` — تعذّر: ${failed.join('، ')}` : '') +
+      (sdk && prepared.length && !cloudOk ? ' — ⚠️ تعذّر الحفظ السحابي، حُفظت محلياً فقط' : '') +
+      (dropped.length ? ` — ⚠️ لم تُنقل (لا عمود لها في الجداول): ${dropped.join('، ')}` : ''));
   }
 
   document.getElementById('saveGridsBtn').addEventListener('click', saveToGrids);
@@ -647,14 +713,14 @@ initPage8Auth();
   function collectCells() {
     const cells = {};
     editableCells().forEach(td => {
-      const v = (td.textContent || '').trim();
+      const v = page8CleanCell(td.textContent || '');
       if (v) cells[td.dataset.cellKey] = v;
     });
     return cells;
   }
 
   function applyCells(cells) {
-    editableCells().forEach(td => { td.textContent = (cells && cells[td.dataset.cellKey]) || ''; });
+    editableCells().forEach(td => page8RenderCell(td, (cells && cells[td.dataset.cellKey]) || ''));
     /* refresh the لبن تعقيم الإجمالي live-sum */
     const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
     if (milkRow) milkRow.children[2].dispatchEvent(new Event('input', { bubbles: true }));
@@ -674,6 +740,24 @@ initPage8Auth();
     applyCells(form.cells || {});
   }
 
+  function formTs(f) {
+    if (!f) return 0;
+    const u = f.updatedAt;
+    if (u) {
+      if (typeof u.toDate === 'function') return u.toDate().getTime();
+      if (u.seconds) return u.seconds * 1000;
+      const t = Date.parse(u);
+      if (!Number.isNaN(t)) return t;
+    }
+    return f.savedAt ? Date.parse(f.savedAt) || 0 : 0;
+  }
+
+  function pickForm(cloudForm, localForm) {
+    if (!cloudForm) return localForm;
+    if (!localForm) return cloudForm;
+    return formTs(localForm) > formTs(cloudForm) + 30000 ? localForm : cloudForm;
+  }
+
   async function listAllForms() {
     const byId = new Map();
     try {
@@ -681,7 +765,8 @@ initPage8Auth();
     } catch (_) { /* local only */ }
     try {
       Storage.listRecords('page8').forEach(r => {
-        if (!byId.has(r.id)) byId.set(r.id, { ...r, source: 'local' });
+        const merged = pickForm(byId.get(r.id), r);
+        byId.set(r.id, { ...merged, source: merged === r ? 'local' : 'cloud' });
       });
     } catch (_) { /* ignore */ }
     return Array.from(byId.values()).sort((a, b) =>
@@ -707,12 +792,9 @@ initPage8Auth();
 
   async function loadForm(id) {
     if (!id) return;
-    let form = null;
-    try { form = await Cloud.getDailyForm(id); } catch (_) { /* local fallback */ }
-    if (!form) {
-      const r = Storage.getRecord('page8', id);
-      if (r) form = r;
-    }
+    let cloudForm = null;
+    try { cloudForm = await Cloud.getDailyForm(id); } catch (_) { /* local only */ }
+    const form = pickForm(cloudForm, Storage.getRecord('page8', id));
     if (!form) { setStatus('تعذر تحميل الإستمارة المحددة'); return; }
     applyForm(form);
     sel.value = id;
@@ -721,7 +803,7 @@ initPage8Auth();
 
   async function saveFormOnline() {
     const profile = window.__page8Profile || await Auth.currentProfile();
-    if (!Auth.can(profile, 'page3', 'save')) { setStatus('غير مسموح لك بحفظ الإستمارة'); return; }
+    if (!Auth.can(profile, 'page3', 'save') || !Auth.can(profile, 'page3', 'update')) { setStatus('غير مسموح لك بحفظ الإستمارة'); return; }
     const { year, month, day } = readDate();
     if (!year || !month || !day) { setStatus('اختر التاريخ أولاً'); return; }
     const cells = collectCells();
@@ -731,20 +813,21 @@ initPage8Auth();
     const weekday = WEEKDAYS[new Date(year, month - 1, day).getDay()];
     const sdk = await FirebaseInit.ready();
     const user = sdk && sdk.auth.currentUser;
+    const uid = (profile && (profile.uid || profile.id)) || (user && user.uid) || 'local';
     const data = {
       dateKey, year, month, day, weekday, cells,
-      uid: user ? user.uid : 'local',
+      uid,
       userName: user ? (user.displayName || user.email || '') : '',
       cellsCount: Object.keys(cells).length
     };
-    Storage.saveRecord('page8', formId, { ...data });
     let cloudOk = false;
     if (sdk) {
       cloudOk = await Cloud.saveDailyForm(formId, { ...data, updatedAt: sdk.F.serverTimestamp() });
     }
+    Storage.saveRecord('page8', formId, { ...data });
     await populateForms();
     sel.value = formId;
-    setStatus(`تم حفظ الإستمارة ليوم ${day} / ${month} / ${year}${sdk ? (cloudOk ? ' ☁️' : ' 📴 تعذّر الحفظ السحابي — حُفظت محلياً') : ' 📴'}`);
+    setStatus(`تم حفظ الإستمارة ليوم ${day} / ${month} / ${year}${sdk ? (cloudOk ? ' ☁️' : ' ⚠️ تعذّر الحفظ السحابي — حُفظت محلياً فقط') : ' 📴'}`);
   }
 
   document.getElementById('saveOnlineBtn').addEventListener('click', saveFormOnline);

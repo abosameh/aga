@@ -110,17 +110,6 @@
   .ocr-editor.rtl-text { direction: rtl; text-align: right; }
   .ocr-editor:focus { outline: 2px solid var(--v-blue); background: #fff; }
 
-  /* ── KPI Strip ─────────────────────────────────────── */
-  .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 820px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-  .kpi-card {
-    background: #fff; border: 1px solid var(--v-border); border-radius: 10px;
-    padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
-    border-inline-start: 4px solid var(--v-blue);
-  }
-  .kpi-card .kpi-label { font-size: 11.5px; color: var(--v-muted); font-weight: 700; }
-  .kpi-card .kpi-val { font-size: 20px; font-weight: 800; color: var(--v-navy); }
-
   /* ── Form Toolbar ──────────────────────────────────── */
   .form-toolbar {
     max-width: 297mm; margin: 0 auto 10px auto;
@@ -178,6 +167,16 @@
   .daily-form td[contenteditable="true"]:focus { outline: 2px solid #0f766e; outline-offset: -2px; background-color: #f0fdfa; }
   .daily-form td.cell-filled { background-color: #f0fdf4; }
   .daily-form td.cell-uncertain { background-color: var(--v-warn-bg) !important; box-shadow: inset 0 0 0 2px var(--v-warn-bd); }
+  .daily-form table { min-width: 0; margin-bottom: 14px; }
+  .daily-form th, .daily-form td { border: 1.5px solid #445; padding: 4px 2px; font-size: 12.5px; height: 30px; }
+  .daily-form th { background: #dbe7f3; }
+  .daily-form td.grp, .daily-form th.grp { background: #cfe3c3; font-weight: 700; white-space: nowrap; }
+  .daily-form td.lbl { background: #dbe7f3; font-weight: 700; text-align: right; padding-right: 6px; }
+  .daily-form table:first-of-type thead th { white-space: nowrap; font-size: 11px; }
+  .daily-form table:first-of-type tbody tr:nth-child(3n) td { border-bottom: 3px solid #223; }
+  .daily-form .sub-tables { display: flex; gap: 14px; align-items: flex-start; }
+  .daily-form .sub-tables table { flex: 1; min-width: 0; margin-bottom: 0; }
+  .daily-form td[contenteditable="true"]:focus { outline: 2px solid #0d47a1; outline-offset: -2px; background: #fffbe6; }
 
   .cell-val { font-weight: 700; display: block; font-size: 10.5px; line-height: 1.15; color: #000; }
   .cell-word { font-size: 8px; color: #1e293b; display: block; line-height: 1.05; }
@@ -242,7 +241,7 @@
   /* ── Print ─────────────────────────────────────────── */
   @page { size: A4 landscape; margin: 6mm; }
   @media print {
-    .no-print, .topbar, .header-top, .vision-bar, .workbench, .kpi-strip, .form-toolbar, .footer, .offline-indicator, .modal-backdrop {
+    .no-print, .topbar, .header-top, .vision-bar, .workbench, .form-toolbar, .footer, .offline-indicator, .modal-backdrop {
       display: none !important;
     }
     body { background: #fff; padding: 0; }
@@ -300,11 +299,9 @@
     <div class="vision-actions">
       <input type="file" id="fileInput" accept="image/*" style="display:none;">
       <button type="button" class="btn" id="pickImageBtn">📁 اختر صورة</button>
-      <button type="button" class="btn" id="loadSampleBtn">📷 الصورة النموذجية</button>
       <button type="button" class="btn primary" id="runVisionBtn" disabled>✨ استخراج بـ Vision AI</button>
       <button type="button" class="btn" id="runTesseractBtn" disabled>🔤 OCR محلي (Tesseract)</button>
       <button type="button" class="btn" id="applyEditorBtn">📥 تعبئة من المحرر</button>
-      <button type="button" class="btn" id="loadDemoDataBtn">📋 بيانات النموذج (17/9/2026)</button>
       <button type="button" class="btn danger" id="clearAllBtn">🗑️ مسح الكل</button>
     </div>
     <div class="vision-meta">
@@ -368,21 +365,13 @@
     </section>
   </div>
 
-  <!-- Live Totals Summary Strip -->
-  <div class="kpi-strip no-print">
-    <div class="kpi-card"><span class="kpi-label">إجمالي وجبات المرضى</span><span class="kpi-val" id="kpiPatients">0</span></div>
-    <div class="kpi-card"><span class="kpi-label">إجمالي وجبات العاملين</span><span class="kpi-val" id="kpiWorkers">0</span></div>
-    <div class="kpi-card"><span class="kpi-label">الغسيل الكلوي</span><span class="kpi-val" id="kpiDialysis">0</span></div>
-    <div class="kpi-card"><span class="kpi-label">الفئات الأخرى</span><span class="kpi-val" id="kpiCategory">0</span></div>
-    <div class="kpi-card"><span class="kpi-label">مقنن اللبن</span><span class="kpi-val" id="kpiMilk">0</span></div>
-  </div>
-
   <!-- Form Toolbar -->
   <div class="form-toolbar no-print">
     <div class="hint">💡 <strong>ملاحظة:</strong> جميع خلايا الأرقام قابلة للتعديل مباشرة بالضغط عليها — الخلايا الصفراء تشير لقيم غير مؤكدة من نموذج الرؤية.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn" id="todayBtn">📅 تاريخ اليوم</button>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة الاستمارة (A4 أفقي)</button>
+      <button type="button" class="btn cloud" id="saveToDailyFormBtn">☁️ حفظ البيانات في الحركة اليومية</button>
       <button type="button" class="btn danger" id="clearFormBtn">🗑️ مسح الجداول</button>
       <a class="btn" href="page8.html">➡️ صفحة الحركة اليومية</a>
     </div>
@@ -418,49 +407,99 @@
       </div>
     </div>
 
-    <!-- Patients table -->
-    <div class="table-responsive">
-      <table id="tblPatients"></table>
-    </div>
+    <!-- Tables: same markup as page8.html (ids kept for OCR populate/KPI logic) -->
+    <!-- المرضى -->
+    <table id="tblPatients">
+      <thead>
+        <tr>
+          <th class="grp" rowspan="2" colspan="2" style="width:13%">الوجبات المنصرفة</th>
+          <th style="width:5%">اعتيادي</th><th style="width:6.5%">درن و عالى</th><th style="width:3.8%">صدر</th><th style="width:3.8%">ضغط</th>
+          <th style="width:4.5%">سكرى</th><th style="width:4.5%">كبدى</th><th style="width:7%">ت سكرى</th><th style="width:4.5%">كلوي</th><th style="width:4.5%">سوائل</th>
+          <th style="width:3.8%">رايل</th><th style="width:5%">رايل ت</th><th style="width:6.5%">سهل البلع</th><th style="width:8%">كلوي سكرى</th><th style="width:3.8%">حمي</th>
+          <th colspan="7" style="width:24%">الأطفال</th>
+        </tr>
+        <tr>
+          <th colspan="2"></th><th colspan="3"></th><th colspan="3"></th><th colspan="3"></th>
+          <th colspan="3"></th>
+          <th>شهور</th><th>١ : ٢</th><th>٢ : ٤</th><th>٤ : ٨</th><th>٨ : ١٢</th><th>مراهق</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="grp" rowspan="3">مجاني</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">التأمين</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">نفقة الدولة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
 
-    <!-- Workers table -->
-    <div class="section-title">بيان وجبات العاملين</div>
-    <div class="table-responsive">
-      <table id="tblWorkers"></table>
-    </div>
+    <!-- العاملين -->
+    <table id="tblWorkers">
+      <thead>
+        <tr>
+          <th class="grp" style="width:5%"></th>
+          <th style="width:5%"></th>
+          <th>أطباء</th><th>تمريض</th><th>عمال</th><th>معمل</th><th>بنك دم</th>
+          <th>كاتب استقبال</th><th>تخدير</th><th>ماكينة</th><th>طوارئ</th><th>صيدلي طوارئ</th>
+          <th>صيانة</th><th>فني اشعة</th><th>عمال غاز</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="grp" rowspan="3">الوجبة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
 
-    <!-- Bottom row -->
-    <div class="bottom-tables">
-      <div class="sub-table-wrap dialysis">
-        <div class="sub-header">الغسيل الكلوي</div>
-        <table id="tblDialysis"></table>
-      </div>
-      <div class="sub-table-wrap other-counts">
-        <div class="sub-header">فئات أخرى</div>
-        <table id="tblCategory"></table>
-      </div>
-      <div class="sub-table-wrap milk">
-        <div class="sub-header">مقنن اللبن</div>
-        <table id="tblMilk"></table>
-      </div>
+    <!-- جداول فرعية -->
+    <div class="sub-tables">
+      <table id="tblDialysis">
+        <thead>
+          <tr><th colspan="4">الغسيل الكلوي</th></tr>
+          <tr><th style="width:24%"></th><th>الشفت الأول</th><th>الشفت الثاني</th><th>الشفت الثالث</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="grp">نفقة دولة</td><td></td><td></td><td></td></tr>
+          <tr><td class="grp">تأمين صحي</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <!-- الفئة: last row removed -->
+      <table id="tblCategory">
+        <thead>
+          <tr><th class="grp" style="width:20%">الفئة</th><th>بلهارسيا</th><th>ناقلات</th><th>ملاريا</th><th>وحدات</th><th>أشعة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="grp">العدد</td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <!-- لبن تعقيم: last row removed -->
+      <table id="tblMilk">
+        <thead>
+          <tr><th colspan="4">لبن تعقيم</th></tr>
+          <tr><th>مغسلة</th><th>تعقيم</th><th>الأشعة</th><th>الإجمالي</th></tr>
+        </thead>
+        <tbody>
+          <tr><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- Footer -->
     <div class="sheet-footer">
       <div class="receiving-box">
         <strong>محضر استلام:</strong> تم استلام أصناف الأغذية الموردة لتجهيز الوجبات المطلوب إعدادها بمعرفة اللجنة.
-        <div class="notes-lines" id="receiptNotes" contenteditable="true">
-          * توقيع غرامة نقص العمالة عن العدد المطلوب ( ٤ ) جدول رقم ( ٩ ).<br>
-          * توقيع غرامة عدم الالتزام بالمواعيد المقررة لتقديم الوجبات جدول رقم ( ٦ ).
-        </div>
+        <div class="notes-lines" id="receiptNotes" contenteditable="true"></div>
       </div>
       <div class="signatures">
         <div class="sig-col">
           <div class="sig-title">اللجنة</div>
-          <div class="sig-names" id="committeeNames" contenteditable="true">
-            أسماء محمد عابدين<br>
-            هند محمد سليمان
-          </div>
+          <div class="sig-names" id="committeeNames" contenteditable="true"></div>
         </div>
         <div class="sig-col">
           <div class="sig-title">رئيس اللجنة</div>
@@ -561,8 +600,7 @@
     patients: {
       groups:  P.PATIENT_GROUPS  || ['مجاني', 'التأمين', 'نفقة الدولة'],
       meals:   P.PATIENT_MEALS   || ['فطار', 'غداء', 'عشاء'],
-      depts:   P.PATIENT_DEPTS   || ['اعتيادي', 'درن و عالى', 'صدر', 'ضغط', 'سكرى', 'كبدى', 'ت سكرى', 'كلوي', 'سوائل', 'رايل', 'رايل ت', 'سهل البلع', 'كلوي سكرى', 'حمي', 'شهور', '١ : ٢', '٢ : ٤', '٤ : ٨', '٨ : ١٢', 'مراهق', 'أخرى'],
-      totalKey: P.TOTAL_KEY      || 'العدد الإجمالي'
+      depts:   P.PATIENT_DEPTS   || ['اعتيادي', 'درن و عالى', 'صدر', 'ضغط', 'سكرى', 'كبدى', 'ت سكرى', 'كلوي', 'سوائل', 'رايل', 'رايل ت', 'سهل البلع', 'كلوي سكرى', 'حمي', 'شهور', '١ : ٢', '٢ : ٤', '٤ : ٨', '٨ : ١٢', 'مراهق', 'أخرى']
     },
     workers: {
       meals: P.WORKER_MEALS || ['فطار', 'غداء', 'عشاء'],
@@ -573,11 +611,11 @@
       shifts: P.DIALYSIS_SHIFTS || ['الشفت الأول', 'الشفت الثاني', 'الشفت الثالث']
     },
     category: {
-      rows:  P.CATEGORY_ROWS  || ['العدد', 'صف2'],
+      rows:  ['العدد'],
       depts: P.CATEGORY_DEPTS || ['بلهارسيا', 'ناقلات', 'ملاريا', 'وحدات', 'أشعة']
     },
     milk: {
-      rows: P.MILK_ROWS || ['صف1', 'صف2'],
+      rows: ['صف1'],
       cols: P.MILK_COLS || ['مغسلة', 'تعقيم', 'الأشعة', 'الإجمالي']
     }
   };
@@ -690,93 +728,14 @@
     td.classList.add('cell-filled');
   }
 
-  /* ══════════════════════════════════════════════════════════════
-     TABLE GENERATION (from FORM_SCHEMA)
-     ══════════════════════════════════════════════════════════════ */
-  function buildPatientsTable() {
-    const { groups, meals, depts, totalKey } = FORM_SCHEMA.patients;
-    const table = $('tblPatients');
-    // The first 14 depts are the "main" columns; the remaining 7 are under "الأطفال".
-    const mainCount = Math.min(14, depts.length);
-    const childDepts = depts.slice(mainCount);
-    const head = `
-      <thead>
-        <tr>
-          <th rowspan="2" colspan="2" style="width: 64px;">أنواع الوجبات المنصرفة</th>
-          ${depts.slice(0, mainCount).map(d => `<th rowspan="2">${escapeHtml(d)}</th>`).join('')}
-          ${childDepts.length ? `<th colspan="${childDepts.length}">الأطفال</th>` : ''}
-        </tr>
-        ${childDepts.length ? `<tr>${childDepts.map(d => `<th>${escapeHtml(d)}</th>`).join('')}</tr>` : ''}
-      </thead>`;
-    const bodyRows = [];
-    groups.forEach(g => {
-      meals.forEach((meal, mi) => {
-        const cat = mi === 0 ? `<td class="cat-cell" rowspan="${meals.length}">${escapeHtml(g)}</td>` : '';
-        const cells = depts.map(() => '<td contenteditable="true"></td>').join('');
-        bodyRows.push(`<tr>${cat}<td class="meal-cell">${escapeHtml(meal)}</td>${cells}</tr>`);
-      });
-    });
-    const totalCells = depts.map(() => '<td class="total-cell" contenteditable="true"></td>').join('');
-    bodyRows.push(`<tr class="total-row"><td colspan="2">${escapeHtml(totalKey)}</td>${totalCells}</tr>`);
-    table.innerHTML = head + `<tbody>${bodyRows.join('')}</tbody>`;
-  }
-
-  function buildWorkersTable() {
-    const { meals, depts } = FORM_SCHEMA.workers;
-    const table = $('tblWorkers');
-    const head = `
-      <thead>
-        <tr>
-          <th style="width: 55px;">الوجبة</th>
-          ${depts.map(d => `<th>${escapeHtml(d)}</th>`).join('')}
-        </tr>
-      </thead>`;
-    const rows = meals.map(meal => {
-      const cells = depts.map(() => '<td contenteditable="true"></td>').join('');
-      return `<tr><td class="meal-cell">${escapeHtml(meal)}</td>${cells}</tr>`;
-    });
-    table.innerHTML = head + `<tbody>${rows.join('')}</tbody>`;
-  }
-
-  function buildDialysisTable() {
-    const { rows, shifts } = FORM_SCHEMA.dialysis;
-    const table = $('tblDialysis');
-    const head = `<thead><tr><th>الفئة</th>${shifts.map(s => `<th>${escapeHtml(s)}</th>`).join('')}</tr></thead>`;
-    const body = rows.map(r => {
-      const cells = shifts.map(() => '<td contenteditable="true"></td>').join('');
-      return `<tr><td class="meal-cell" style="width: 28%;">${escapeHtml(r)}</td>${cells}</tr>`;
-    }).join('');
-    table.innerHTML = head + `<tbody>${body}</tbody>`;
-  }
-
-  function buildCategoryTable() {
-    const { rows, depts } = FORM_SCHEMA.category;
-    const table = $('tblCategory');
-    const head = `<thead><tr><th>الفئة</th>${depts.map(d => `<th>${escapeHtml(d)}</th>`).join('')}</tr></thead>`;
-    const body = rows.map(r => {
-      const cells = depts.map(() => '<td contenteditable="true"></td>').join('');
-      return `<tr><td class="meal-cell">${escapeHtml(r)}</td>${cells}</tr>`;
-    }).join('');
-    table.innerHTML = head + `<tbody>${body}</tbody>`;
-  }
-
-  function buildMilkTable() {
-    const { rows, cols } = FORM_SCHEMA.milk;
-    const table = $('tblMilk');
-    const head = `<thead><tr>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>`;
-    const body = rows.map(() => {
-      const cells = cols.map((_, ci) => `<td ${ci === cols.length - 1 ? 'class="total-cell" ' : ''}contenteditable="true"></td>`).join('');
-      return `<tr>${cells}</tr>`;
-    }).join('');
-    table.innerHTML = head + `<tbody>${body}</tbody>`;
-  }
-
+  /* Tables are static page8.html markup; make quantity cells editable. */
   function buildAllTables() {
-    buildPatientsTable();
-    buildWorkersTable();
-    buildDialysisTable();
-    buildCategoryTable();
-    buildMilkTable();
+    document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)').forEach(td => {
+      td.contentEditable = 'true';
+      td.spellcheck = false;
+    });
+    const milkTotal = $('tblMilk')?.querySelector('tbody tr')?.children[3];
+    if (milkTotal) milkTotal.classList.add('total-cell');
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -886,8 +845,7 @@ Return ONLY a valid JSON object (no markdown fences) matching this exact schema:
   "patients": {
     "مجاني": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } },
     "التأمين": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } },
-    "نفقة الدولة": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } },
-    "العدد الإجمالي": { ... }
+    "نفقة الدولة": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } }
   },
   "workers": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } },
   "dialysis": {
@@ -1033,14 +991,6 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
         });
       });
     });
-    if (raw?.patients?.[FORM_SCHEMA.patients.totalKey]) {
-      out.patients[FORM_SCHEMA.patients.totalKey] = {};
-      FORM_SCHEMA.patients.depts.forEach(d => {
-        const v = cleanNumericCell(raw.patients[FORM_SCHEMA.patients.totalKey][d]);
-        if (v !== '') out.patients[FORM_SCHEMA.patients.totalKey][d] = v;
-      });
-    }
-
     FORM_SCHEMA.workers.meals.forEach(m => {
       out.workers[m] = {};
       const src = raw?.workers?.[m] || {};
@@ -1162,12 +1112,6 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       rowOffset += FORM_SCHEMA.patients.meals.length;
     });
 
-    const totalData = data.patients[FORM_SCHEMA.patients.totalKey] || {};
-    FORM_SCHEMA.patients.depts.forEach((dept, di) => {
-      setCell('tblPatients', rowOffset, di, totalData[dept]);
-    });
-    if (!Object.keys(totalData).length) recalcPatientTotals();
-
     FORM_SCHEMA.workers.meals.forEach((meal, mi) => {
       const mealData = data.workers[meal] || {};
       FORM_SCHEMA.workers.depts.forEach((dept, di) => {
@@ -1207,27 +1151,8 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     }
 
     if (data.notes) $('receiptNotes').innerHTML = escapeHtml(data.notes).replace(/\n/g, '<br>');
-    if (data.committee) $('committeeNames').innerHTML = escapeHtml(data.committee).replace(/\n/g, '<br>');
 
-    updateKpis();
     renderEditor(data);
-  }
-
-  function recalcPatientTotals() {
-    const rows = Array.from($('tblPatients').querySelectorAll('tbody tr'));
-    const totalRow = rows.find(r => r.classList.contains('total-row'));
-    if (!totalRow) return;
-    const totalCells = totalRow.querySelectorAll('td[contenteditable="true"]');
-    const dataRows = rows.filter(r => !r.classList.contains('total-row') && !r.querySelector('.cat-cell'));
-    for (let col = 0; col < totalCells.length; col++) {
-      let sum = 0, hasAny = false;
-      for (const row of dataRows) {
-        const cell = row.querySelectorAll('td[contenteditable="true"]')[col];
-        const val = cell?.dataset.val || '';
-        if (val !== '') { hasAny = true; sum += toNum(val); }
-      }
-      renderFormCell(totalCells[col], hasAny ? String(sum) : '', false);
-    }
   }
 
   function recalcMilkTotals() {
@@ -1241,31 +1166,6 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       }
       renderFormCell(cells[3], hasAny ? String(sum) : '', false);
     });
-  }
-
-  function sumTable(tableId, excludeTotalRow = false) {
-    let total = 0;
-    Array.from($(tableId).querySelectorAll('tbody tr')).forEach(tr => {
-      if (excludeTotalRow && tr.classList.contains('total-row')) return;
-      tr.querySelectorAll('td[contenteditable="true"]').forEach(td => {
-        if (td.classList.contains('total-cell')) return;
-        total += toNum(td.dataset.val || '');
-      });
-    });
-    return total;
-  }
-
-  function updateKpis() {
-    $('kpiPatients').textContent = sumTable('tblPatients', true);
-    $('kpiWorkers').textContent = sumTable('tblWorkers');
-    $('kpiDialysis').textContent = sumTable('tblDialysis');
-    $('kpiCategory').textContent = sumTable('tblCategory');
-    let milkTotal = 0;
-    $('tblMilk').querySelectorAll('tbody tr').forEach(row => {
-      const cells = row.querySelectorAll('td[contenteditable="true"]');
-      milkTotal += toNum(cells[cells.length - 1]?.dataset.val || '');
-    });
-    $('kpiMilk').textContent = milkTotal;
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -1308,10 +1208,11 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       }
     } catch (_) {}
     if (!list.length) {
-      for (const cand of [{ file: '11.jpg', rotation: 90 }, { file: '2_rotated.jpg', rotation: 0 }, { file: '7.jpeg', rotation: 0 }]) {
+      for (const cand of [{ file: '2_rotated.jpg', rotation: 0 }, { file: '7.jpeg', rotation: 0 }]) {
         try { if ((await fetch('pics/' + cand.file, { method: 'HEAD' })).ok) list.push(cand); } catch (_) {}
       }
     }
+    list = list.filter(p => p.file !== '11.jpg');
     state.picsList = list;
     thumbs.replaceChildren();
     if (!list.length) {
@@ -1433,48 +1334,46 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     }
   }
 
-  function loadForm179Sample() {
-    // Canonical keys — must match FORM_SCHEMA exactly so serialization round-trips.
-    const sample = {
-      date: { weekday: 'الاثنين', day: '17', month: '9', year: '2026' },
-      patients: {
-        'مجاني': {
-          'فطار': { 'اعتيادي': '6', 'درن و عالى': '1', 'ضغط': '1', 'سكرى': '2', 'كلوي': '2', 'سوائل': '2', '١ : ٢': '1', '٢ : ٤': '2', 'مراهق': '2', 'أخرى': '1' },
-          'غداء': { 'اعتيادي': '5', 'درن و عالى': '1', 'ضغط': '1', 'سكرى': '2', 'كلوي': '2', 'سوائل': '2', '١ : ٢': '1', '٢ : ٤': '2', 'مراهق': '2', 'أخرى': '1' },
-          'عشاء': { 'اعتيادي': '3', 'درن و عالى': '1', 'ضغط': '1', 'سكرى': '2', 'مراهق': '1' }
-        },
-        'التأمين': {
-          'فطار': { 'اعتيادي': '3', 'كبدى': '1', 'كلوي': '1', 'سوائل': '2', 'رايل': '1', 'سهل البلع': '1', '٤ : ٨': '2', '٨ : ١٢': '1', 'مراهق': '1' },
-          'غداء': { 'اعتيادي': '3', 'كبدى': '1', 'كلوي': '1', 'سوائل': '2', 'رايل': '1', 'سهل البلع': '1', '٤ : ٨': '1', '٨ : ١٢': '1' },
-          'عشاء': { 'اعتيادي': '3', 'كبدى': '1', 'كلوي': '1', 'سوائل': '1', 'رايل': '1', 'سهل البلع': '1', 'شهور': '1', '١ : ٢': '1', '٢ : ٤': '1', '٤ : ٨': '2', '٨ : ١٢': '1' }
-        },
-        'نفقة الدولة': {
-          'فطار': { 'اعتيادي': '9', 'ضغط': '1', 'سكرى': '3', 'كلوي': '1', 'سوائل': '4', 'رايل': '2', 'سهل البلع': '2' },
-          'غداء': { 'اعتيادي': '8', 'ضغط': '1', 'سكرى': '3', 'كلوي': '1', 'سوائل': '4', 'رايل': '2', 'سهل البلع': '2' },
-          'عشاء': { 'اعتيادي': '8', 'ضغط': '2', 'سكرى': '4', 'كلوي': '1', 'سوائل': '3', 'رايل': '2', 'سهل البلع': '2' }
-        }
-      },
-      workers: {
-        'فطار': { 'عمال غاز': '1' },
-        'غداء': { 'أطباء': '39', 'تمريض': '42', 'عمال': '2', 'معمل': '2', 'بنك الدم': '2', 'كاتب استقبال': '1', 'تخدير': '2', 'طوارئ': '1', 'صيانة': '2', 'أشعة': '3', 'عمال غاز': '1' },
-        'عشاء': { 'أطباء': '31', 'تمريض': '42', 'عمال': '1', 'معمل': '1', 'بنك الدم': '1', 'كاتب استقبال': '1', 'تخدير': '1', 'ماكينة': '1', 'طوارئ': '1', 'صيانة': '1', 'أشعة': '2', 'عمال غاز': '1' }
-      },
-      dialysis: {
-        'نفقة دولة': { 'الشفت الأول': '21', 'الشفت الثاني': '20', 'الشفت الثالث': '10' },
-        'تأمين صحي': { 'الشفت الأول': '18', 'الشفت الثاني': '12', 'الشفت الثالث': '3' }
-      },
-      category: {
-        'العدد': { 'بلهارسيا': '12', 'ناقلات': '5', 'ملاريا': '7', 'وحدات': '18', 'أشعة': '11' }
-      },
-      milk: {
-        'صف1': { 'مغسلة': '1', 'تعقيم': '1', 'الأشعة': '5', 'الإجمالي': '7' }
-      },
-      notes: '* توقيع غرامة نقص العمالة عن العدد المطلوب ( ٤ ) جدول رقم ( ٩ ).\n* توقيع غرامة عدم الالتزام بالمواعيد المقررة لتقديم الوجبات جدول رقم ( ٦ ).',
-      committee: 'أسماء محمد عابدين\nهند محمد سليمان'
+  async function saveDataToDailyForm() {
+    const profile = await Auth.currentProfile();
+    if (!Auth.can(profile, 'page3', 'save') || !Auth.can(profile, 'page3', 'update')) {
+      setStatus('غير مسموح لك بحفظ الإستمارة', 'warn');
+      return;
+    }
+    const year = Number($('fdYear').value);
+    const month = Number($('fdMonth').value);
+    const day = Number($('fdDay').value);
+    if (!year || !month || !day) { setStatus('اختر التاريخ أولاً', 'warn'); return; }
+    const cells = {};
+    document.querySelectorAll('.daily-form tbody td[contenteditable="true"]').forEach((td, i) => {
+      const v = normalizeDigits(td.textContent || '').replace(/[^\d.\-]/g, '');
+      if (v) cells['c' + i] = v;
+    });
+    if (!Object.keys(cells).length) { setStatus('لا توجد بيانات في الجداول للحفظ', 'warn'); return; }
+    const pad = n => String(n).padStart(2, '0');
+    const dateKey = `${year}-${pad(month)}-${pad(day)}`;
+    const formId = 'page8_' + dateKey;
+    const weekday = WEEKDAYS[new Date(year, month - 1, day).getDay()];
+    const sdk = await FirebaseInit.ready();
+    const user = sdk && sdk.auth.currentUser;
+    const data = {
+      dateKey, year, month, day, weekday, cells,
+      uid: (profile && (profile.uid || profile.id)) || (user && user.uid) || 'local',
+      userName: (profile && profile.name) || (user ? (user.displayName || user.email || '') : ''),
+      cellsCount: Object.keys(cells).length
     };
-    populateTables(normalizeStructuredData(sample));
-    setStatus('تم تحميل وتنظيم بيانات استمارة 17/9/2026', 'ok');
+    let cloudOk = false;
+    if (sdk) {
+      cloudOk = await Cloud.saveDailyForm(formId, { ...data, updatedAt: sdk.F.serverTimestamp() });
+    }
+    Storage.saveRecord('page8', formId, { ...data });
+    setStatus(sdk
+      ? (cloudOk
+        ? `✅ تم حفظ البيانات في إستمارة الحركة اليومية ليوم ${day} / ${month} / ${year} — افتح صفحة الحركة اليومية واختر هذا التاريخ من القائمة`
+        : '⚠️ تعذّر الحفظ السحابي — حُفظت محلياً فقط في إستمارة الحركة اليومية')
+      : `✅ تم حفظ البيانات محلياً في إستمارة الحركة اليومية ليوم ${day} / ${month} / ${year}`, cloudOk || !sdk ? 'ok' : 'warn');
   }
+
 
   function clearFormOnly() {
     resetAllCells();
@@ -1482,7 +1381,6 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('fdYear').value = String(now.getFullYear()); $('fdYear').dispatchEvent(new Event('change'));
     $('fdMonth').value = String(now.getMonth() + 1); $('fdMonth').dispatchEvent(new Event('change'));
     $('fdDay').value = String(now.getDate()); $('fdDay').dispatchEvent(new Event('change'));
-    updateKpis();
     setStatus('تم مسح الجداول');
   }
 
@@ -1586,9 +1484,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
         td.classList.remove('cell-uncertain');
         td.removeAttribute('title');
         renderFormCell(td, cleaned, !td.classList.contains('total-cell'));
-        if (td.closest('#tblPatients') && !td.classList.contains('total-cell')) recalcPatientTotals();
         if (td.closest('#tblMilk') && !td.classList.contains('total-cell')) recalcMilkTotals();
-        updateKpis();
       });
     });
   }
@@ -1669,15 +1565,6 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       if (item) setImageBlob(item.getAsFile());
     });
 
-    $('loadSampleBtn').addEventListener('click', async () => {
-      setStatus('جاري تحميل الصورة النموذجية من pics/...');
-      try {
-        await loadPic(state.picsList[0]?.file || '11.jpg', state.picsList[0]?.rotation ?? 90);
-      } catch (e) {
-        setStatus('فشل التحميل: ' + e.message, 'err');
-      }
-    });
-
     $('prevPicBtn').addEventListener('click', () => {
       const p = state.picsList[state.picIndex - 1];
       if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'err'));
@@ -1699,7 +1586,6 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('runTesseractBtn').addEventListener('click', runTesseract);
     $('todayBtn').addEventListener('click', clearFormOnly);
     $('applyEditorBtn').addEventListener('click', applyFromEditor);
-    $('loadDemoDataBtn').addEventListener('click', loadForm179Sample);
     $('clearAllBtn').addEventListener('click', clearAll);
     $('clearFormBtn').addEventListener('click', () => {
       if (confirm('هل تريد مسح جميع قيم الجداول؟')) clearFormOnly();
@@ -1708,6 +1594,8 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       if (window.electronAPI?.print) window.electronAPI.print({ silent: false, printBackground: true });
       else window.print();
     });
+
+    $('saveToDailyFormBtn').addEventListener('click', saveDataToDailyForm);
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
