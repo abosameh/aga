@@ -21,11 +21,16 @@
     --v-sky: #e8f0fe;
     --v-border: #cbd5e1;
     --v-muted: #64748b;
+    --v-ok: #15803d;
+    --v-warn: #b45309;
+    --v-err: #b91c1c;
     --v-warn-bg: #fff8e1;
     --v-warn-bd: #f59e0b;
   }
+  * { box-sizing: border-box; }
+  body { background: #f1f5f9; }
 
-  /* Vision Workbench */
+  /* ── Vision Workbench ─────────────────────────────── */
   .vision-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     background: #fff; border: 1px solid var(--v-border); border-radius: 12px;
@@ -37,12 +42,11 @@
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
     border-radius: 999px; font-size: 12px; font-weight: 700;
     background: var(--v-sky); color: var(--v-navy); border: 1px solid #bfdbfe;
+    max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .provider-pill.missing { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .provider-pill.missing { background: #fef2f2; color: var(--v-err); border-color: #fecaca; }
 
-  .workbench {
-    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-bottom: 14px;
-  }
+  .workbench { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-bottom: 14px; }
   @media (max-width: 960px) { .workbench { grid-template-columns: 1fr; } }
 
   .panel {
@@ -106,10 +110,8 @@
   .ocr-editor.rtl-text { direction: rtl; text-align: right; }
   .ocr-editor:focus { outline: 2px solid var(--v-blue); background: #fff; }
 
-  /* KPI Summary Strip */
-  .kpi-strip {
-    display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px;
-  }
+  /* ── KPI Strip ─────────────────────────────────────── */
+  .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
   @media (max-width: 820px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
   .kpi-card {
     background: #fff; border: 1px solid var(--v-border); border-radius: 10px;
@@ -119,7 +121,7 @@
   .kpi-card .kpi-label { font-size: 11.5px; color: var(--v-muted); font-weight: 700; }
   .kpi-card .kpi-val { font-size: 20px; font-weight: 800; color: var(--v-navy); }
 
-  /* Form Toolbar */
+  /* ── Form Toolbar ──────────────────────────────────── */
   .form-toolbar {
     max-width: 297mm; margin: 0 auto 10px auto;
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -128,15 +130,13 @@
   }
   .form-toolbar .hint { font-size: 12px; color: #334155; margin: 0; text-align: right; }
 
-  /* A4 Landscape Sheet Container (matching code.html) */
+  /* ── A4 Landscape Sheet ────────────────────────────── */
   .daily-form.sheet {
     width: 100%; max-width: 297mm; min-height: 200mm; margin: 0 auto;
-    background: #ffffff; padding: 8mm 10mm; color: #000;
-    border: 1px solid #94a3b8; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); border-radius: 4px;
+    background: #fff; padding: 8mm 10mm; color: #000;
+    border: 1px solid #94a3b8; box-shadow: 0 4px 14px rgba(0,0,0,0.08); border-radius: 4px;
     font-size: 11px; line-height: 1.3;
   }
-
-  /* Sheet Header */
   .sheet-header {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 6px;
@@ -159,11 +159,8 @@
     text-align: center; font-size: 9px; font-weight: 700; padding: 4px; background-color: #f8fafc;
   }
 
-  /* Table Styles (matching code.html) */
   .table-responsive { width: 100%; overflow-x: auto; }
-  .daily-form table {
-    width: 100%; border-collapse: collapse; margin-bottom: 8px; table-layout: fixed; min-width: 860px;
-  }
+  .daily-form table { width: 100%; border-collapse: collapse; margin-bottom: 8px; table-layout: fixed; min-width: 860px; }
   .daily-form .sub-table-wrap table { min-width: 0; margin-bottom: 0; height: 100%; }
   .daily-form th, .daily-form td {
     border: 1px solid #000; padding: 3px 2px; text-align: center;
@@ -176,10 +173,7 @@
     writing-mode: vertical-rl; transform: rotate(180deg); padding: 4px 2px; width: 24px;
   }
   .daily-form .meal-cell { background-color: #f8fafc; font-weight: 700; width: 38px; }
-  .daily-form .total-row td, .daily-form .total-row th {
-    background-color: #e2e8f0 !important; font-weight: 700; height: 25px;
-  }
-
+  .daily-form .total-row td, .daily-form .total-row th { background-color: #e2e8f0 !important; font-weight: 700; height: 25px; }
   .daily-form td[contenteditable="true"] { cursor: text; }
   .daily-form td[contenteditable="true"]:focus { outline: 2px solid #0f766e; outline-offset: -2px; background-color: #f0fdfa; }
   .daily-form td.cell-filled { background-color: #f0fdf4; }
@@ -195,11 +189,7 @@
     padding: 2px 8px; display: inline-block;
   }
 
-  /* Bottom Row: 3 Side-by-Side Tables */
-  .bottom-tables {
-    display: flex; justify-content: space-between; gap: 12px;
-    margin-top: 8px; margin-bottom: 10px; align-items: stretch;
-  }
+  .bottom-tables { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; margin-bottom: 10px; align-items: stretch; }
   .sub-table-wrap { display: flex; flex-direction: column; }
   .sub-table-wrap.dialysis { width: 38%; }
   .sub-table-wrap.other-counts { width: 38%; }
@@ -208,12 +198,8 @@
     .bottom-tables { flex-direction: column; }
     .sub-table-wrap.dialysis, .sub-table-wrap.other-counts, .sub-table-wrap.milk { width: 100%; }
   }
-  .sub-header {
-    background-color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 3px;
-    text-align: center; border: 1px solid #000; border-bottom: none;
-  }
+  .sub-header { background-color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 3px; text-align: center; border: 1px solid #000; border-bottom: none; }
 
-  /* Form Footer & Signatures */
   .sheet-footer { margin-top: 8px; font-size: 10.5px; }
   .receiving-box { border-top: 1.5px solid #000; padding-top: 5px; margin-bottom: 8px; line-height: 1.6; }
   .receiving-box strong { font-size: 11px; }
@@ -228,20 +214,14 @@
     font-size: 9px; color: #475569; font-weight: 600;
   }
 
-  /* Settings Modal */
+  /* ── Modal ─────────────────────────────────────────── */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 3000;
     display: none; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
-  .modal-card {
-    background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden;
-  }
-  .modal-head {
-    padding: 14px 18px; background: var(--v-navy); color: #fff;
-    display: flex; justify-content: space-between; align-items: center;
-  }
+  .modal-card { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden; }
+  .modal-head { padding: 14px 18px; background: var(--v-navy); color: #fff; display: flex; justify-content: space-between; align-items: center; }
   .modal-head h3 { margin: 0; font-size: 15px; }
   .modal-head button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
   .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -251,12 +231,15 @@
     font-family: inherit; font-size: 13px;
   }
   .field small { display: block; color: var(--v-muted); font-size: 11px; margin-top: 3px; }
-  .modal-foot {
-    padding: 12px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0;
-    display: flex; justify-content: flex-end; gap: 8px;
-  }
+  .modal-foot { padding: 12px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
 
-  /* Print Specific Styles (matching code.html) */
+  /* ── Status ────────────────────────────────────────── */
+  .status { font-size: 12px; font-weight: 700; }
+  .status-ok { color: var(--v-ok); }
+  .status-warn { color: var(--v-warn); }
+  .status-err { color: var(--v-err); }
+
+  /* ── Print ─────────────────────────────────────────── */
   @page { size: A4 landscape; margin: 6mm; }
   @media print {
     .no-print, .topbar, .header-top, .vision-bar, .workbench, .kpi-strip, .form-toolbar, .footer, .offline-indicator, .modal-backdrop {
@@ -313,7 +296,7 @@
   </div>
 
   <!-- Vision Action Bar -->
-  <div class="vision-bar">
+  <div class="vision-bar no-print">
     <div class="vision-actions">
       <input type="file" id="fileInput" accept="image/*" style="display:none;">
       <button type="button" class="btn" id="pickImageBtn">📁 اختر صورة</button>
@@ -332,7 +315,7 @@
   </div>
 
   <!-- Two-Column Vision Workbench -->
-  <div class="workbench">
+  <div class="workbench no-print">
     <section class="panel">
       <div class="panel-head">
         <h3>🖼️ صورة الإستمارة</h3>
@@ -386,27 +369,12 @@
   </div>
 
   <!-- Live Totals Summary Strip -->
-  <div class="kpi-strip">
-    <div class="kpi-card">
-      <span class="kpi-label">إجمالي وجبات المرضى</span>
-      <span class="kpi-val" id="kpiPatients">0</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">إجمالي وجبات العاملين</span>
-      <span class="kpi-val" id="kpiWorkers">0</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">الغسيل الكلوي</span>
-      <span class="kpi-val" id="kpiDialysis">0</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">الفئات الأخرى</span>
-      <span class="kpi-val" id="kpiCategory">0</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">مقنن اللبن</span>
-      <span class="kpi-val" id="kpiMilk">0</span>
-    </div>
+  <div class="kpi-strip no-print">
+    <div class="kpi-card"><span class="kpi-label">إجمالي وجبات المرضى</span><span class="kpi-val" id="kpiPatients">0</span></div>
+    <div class="kpi-card"><span class="kpi-label">إجمالي وجبات العاملين</span><span class="kpi-val" id="kpiWorkers">0</span></div>
+    <div class="kpi-card"><span class="kpi-label">الغسيل الكلوي</span><span class="kpi-val" id="kpiDialysis">0</span></div>
+    <div class="kpi-card"><span class="kpi-label">الفئات الأخرى</span><span class="kpi-val" id="kpiCategory">0</span></div>
+    <div class="kpi-card"><span class="kpi-label">مقنن اللبن</span><span class="kpi-val" id="kpiMilk">0</span></div>
   </div>
 
   <!-- Form Toolbar -->
@@ -420,10 +388,9 @@
     </div>
   </div>
 
-  <!-- Main Form Sheet (code.html style) -->
-  <div class="daily-form sheet">
+  <!-- Main Form Sheet (generated from FORM_SCHEMA) -->
+  <div class="daily-form sheet" id="formSheet">
 
-    <!-- 1. Sheet Header -->
     <div class="sheet-header">
       <div class="sheet-header-right">
         مديرية الصحة والسكان<br>
@@ -451,208 +418,34 @@
       </div>
     </div>
 
-    <!-- 2. Main Top Table: المرضى -->
+    <!-- Patients table -->
     <div class="table-responsive">
-      <table id="tblPatients">
-        <thead>
-          <tr>
-            <th rowspan="2" colspan="2" style="width: 64px;">أنواع الوجبات المنصرفة</th>
-            <th rowspan="2">اعتيادي</th>
-            <th rowspan="2">درن وعالي</th>
-            <th rowspan="2">صدر</th>
-            <th rowspan="2">ضغط</th>
-            <th rowspan="2">سكري</th>
-            <th rowspan="2">كبدي</th>
-            <th rowspan="2">تليف سكري</th>
-            <th rowspan="2">كلوي</th>
-            <th rowspan="2">سوائل</th>
-            <th rowspan="2">رايل</th>
-            <th rowspan="2">رايل ت</th>
-            <th rowspan="2">سهل البلع</th>
-            <th rowspan="2">كلوي سكري</th>
-            <th rowspan="2">حمى</th>
-            <th colspan="7">الأطفال</th>
-          </tr>
-          <tr>
-            <th>شهور</th>
-            <th>1 - 2</th>
-            <th>2 - 4</th>
-            <th>4 - 8</th>
-            <th>8 - 12</th>
-            <th>مراهق</th>
-            <th>أخرى</th>
-          </tr>
-        </thead>
-        <tbody>
-          <!-- مجاني -->
-          <tr>
-            <td class="cat-cell" rowspan="3">مجاني</td>
-            <td class="meal-cell">إفطار</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">غداء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">عشاء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <!-- التأمين الصحي -->
-          <tr>
-            <td class="cat-cell" rowspan="3">التأمين الصحي</td>
-            <td class="meal-cell">إفطار</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">غداء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">عشاء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <!-- نفقة الدولة -->
-          <tr>
-            <td class="cat-cell" rowspan="3">نفقة الدولة</td>
-            <td class="meal-cell">إفطار</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">غداء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">عشاء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <!-- Total Row -->
-          <tr class="total-row">
-            <td colspan="2">العدد الإجمالي</td>
-            <td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
-          </tr>
-        </tbody>
-      </table>
+      <table id="tblPatients"></table>
     </div>
 
-    <!-- 3. Middle Table: العاملين -->
+    <!-- Workers table -->
     <div class="section-title">بيان وجبات العاملين</div>
     <div class="table-responsive">
-      <table id="tblWorkers">
-        <thead>
-          <tr>
-            <th style="width: 55px;">الوجبة</th>
-            <th>أطباء</th>
-            <th>تمريض</th>
-            <th>عمال</th>
-            <th>معمل</th>
-            <th>بنك الدم</th>
-            <th>كاتب استقبال</th>
-            <th>تخدير</th>
-            <th>ماكينة</th>
-            <th>طوارئ</th>
-            <th>صيدلي طوارئ</th>
-            <th>صيانة</th>
-            <th>أشعة</th>
-            <th>عمال الغاز</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="meal-cell">إفطار</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">غداء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-          <tr>
-            <td class="meal-cell">عشاء</td>
-            <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-          </tr>
-        </tbody>
-      </table>
+      <table id="tblWorkers"></table>
     </div>
 
-    <!-- 4. Bottom Row: 3 Side-by-Side Compact Tables -->
+    <!-- Bottom row -->
     <div class="bottom-tables">
-      <!-- Right: الغسيل الكلوي -->
       <div class="sub-table-wrap dialysis">
         <div class="sub-header">الغسيل الكلوي</div>
-        <table id="tblDialysis">
-          <thead>
-            <tr>
-              <th>الفئة</th>
-              <th>الشفت الأول</th>
-              <th>الشفت الثاني</th>
-              <th>الشفت الثالث</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="meal-cell" style="width: 28%;">نفقة دولة</td>
-              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-            </tr>
-            <tr>
-              <td class="meal-cell" style="width: 28%;">تأمين صحي</td>
-              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-            </tr>
-          </tbody>
-        </table>
+        <table id="tblDialysis"></table>
       </div>
-
-      <!-- Middle: فئات أخرى -->
       <div class="sub-table-wrap other-counts">
         <div class="sub-header">فئات أخرى</div>
-        <table id="tblCategory">
-          <thead>
-            <tr>
-              <th>الفئة</th>
-              <th>بلهارسيا</th>
-              <th>ناقلات</th>
-              <th>ملاريا</th>
-              <th>الوحدات</th>
-              <th>أشعة</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="meal-cell">العدد</td>
-              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-            </tr>
-            <tr>
-              <td class="meal-cell">صف2</td>
-              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>
-            </tr>
-          </tbody>
-        </table>
+        <table id="tblCategory"></table>
       </div>
-
-      <!-- Left: مقنن اللبن -->
       <div class="sub-table-wrap milk">
         <div class="sub-header">مقنن اللبن</div>
-        <table id="tblMilk">
-          <thead>
-            <tr>
-              <th>المغسلة</th>
-              <th>التعقيم</th>
-              <th>الأشعة</th>
-              <th>الإجمالي</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
-            </tr>
-            <tr>
-              <td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td class="total-cell" contenteditable="true"></td>
-            </tr>
-          </tbody>
-        </table>
+        <table id="tblMilk"></table>
       </div>
     </div>
 
-    <!-- 5. Form Footer: محضر استلام والتوقيعات -->
+    <!-- Footer -->
     <div class="sheet-footer">
       <div class="receiving-box">
         <strong>محضر استلام:</strong> تم استلام أصناف الأغذية الموردة لتجهيز الوجبات المطلوب إعدادها بمعرفة اللجنة.
@@ -661,7 +454,6 @@
           * توقيع غرامة عدم الالتزام بالمواعيد المقررة لتقديم الوجبات جدول رقم ( ٦ ).
         </div>
       </div>
-
       <div class="signatures">
         <div class="sig-col">
           <div class="sig-title">اللجنة</div>
@@ -709,8 +501,8 @@
       <div class="field">
         <label for="cfgProvider">المزوّد (Provider)</label>
         <select id="cfgProvider">
-          <option value="gemini">Google Gemini Vision (generativelanguage.googleapis.com)</option>
           <option value="nvidia">NVIDIA NIM Vision (integrate.api.nvidia.com) — يحتاج Proxy من GitHub Pages</option>
+          <option value="gemini">Google Gemini Vision (generativelanguage.googleapis.com)</option>
           <option value="openai">OpenAI Compatible (OpenAI / OpenRouter / Ollama / LM Studio)</option>
         </select>
       </div>
@@ -726,12 +518,12 @@
       </div>
       <div class="field">
         <label for="cfgModel">اسم النموذج (Model)</label>
-        <input type="text" id="cfgModel" dir="ltr" placeholder="gemini-2.5-flash">
-        <small id="modelHint">نماذج مقترحة: gemini-2.5-flash أو gemini-2.5-pro</small>
+        <input type="text" id="cfgModel" dir="ltr" placeholder="nvidia/nemotron-3.5-super-vl-120b-a12b">
+        <small id="modelHint">نماذج مقترحة: nvidia/nemotron-3.5-super-vl-120b-a12b أو google/gemma-3-12b-it</small>
       </div>
       <div class="field">
         <label for="cfgApiKey">مفتاح الـ API (API Key)</label>
-        <input type="password" id="cfgApiKey" dir="ltr" autocomplete="off" placeholder="AIza... أو sk-...">
+        <input type="password" id="cfgApiKey" dir="ltr" autocomplete="off" placeholder="nvapi-... أو AIza... أو sk-...">
         <small>يُحفظ محلياً في متصفحك فقط ولا يُرسل لأي طرف آخر سوى مزود النموذج.</small>
       </div>
     </div>
@@ -757,6 +549,50 @@
 (() => {
   'use strict';
 
+  /* ══════════════════════════════════════════════════════════════
+     BRIDGE TO js/ocr-parser.js
+     The parser is the single source of truth for group/meal/dept
+     names. FORM_SCHEMA is derived from its exports so the DOM and
+     the parser can never drift apart.
+     ══════════════════════════════════════════════════════════════ */
+  const P = window.OCR || {};
+
+  const FORM_SCHEMA = {
+    patients: {
+      groups:  P.PATIENT_GROUPS  || ['مجاني', 'التأمين', 'نفقة الدولة'],
+      meals:   P.PATIENT_MEALS   || ['فطار', 'غداء', 'عشاء'],
+      depts:   P.PATIENT_DEPTS   || ['اعتيادي', 'درن و عالى', 'صدر', 'ضغط', 'سكرى', 'كبدى', 'ت سكرى', 'كلوي', 'سوائل', 'رايل', 'رايل ت', 'سهل البلع', 'كلوي سكرى', 'حمي', 'شهور', '١ : ٢', '٢ : ٤', '٤ : ٨', '٨ : ١٢', 'مراهق', 'أخرى'],
+      totalKey: P.TOTAL_KEY      || 'العدد الإجمالي'
+    },
+    workers: {
+      meals: P.WORKER_MEALS || ['فطار', 'غداء', 'عشاء'],
+      depts: P.WORKER_DEPTS || ['أطباء', 'تمريض', 'عمال', 'معمل', 'بنك الدم', 'كاتب استقبال', 'تخدير', 'ماكينة', 'طوارئ', 'صيدلي طوارئ', 'صيانة', 'أشعة', 'عمال غاز']
+    },
+    dialysis: {
+      rows:   P.DIALYSIS_ROWS   || ['نفقة دولة', 'تأمين صحي'],
+      shifts: P.DIALYSIS_SHIFTS || ['الشفت الأول', 'الشفت الثاني', 'الشفت الثالث']
+    },
+    category: {
+      rows:  P.CATEGORY_ROWS  || ['العدد', 'صف2'],
+      depts: P.CATEGORY_DEPTS || ['بلهارسيا', 'ناقلات', 'ملاريا', 'وحدات', 'أشعة']
+    },
+    milk: {
+      rows: P.MILK_ROWS || ['صف1', 'صف2'],
+      cols: P.MILK_COLS || ['مغسلة', 'تعقيم', 'الأشعة', 'الإجمالي']
+    }
+  };
+
+  /* Parser API with safe fallbacks */
+  const ocrNormalizeDigits = P.normalizeDigits || (s => String(s ?? '')
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)));
+  const ocrParse = P.parse || (() => ({}));
+  const ocrSerialize = P.serializeData || (d => JSON.stringify(d, null, 2));
+  const ocrFormat = P.formatRecognizedResult || ((d, raw) => raw || '');
+
+  /* ══════════════════════════════════════════════════════════════
+     CONSTANTS & STATE
+     ══════════════════════════════════════════════════════════════ */
   const VISION_CFG_KEY = 'aga_vision_cfg';
   const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
   const NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
@@ -767,17 +603,26 @@
     proxy: 'https://ahahospital.abosameheltholth.workers.dev/?url=',
     apiKey: ''
   };
+  const PROVIDER_DEFAULTS = {
+    nvidia: { endpoint: NVIDIA_ENDPOINT, model: NVIDIA_MODEL },
+    gemini: { endpoint: NVIDIA_ENDPOINT, model: 'gemini-2.5-flash' },
+    openai: { endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }
+  };
+  const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-  let currentBlob = null;
-  let previewUrl = '';
-  let rotationDeg = 0;
-  let zoomed = false;
-  let editorMode = 'json';
-  let lastData = null;
-  let currentPicName = '';
-  let picsList = [];
-  let picIndex = -1;
-  let tesseractWorker = null;
+  const state = {
+    currentBlob: null,
+    previewUrl: '',
+    rotationDeg: 0,
+    zoomed: false,
+    editorMode: 'json',
+    lastData: null,
+    currentPicName: '',
+    picsList: [],
+    picIndex: -1,
+    tesseractWorker: null,
+    busy: false
+  };
 
   const $ = id => document.getElementById(id);
   const statusEl = $('status');
@@ -787,19 +632,29 @@
   const noImageMsg = $('noImageMsg');
   const dropzone = $('dropzone');
 
+  /* ══════════════════════════════════════════════════════════════
+     SMALL UTILITIES
+     ══════════════════════════════════════════════════════════════ */
+  const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toNum = v => { const n = parseFloat(ocrNormalizeDigits(v).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : 0; };
+  const normalizeDigits = s => ocrNormalizeDigits(s);
+  const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
+
   function setStatus(msg, kind = '') {
     statusEl.textContent = msg;
-    statusEl.className = 'status' + (kind === 'ok' ? ' status-ok' : kind === 'warn' ? ' status-warn' : '');
+    statusEl.className = 'status' + (kind === 'ok' ? ' status-ok' : kind === 'warn' ? ' status-warn' : kind === 'err' ? ' status-err' : '');
   }
-
   function setBusy(busy) {
+    state.busy = busy;
     progressBar.style.display = busy ? 'block' : 'none';
     progressBar.classList.toggle('indeterminate', busy);
-    $('runVisionBtn').disabled = busy || !currentBlob;
-    $('runTesseractBtn').disabled = busy || !currentBlob;
+    $('runVisionBtn').disabled = busy || !state.currentBlob;
+    $('runTesseractBtn').disabled = busy || !state.currentBlob;
   }
 
-  /* ---------------- Arabic Number Words (matching code.html dual-cell style) ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     ARABIC NUMBER WORDS (dual-cell style)
+     ══════════════════════════════════════════════════════════════ */
   const AR_ONES = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة',
     'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
   const AR_TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
@@ -835,35 +690,121 @@
     td.classList.add('cell-filled');
   }
 
-  /* ---------------- Vision Config ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     TABLE GENERATION (from FORM_SCHEMA)
+     ══════════════════════════════════════════════════════════════ */
+  function buildPatientsTable() {
+    const { groups, meals, depts, totalKey } = FORM_SCHEMA.patients;
+    const table = $('tblPatients');
+    // The first 14 depts are the "main" columns; the remaining 7 are under "الأطفال".
+    const mainCount = Math.min(14, depts.length);
+    const childDepts = depts.slice(mainCount);
+    const head = `
+      <thead>
+        <tr>
+          <th rowspan="2" colspan="2" style="width: 64px;">أنواع الوجبات المنصرفة</th>
+          ${depts.slice(0, mainCount).map(d => `<th rowspan="2">${escapeHtml(d)}</th>`).join('')}
+          ${childDepts.length ? `<th colspan="${childDepts.length}">الأطفال</th>` : ''}
+        </tr>
+        ${childDepts.length ? `<tr>${childDepts.map(d => `<th>${escapeHtml(d)}</th>`).join('')}</tr>` : ''}
+      </thead>`;
+    const bodyRows = [];
+    groups.forEach(g => {
+      meals.forEach((meal, mi) => {
+        const cat = mi === 0 ? `<td class="cat-cell" rowspan="${meals.length}">${escapeHtml(g)}</td>` : '';
+        const cells = depts.map(() => '<td contenteditable="true"></td>').join('');
+        bodyRows.push(`<tr>${cat}<td class="meal-cell">${escapeHtml(meal)}</td>${cells}</tr>`);
+      });
+    });
+    const totalCells = depts.map(() => '<td class="total-cell" contenteditable="true"></td>').join('');
+    bodyRows.push(`<tr class="total-row"><td colspan="2">${escapeHtml(totalKey)}</td>${totalCells}</tr>`);
+    table.innerHTML = head + `<tbody>${bodyRows.join('')}</tbody>`;
+  }
+
+  function buildWorkersTable() {
+    const { meals, depts } = FORM_SCHEMA.workers;
+    const table = $('tblWorkers');
+    const head = `
+      <thead>
+        <tr>
+          <th style="width: 55px;">الوجبة</th>
+          ${depts.map(d => `<th>${escapeHtml(d)}</th>`).join('')}
+        </tr>
+      </thead>`;
+    const rows = meals.map(meal => {
+      const cells = depts.map(() => '<td contenteditable="true"></td>').join('');
+      return `<tr><td class="meal-cell">${escapeHtml(meal)}</td>${cells}</tr>`;
+    });
+    table.innerHTML = head + `<tbody>${rows.join('')}</tbody>`;
+  }
+
+  function buildDialysisTable() {
+    const { rows, shifts } = FORM_SCHEMA.dialysis;
+    const table = $('tblDialysis');
+    const head = `<thead><tr><th>الفئة</th>${shifts.map(s => `<th>${escapeHtml(s)}</th>`).join('')}</tr></thead>`;
+    const body = rows.map(r => {
+      const cells = shifts.map(() => '<td contenteditable="true"></td>').join('');
+      return `<tr><td class="meal-cell" style="width: 28%;">${escapeHtml(r)}</td>${cells}</tr>`;
+    }).join('');
+    table.innerHTML = head + `<tbody>${body}</tbody>`;
+  }
+
+  function buildCategoryTable() {
+    const { rows, depts } = FORM_SCHEMA.category;
+    const table = $('tblCategory');
+    const head = `<thead><tr><th>الفئة</th>${depts.map(d => `<th>${escapeHtml(d)}</th>`).join('')}</tr></thead>`;
+    const body = rows.map(r => {
+      const cells = depts.map(() => '<td contenteditable="true"></td>').join('');
+      return `<tr><td class="meal-cell">${escapeHtml(r)}</td>${cells}</tr>`;
+    }).join('');
+    table.innerHTML = head + `<tbody>${body}</tbody>`;
+  }
+
+  function buildMilkTable() {
+    const { rows, cols } = FORM_SCHEMA.milk;
+    const table = $('tblMilk');
+    const head = `<thead><tr>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>`;
+    const body = rows.map(() => {
+      const cells = cols.map((_, ci) => `<td ${ci === cols.length - 1 ? 'class="total-cell" ' : ''}contenteditable="true"></td>`).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+    table.innerHTML = head + `<tbody>${body}</tbody>`;
+  }
+
+  function buildAllTables() {
+    buildPatientsTable();
+    buildWorkersTable();
+    buildDialysisTable();
+    buildCategoryTable();
+    buildMilkTable();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     VISION CONFIG
+     ══════════════════════════════════════════════════════════════ */
   function loadCfg() {
     try {
       const saved = JSON.parse(localStorage.getItem(VISION_CFG_KEY) || '{}');
       return { ...DEFAULT_CFG, ...saved };
-    } catch (_) {
-      return { ...DEFAULT_CFG };
-    }
+    } catch (_) { return { ...DEFAULT_CFG }; }
   }
-
   function saveCfg(cfg) {
     try { localStorage.setItem(VISION_CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
     refreshProviderPill();
   }
-
   function isLocalEndpoint(url) {
     return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(String(url || '').trim());
   }
-
   function refreshProviderPill() {
     const cfg = loadCfg();
     const pill = $('providerPill');
     const ready = !!cfg.apiKey || (cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint));
     const label = { gemini: 'Gemini', nvidia: 'NVIDIA', openai: 'OpenAI-Compatible' }[cfg.provider] || 'OpenAI-Compatible';
-    const proxyNote = cfg.provider === 'nvidia' && !cfg.proxy && !isLocalEndpoint(cfg.endpoint) && !/workers\.dev|corsproxy|proxy/i.test(cfg.endpoint || '') ? ' — ⚠️ proxy مطلوب' : '';
+    const proxyNote = cfg.provider === 'nvidia' && !cfg.proxy && !isLocalEndpoint(cfg.endpoint) ? ' — ⚠️ proxy مطلوب' : '';
     pill.textContent = ready ? `✨ ${label}: ${cfg.model}${proxyNote}` : `⚠️ ${label}: بدون مفتاح API`;
     pill.classList.toggle('missing', !ready);
+    pill.title = pill.textContent;
   }
-
   function syncSettingsModal() {
     const cfg = loadCfg();
     $('cfgProvider').value = cfg.provider;
@@ -873,13 +814,6 @@
     $('cfgProxy').value = cfg.proxy || '';
     toggleProviderFields();
   }
-
-  function providerDefaults(provider) {
-    if (provider === 'nvidia') return { endpoint: NVIDIA_ENDPOINT, model: NVIDIA_MODEL };
-    if (provider === 'openai') return { endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' };
-    return { endpoint: NVIDIA_ENDPOINT, model: 'gemini-2.5-flash' };
-  }
-
   function toggleProviderFields() {
     const provider = $('cfgProvider').value;
     const isOaiLike = provider === 'openai' || provider === 'nvidia';
@@ -889,40 +823,40 @@
       ? 'اتركه افتراضياً إلا إذا كنت تستخدم Proxy مخصصاً كاملاً'
       : 'مثال لـ Ollama المحلي: http://localhost:11434/v1/chat/completions';
     $('modelHint').textContent = provider === 'nvidia'
-      ? 'نماذج Vision حيّة حالياً: nvidia/nemotron-3.5-super-vl-120b-a12b أو google/gemma-3-12b-it (نماذج llama-3.2-vision منتهية 410)'
+      ? 'نماذج Vision حيّة حالياً: nvidia/nemotron-3.5-super-vl-120b-a12b أو google/gemma-3-12b-it'
       : provider === 'openai'
         ? 'نماذج مقترحة: gpt-4o أو gpt-4o-mini أو qwen2.5vl (محلي)'
         : 'نماذج مقترحة: gemini-2.5-flash أو gemini-2.5-pro';
-    if (!$('cfgModel').value.trim()) $('cfgModel').value = providerDefaults(provider).model;
+    if (!$('cfgModel').value.trim()) $('cfgModel').value = PROVIDER_DEFAULTS[provider].model;
   }
 
-  /* ---------------- Image Loading & Transform ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     IMAGE HANDLING
+     ══════════════════════════════════════════════════════════════ */
   function setImageBlob(blob) {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(blob);
-    currentBlob = blob;
-    currentPicName = '';
-    rotationDeg = 0;
-    zoomed = false;
-    imagePreview.src = previewUrl;
+    if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+    state.previewUrl = URL.createObjectURL(blob);
+    state.currentBlob = blob;
+    state.currentPicName = '';
+    state.rotationDeg = 0;
+    state.zoomed = false;
+    imagePreview.src = state.previewUrl;
     imagePreview.style.display = 'block';
     imagePreview.style.transform = '';
     noImageMsg.style.display = 'none';
     ['runVisionBtn', 'runTesseractBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = false; });
     setStatus('تم تحميل الصورة — اضغط «استخراج بـ Vision AI»', 'ok');
   }
-
   function applyTransform() {
-    const scale = zoomed ? 1.55 : 1;
-    imagePreview.style.transform = `rotate(${rotationDeg}deg) scale(${scale})`;
+    const scale = state.zoomed ? 1.55 : 1;
+    imagePreview.style.transform = `rotate(${state.rotationDeg}deg) scale(${scale})`;
   }
-
   async function renderPreparedImageBase64() {
-    if (!currentBlob) throw new Error('لا توجد صورة محملة');
+    if (!state.currentBlob) throw new Error('لا توجد صورة محملة');
     let bmp;
-    try { bmp = await createImageBitmap(currentBlob, { imageOrientation: 'from-image' }); }
-    catch (_) { bmp = await createImageBitmap(currentBlob); }
-    const swap = Math.abs(rotationDeg) % 180 === 90;
+    try { bmp = await createImageBitmap(state.currentBlob, { imageOrientation: 'from-image' }); }
+    catch (_) { bmp = await createImageBitmap(state.currentBlob); }
+    const swap = Math.abs(state.rotationDeg) % 180 === 90;
     const rawW = swap ? bmp.height : bmp.width;
     const rawH = swap ? bmp.width : bmp.height;
     const maxDim = 2048;
@@ -932,7 +866,7 @@
     canvas.height = Math.max(1, Math.round(rawH * scale));
     const ctx = canvas.getContext('2d');
     ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate((rotationDeg * Math.PI) / 180);
+    ctx.rotate((state.rotationDeg * Math.PI) / 180);
     ctx.drawImage(bmp, -bmp.width * scale / 2, -bmp.height * scale / 2, bmp.width * scale, bmp.height * scale);
     bmp.close();
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
@@ -940,7 +874,9 @@
     return { dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', blob };
   }
 
-  /* ---------------- Vision Model API ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     VISION PROMPT & API LAYER
+     ══════════════════════════════════════════════════════════════ */
   function buildVisionPrompt() {
     return `You are a precise Arabic OCR & data-entry assistant for an Egyptian hospital daily meal form ("إستمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى والعاملين").
 Read every handwritten and printed cell in the image carefully. Cells often contain BOTH a numeral and a spelled-out Arabic word (e.g. "٦ ستة" -> "6", "٣٩ تسعة وثلاثون" -> "39"). Empty cells marked with "/" or "-" or blank must be "".
@@ -953,31 +889,23 @@ Return ONLY a valid JSON object (no markdown fences) matching this exact schema:
     "نفقة الدولة": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } },
     "العدد الإجمالي": { ... }
   },
-  "workers": {
-    "فطار": { ... },
-    "غداء": { ... },
-    "عشاء": { ... }
-  },
+  "workers": { "فطار": { ... }, "غداء": { ... }, "عشاء": { ... } },
   "dialysis": {
     "نفقة دولة": { "الشفت الأول": "", "الشفت الثاني": "", "الشفت الثالث": "" },
     "تأمين صحي": { "الشفت الأول": "", "الشفت الثاني": "", "الشفت الثالث": "" }
   },
-  "category": {
-    "العدد": { "بلهارسيا": "", "ناقلات": "", "ملاريا": "", "وحدات": "", "أشعة": "" }
-  },
-  "milk": {
-    "صف1": { "مغسلة": "", "تعقيم": "", "الأشعة": "", "الإجمالي": "" }
-  },
+  "category": { "العدد": { "بلهارسيا": "", "ناقلات": "", "ملاريا": "", "وحدات": "", "أشعة": "" } },
+  "milk": { "صف1": { "مغسلة": "", "تعقيم": "", "الأشعة": "", "الإجمالي": "" } },
   "notes": "optional handwritten committee notes",
   "committee": "optional committee member names separated by newline",
   "uncertain": ["optional list of dot-paths like patients.مجاني.غداء.اعتيادي if handwriting is ambiguous"]
 }
 
 Exact department keys for each patient meal object (21 keys):
-${JSON.stringify(OCR.PATIENT_DEPTS)}
+${JSON.stringify(FORM_SCHEMA.patients.depts)}
 
 Exact department keys for each workers meal object (13 keys):
-${JSON.stringify(OCR.WORKER_DEPTS)}
+${JSON.stringify(FORM_SCHEMA.workers.depts)}
 
 Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" for empty/slash cells.`;
   }
@@ -985,22 +913,34 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
   function apiErrorMessage(json, status) {
     return json?.error?.message || json?.detail || json?.title || json?.message || `HTTP ${status}`;
   }
-
   function networkErrorMessage(targetUrl, cfg) {
     let host = '';
     try { host = new URL(targetUrl).host; } catch (_) { host = String(targetUrl || ''); }
     const hints = [];
-    if (cfg.provider === 'nvidia' && !cfg.proxy) hints.push('NVIDIA لا يرسل CORS headers — الاتصال المباشر من GitHub Pages محظور. انشر nvidia-proxy.js كـ Cloudflare Worker وضع رابطه في «CORS Proxy» بالإعدادات');
-    if (location.protocol === 'https:' && String(targetUrl).startsWith('http://')) hints.push('الصفحة HTTPS ولا يمكنها الاتصال بـ http:// (Mixed Content) — استخدم https أو شغّل Ollama بدون SSL محلياً فقط');
+    if (cfg.provider === 'nvidia' && !cfg.proxy)
+      hints.push('NVIDIA لا يرسل CORS headers — الاتصال المباشر من GitHub Pages محظور. انشر nvidia-proxy.js كـ Cloudflare Worker وضع رابطه في «CORS Proxy» بالإعدادات');
+    if (location.protocol === 'https:' && String(targetUrl).startsWith('http://'))
+      hints.push('الصفحة HTTPS ولا يمكنها الاتصال بـ http:// (Mixed Content) — استخدم https أو شغّل Ollama بدون SSL محلياً فقط');
     hints.push('تحقق من الإنترنت، ومن صحة الـ Endpoint (' + host + ')، وافتح Console (F12) لرسالة الشبكة الكاملة');
     return `NetworkError عند الاتصال بـ ${host}: ${hints.join('؛ ')}`;
+  }
+
+  async function fetchWithTimeout(url, options, timeoutMs = 120000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function fetchVision(targetUrl, cfg, options) {
     const url = cfg.proxy ? cfg.proxy + encodeURIComponent(targetUrl) : targetUrl;
     try {
-      return await fetch(url, options);
+      return await fetchWithTimeout(url, options, 120000);
     } catch (e) {
+      if (e.name === 'AbortError') throw new Error('انتهت مهلة الاتصال (120 ثانية) — جرّب صورة أصغر أو مزوداً أسرع');
       throw new Error(networkErrorMessage(targetUrl, cfg));
     }
   }
@@ -1014,12 +954,10 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: imgPayload.mimeType, data: imgPayload.base64 } }
-            ]
-          }],
+          contents: [{ parts: [
+            { text: prompt },
+            { inline_data: { mime_type: imgPayload.mimeType, data: imgPayload.base64 } }
+          ] }],
           generationConfig: { temperature: 0, responseMimeType: 'application/json' }
         })
       });
@@ -1031,7 +969,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     }
 
     const isNvidia = cfg.provider === 'nvidia';
-    const targetUrl = cfg.endpoint || providerDefaults(cfg.provider).endpoint;
+    const targetUrl = cfg.endpoint || PROVIDER_DEFAULTS[cfg.provider].endpoint;
     const headers = { 'Content-Type': 'application/json' };
     if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
     const body = {
@@ -1055,9 +993,12 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     return text;
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     RESPONSE NORMALIZATION
+     ══════════════════════════════════════════════════════════════ */
   function cleanNumericCell(val) {
     if (val === null || val === undefined) return '';
-    const s = OCR.normalizeDigits(String(val)).trim();
+    const s = normalizeDigits(String(val)).trim();
     if (!s || /^[/\\\-—–._]+$/.test(s)) return '';
     const m = s.match(/-?\d+(?:\.\d+)?/);
     return m ? m[0] : '';
@@ -1081,56 +1022,56 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       uncertain: Array.isArray(raw?.uncertain) ? raw.uncertain.map(String) : []
     };
 
-    OCR.PATIENT_GROUPS.forEach(g => {
+    FORM_SCHEMA.patients.groups.forEach(g => {
       out.patients[g] = {};
-      OCR.PATIENT_MEALS.forEach(m => {
+      FORM_SCHEMA.patients.meals.forEach(m => {
         out.patients[g][m] = {};
         const src = raw?.patients?.[g]?.[m] || {};
-        OCR.PATIENT_DEPTS.forEach(d => {
+        FORM_SCHEMA.patients.depts.forEach(d => {
           const v = cleanNumericCell(src[d]);
           if (v !== '') out.patients[g][m][d] = v;
         });
       });
     });
-    if (raw?.patients?.[OCR.TOTAL_KEY]) {
-      out.patients[OCR.TOTAL_KEY] = {};
-      OCR.PATIENT_DEPTS.forEach(d => {
-        const v = cleanNumericCell(raw.patients[OCR.TOTAL_KEY][d]);
-        if (v !== '') out.patients[OCR.TOTAL_KEY][d] = v;
+    if (raw?.patients?.[FORM_SCHEMA.patients.totalKey]) {
+      out.patients[FORM_SCHEMA.patients.totalKey] = {};
+      FORM_SCHEMA.patients.depts.forEach(d => {
+        const v = cleanNumericCell(raw.patients[FORM_SCHEMA.patients.totalKey][d]);
+        if (v !== '') out.patients[FORM_SCHEMA.patients.totalKey][d] = v;
       });
     }
 
-    OCR.WORKER_MEALS.forEach(m => {
+    FORM_SCHEMA.workers.meals.forEach(m => {
       out.workers[m] = {};
       const src = raw?.workers?.[m] || {};
-      OCR.WORKER_DEPTS.forEach(d => {
+      FORM_SCHEMA.workers.depts.forEach(d => {
         const v = cleanNumericCell(src[d]);
         if (v !== '') out.workers[m][d] = v;
       });
     });
 
-    OCR.DIALYSIS_ROWS.forEach(r => {
+    FORM_SCHEMA.dialysis.rows.forEach(r => {
       out.dialysis[r] = {};
       const src = raw?.dialysis?.[r] || {};
-      OCR.DIALYSIS_SHIFTS.forEach(s => {
+      FORM_SCHEMA.dialysis.shifts.forEach(s => {
         const v = cleanNumericCell(src[s]);
         if (v !== '') out.dialysis[r][s] = v;
       });
     });
 
-    OCR.CATEGORY_ROWS.forEach(r => {
+    FORM_SCHEMA.category.rows.forEach(r => {
       out.category[r] = {};
       const src = raw?.category?.[r] || {};
-      OCR.CATEGORY_DEPTS.forEach(d => {
+      FORM_SCHEMA.category.depts.forEach(d => {
         const v = cleanNumericCell(src[d]);
         if (v !== '') out.category[r][d] = v;
       });
     });
 
-    OCR.MILK_ROWS.forEach(r => {
+    FORM_SCHEMA.milk.rows.forEach(r => {
       out.milk[r] = {};
       const src = raw?.milk?.[r] || {};
-      OCR.MILK_COLS.forEach(c => {
+      FORM_SCHEMA.milk.cols.forEach(c => {
         const v = cleanNumericCell(src[c]);
         if (v !== '') out.milk[r][c] = v;
       });
@@ -1139,97 +1080,127 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     return out;
   }
 
-  function parseFlexibleInput(text) {
-    const trimmed = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    if (trimmed.startsWith('{')) {
-      return normalizeStructuredData(JSON.parse(trimmed));
+  function repairJson(text) {
+    let s = String(text || '').trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const first = s.indexOf('{');
+    const last = s.lastIndexOf('}');
+    if (first >= 0 && last > first) s = s.slice(first, last + 1);
+    let openBrace = 0, openBracket = 0;
+    for (const ch of s) {
+      if (ch === '{') openBrace++;
+      else if (ch === '}') openBrace--;
+      else if (ch === '[') openBracket++;
+      else if (ch === ']') openBracket--;
     }
-    return normalizeStructuredData(OCR.parse(trimmed));
+    while (openBracket-- > 0) s += ']';
+    while (openBrace-- > 0) s += '}';
+    return s;
+  }
+
+  function parseFlexibleInput(text) {
+    const repaired = repairJson(text);
+    if (repaired.startsWith('{')) {
+      try { return normalizeStructuredData(JSON.parse(repaired)); }
+      catch (_) { /* fall through to OCR.parse */ }
+    }
+    // The parser's own `parse` expects the text format produced by
+    // `serializeData` / `formatRecognizedResult`. Normalize its output
+    // into the exact structure `normalizeStructuredData` expects.
+    const parsed = ocrParse(repaired);
+    return normalizeStructuredData(parsed);
   }
 
   function renderEditor(data) {
-    lastData = data;
-    if (editorMode === 'json') {
+    state.lastData = data;
+    if (state.editorMode === 'json') {
       ocrResult.classList.remove('rtl-text');
       ocrResult.value = JSON.stringify(data, null, 2);
     } else {
       ocrResult.classList.add('rtl-text');
-      ocrResult.value = OCR.serializeData(data);
+      ocrResult.value = ocrSerialize(data);
     }
   }
 
-  /* ---------------- Table Population & Calculations ---------------- */
-  function populateTables(data) {
+  /* ══════════════════════════════════════════════════════════════
+     TABLE POPULATION & CALCULATIONS
+     ══════════════════════════════════════════════════════════════ */
+  function resetAllCells() {
     document.querySelectorAll('.daily-form td[contenteditable="true"]').forEach(td => {
       renderFormCell(td, '', !td.classList.contains('total-cell'));
       td.classList.remove('cell-uncertain');
       td.removeAttribute('title');
     });
+  }
 
+  function setCell(tableId, rowIdx, cellIdx, value, pathKey, uncertainSet) {
+    const table = $(tableId);
+    if (!table) return;
+    const row = table.querySelectorAll('tbody tr')[rowIdx];
+    if (!row) return;
+    const cell = row.querySelectorAll('td[contenteditable="true"]')[cellIdx];
+    if (!cell) return;
+    renderFormCell(cell, value || '', !cell.classList.contains('total-cell'));
+    if (pathKey && uncertainSet?.has(pathKey)) {
+      cell.classList.add('cell-uncertain');
+      cell.title = '⚠️ يرجى مراجعة هذه الخلية يدوياً';
+    }
+  }
+
+  function populateTables(data) {
+    resetAllCells();
     const uncertainSet = new Set(data.uncertain || []);
-    const setCell = (tableId, rowIdx, cellIdx, value, pathKey) => {
-      const table = $(tableId);
-      if (!table) return;
-      const row = table.querySelectorAll('tbody tr')[rowIdx];
-      if (!row) return;
-      const cell = row.querySelectorAll('td[contenteditable="true"]')[cellIdx];
-      if (!cell) return;
-      renderFormCell(cell, value || '', !cell.classList.contains('total-cell'));
-      if (pathKey && uncertainSet.has(pathKey)) {
-        cell.classList.add('cell-uncertain');
-        cell.title = '⚠️ يرجى مراجعة هذه الخلية يدوياً';
-      }
-    };
 
     let rowOffset = 0;
-    OCR.PATIENT_GROUPS.forEach(group => {
-      OCR.PATIENT_MEALS.forEach((meal, mi) => {
+    FORM_SCHEMA.patients.groups.forEach(group => {
+      FORM_SCHEMA.patients.meals.forEach((meal, mi) => {
         const mealData = data.patients[group]?.[meal] || {};
-        OCR.PATIENT_DEPTS.forEach((dept, di) => {
-          setCell('tblPatients', rowOffset + mi, di, mealData[dept], `patients.${group}.${meal}.${dept}`);
+        FORM_SCHEMA.patients.depts.forEach((dept, di) => {
+          setCell('tblPatients', rowOffset + mi, di, mealData[dept], `patients.${group}.${meal}.${dept}`, uncertainSet);
         });
       });
-      rowOffset += 3;
+      rowOffset += FORM_SCHEMA.patients.meals.length;
     });
 
-    const totalData = data.patients[OCR.TOTAL_KEY] || {};
-    OCR.PATIENT_DEPTS.forEach((dept, di) => {
+    const totalData = data.patients[FORM_SCHEMA.patients.totalKey] || {};
+    FORM_SCHEMA.patients.depts.forEach((dept, di) => {
       setCell('tblPatients', rowOffset, di, totalData[dept]);
     });
     if (!Object.keys(totalData).length) recalcPatientTotals();
 
-    OCR.WORKER_MEALS.forEach((meal, mi) => {
+    FORM_SCHEMA.workers.meals.forEach((meal, mi) => {
       const mealData = data.workers[meal] || {};
-      OCR.WORKER_DEPTS.forEach((dept, di) => {
-        setCell('tblWorkers', mi, di, mealData[dept], `workers.${meal}.${dept}`);
+      FORM_SCHEMA.workers.depts.forEach((dept, di) => {
+        setCell('tblWorkers', mi, di, mealData[dept], `workers.${meal}.${dept}`, uncertainSet);
       });
     });
 
-    OCR.DIALYSIS_ROWS.forEach((row, ri) => {
+    FORM_SCHEMA.dialysis.rows.forEach((row, ri) => {
       const rowData = data.dialysis[row] || {};
-      OCR.DIALYSIS_SHIFTS.forEach((shift, si) => {
-        setCell('tblDialysis', ri, si, rowData[shift], `dialysis.${row}.${shift}`);
+      FORM_SCHEMA.dialysis.shifts.forEach((shift, si) => {
+        setCell('tblDialysis', ri, si, rowData[shift], `dialysis.${row}.${shift}`, uncertainSet);
       });
     });
 
-    OCR.CATEGORY_ROWS.forEach((row, ri) => {
+    FORM_SCHEMA.category.rows.forEach((row, ri) => {
       const rowData = data.category[row] || {};
-      OCR.CATEGORY_DEPTS.forEach((dept, di) => {
-        setCell('tblCategory', ri, di, rowData[dept], `category.${row}.${dept}`);
+      FORM_SCHEMA.category.depts.forEach((dept, di) => {
+        setCell('tblCategory', ri, di, rowData[dept], `category.${row}.${dept}`, uncertainSet);
       });
     });
 
-    OCR.MILK_ROWS.forEach((row, ri) => {
+    FORM_SCHEMA.milk.rows.forEach((row, ri) => {
       const rowData = data.milk[row] || {};
-      OCR.MILK_COLS.forEach((col, ci) => {
-        setCell('tblMilk', ri, ci, rowData[col], `milk.${row}.${col}`);
+      FORM_SCHEMA.milk.cols.forEach((col, ci) => {
+        setCell('tblMilk', ri, ci, rowData[col], `milk.${row}.${col}`, uncertainSet);
       });
     });
     recalcMilkTotals();
 
-    if (data.date.year) { $('fdYear').value = String(data.date.year); $('fdYear').dispatchEvent(new Event('change')); }
-    if (data.date.month) { $('fdMonth').value = String(Number(data.date.month)); $('fdMonth').dispatchEvent(new Event('change')); }
-    if (data.date.day) { $('fdDay').value = String(Number(data.date.day)); $('fdDay').dispatchEvent(new Event('change')); }
+    // Sync the date picker (if present) with parsed date.
+    if (data.date.year && $('fdYear')) { $('fdYear').value = String(data.date.year); $('fdYear').dispatchEvent(new Event('change')); }
+    if (data.date.month && $('fdMonth')) { $('fdMonth').value = String(Number(data.date.month)); $('fdMonth').dispatchEvent(new Event('change')); }
+    if (data.date.day && $('fdDay')) { $('fdDay').value = String(Number(data.date.day)); $('fdDay').dispatchEvent(new Event('change')); }
     if (data.date.weekday) $('formWeekday').textContent = data.date.weekday;
     if (data.date.day && data.date.month && data.date.year) {
       $('formDateText').textContent = `${Number(data.date.day)} / ${Number(data.date.month)} / ${data.date.year}`;
@@ -1244,12 +1215,15 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
 
   function recalcPatientTotals() {
     const rows = Array.from($('tblPatients').querySelectorAll('tbody tr'));
-    if (rows.length < 10) return;
-    const totalCells = rows[9].querySelectorAll('td[contenteditable="true"]');
+    const totalRow = rows.find(r => r.classList.contains('total-row'));
+    if (!totalRow) return;
+    const totalCells = totalRow.querySelectorAll('td[contenteditable="true"]');
+    const dataRows = rows.filter(r => !r.classList.contains('total-row') && !r.querySelector('.cat-cell'));
     for (let col = 0; col < totalCells.length; col++) {
       let sum = 0, hasAny = false;
-      for (let r = 0; r < 9; r++) {
-        const val = rows[r].querySelectorAll('td[contenteditable="true"]')[col]?.dataset.val || '';
+      for (const row of dataRows) {
+        const cell = row.querySelectorAll('td[contenteditable="true"]')[col];
+        const val = cell?.dataset.val || '';
         if (val !== '') { hasAny = true; sum += toNum(val); }
       }
       renderFormCell(totalCells[col], hasAny ? String(sum) : '', false);
@@ -1269,57 +1243,59 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     });
   }
 
-  function sumTable(tableId, rowLimit = Infinity) {
+  function sumTable(tableId, excludeTotalRow = false) {
     let total = 0;
-    const rows = Array.from($(tableId).querySelectorAll('tbody tr')).slice(0, rowLimit);
-    rows.forEach(tr => tr.querySelectorAll('td[contenteditable="true"]').forEach(td => {
-      total += toNum(td.dataset.val || '');
-    }));
+    Array.from($(tableId).querySelectorAll('tbody tr')).forEach(tr => {
+      if (excludeTotalRow && tr.classList.contains('total-row')) return;
+      tr.querySelectorAll('td[contenteditable="true"]').forEach(td => {
+        if (td.classList.contains('total-cell')) return;
+        total += toNum(td.dataset.val || '');
+      });
+    });
     return total;
   }
 
   function updateKpis() {
-    $('kpiPatients').textContent = sumTable('tblPatients', 9);
+    $('kpiPatients').textContent = sumTable('tblPatients', true);
     $('kpiWorkers').textContent = sumTable('tblWorkers');
     $('kpiDialysis').textContent = sumTable('tblDialysis');
     $('kpiCategory').textContent = sumTable('tblCategory');
     let milkTotal = 0;
     $('tblMilk').querySelectorAll('tbody tr').forEach(row => {
-      milkTotal += toNum(row.querySelectorAll('td[contenteditable="true"]')[3]?.dataset.val || '');
+      const cells = row.querySelectorAll('td[contenteditable="true"]');
+      milkTotal += toNum(cells[cells.length - 1]?.dataset.val || '');
     });
     $('kpiMilk').textContent = milkTotal;
   }
 
-  /* ---------------- pics/ Gallery ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     pics/ GALLERY
+     ══════════════════════════════════════════════════════════════ */
   function savedRotation(name) {
     try { return Number(localStorage.getItem('aga_rot_' + name)) || 0; } catch (_) { return 0; }
   }
-
   function rememberRotation() {
-    if (!currentPicName) return;
-    try { localStorage.setItem('aga_rot_' + currentPicName, String(((rotationDeg % 360) + 360) % 360)); } catch (_) {}
+    if (!state.currentPicName) return;
+    try { localStorage.setItem('aga_rot_' + state.currentPicName, String(((state.rotationDeg % 360) + 360) % 360)); } catch (_) {}
   }
-
   function markActiveThumb() {
     document.querySelectorAll('.pic-thumb').forEach(el => {
-      el.classList.toggle('active', el.dataset.file === currentPicName);
+      el.classList.toggle('active', el.dataset.file === state.currentPicName);
     });
-    $('prevPicBtn').disabled = picIndex <= 0;
-    $('nextPicBtn').disabled = picIndex < 0 || picIndex >= picsList.length - 1;
+    $('prevPicBtn').disabled = state.picIndex <= 0;
+    $('nextPicBtn').disabled = state.picIndex < 0 || state.picIndex >= state.picsList.length - 1;
   }
-
   async function loadPic(file, preferredRotation) {
     const resp = await fetch('pics/' + encodeURIComponent(file), { cache: 'no-store' });
     if (!resp.ok) throw new Error('الصورة غير موجودة: pics/' + file);
     setImageBlob(await resp.blob());
-    currentPicName = file;
-    picIndex = picsList.findIndex(p => p.file === file);
+    state.currentPicName = file;
+    state.picIndex = state.picsList.findIndex(p => p.file === file);
     const rot = savedRotation(file) || Number(preferredRotation) || 0;
-    if (rot) { rotationDeg = rot; applyTransform(); }
+    if (rot) { state.rotationDeg = rot; applyTransform(); }
     markActiveThumb();
     setStatus(`تم تحميل pics/${file}` + (rot ? ` (تدوير ${rot}°)` : ''), 'ok');
   }
-
   async function initPicsGallery() {
     const status = $('picsGalleryStatus');
     const thumbs = $('picsThumbs');
@@ -1336,7 +1312,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
         try { if ((await fetch('pics/' + cand.file, { method: 'HEAD' })).ok) list.push(cand); } catch (_) {}
       }
     }
-    picsList = list;
+    state.picsList = list;
     thumbs.replaceChildren();
     if (!list.length) {
       status.textContent = 'لا توجد صور في pics/ — أضف صورة ثم حدّث pics/manifest.json أو ارفعها بالزر أعلاه';
@@ -1350,15 +1326,17 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       btn.dataset.file = p.file;
       btn.title = 'pics/' + p.file;
       btn.innerHTML = `<img src="pics/${escapeHtml(encodeURIComponent(p.file))}" alt="${escapeHtml(p.file)}" loading="lazy"><span>${escapeHtml(p.file)}</span>`;
-      btn.addEventListener('click', () => loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'warn')));
+      btn.addEventListener('click', () => loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'err')));
       thumbs.appendChild(btn);
     });
-    loadPic(list[0].file, list[0].rotation).catch(e => setStatus('❌ ' + e.message, 'warn'));
+    loadPic(list[0].file, list[0].rotation).catch(e => setStatus('❌ ' + e.message, 'err'));
   }
 
-  /* ---------------- Local Tesseract OCR ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     LOCAL TESSERACT OCR
+     ══════════════════════════════════════════════════════════════ */
   async function getTesseractWorker() {
-    if (tesseractWorker) return tesseractWorker;
+    if (state.tesseractWorker) return state.tesseractWorker;
     if (!window.Tesseract) {
       await new Promise((resolve, reject) => {
         const s = document.createElement('script');
@@ -1369,14 +1347,14 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       });
     }
     try {
-      tesseractWorker = await Tesseract.createWorker('ara', 1, { langPath: './', gzip: false });
+      state.tesseractWorker = await Tesseract.createWorker('ara', 1, { langPath: './', gzip: false });
     } catch (_) {
-      tesseractWorker = await Tesseract.createWorker('ara', 1, {
+      state.tesseractWorker = await Tesseract.createWorker('ara', 1, {
         langPath: 'https://tessdata.projectnaptha.com/4.0.0',
         gzip: true
       });
     }
-    return tesseractWorker;
+    return state.tesseractWorker;
   }
 
   async function runTesseract() {
@@ -1386,11 +1364,11 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       const worker = await getTesseractWorker();
       const img = await renderPreparedImageBase64();
       const { data } = await worker.recognize(img.blob, {}, { text: true, tsv: true });
-      const text = OCR.formatRecognizedResult({ tsv: data.tsv, text: data.text }, data.text);
-      editorMode = 'text';
+      const text = ocrFormat({ tsv: data.tsv, text: data.text }, data.text);
+      state.editorMode = 'text';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'text'));
       ocrResult.value = text;
-      const parsed = OCR.parse(text);
+      const parsed = ocrParse(text);
       const countVals = obj => obj && typeof obj === 'object'
         ? Object.values(obj).reduce((n, v) => n + (typeof v === 'object' && v !== null ? countVals(v) : (String(v ?? '') !== '' ? 1 : 0)), 0) : 0;
       if (countVals(parsed) > 0) {
@@ -1401,13 +1379,15 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       }
     } catch (e) {
       console.error('Tesseract error:', e);
-      setStatus('❌ فشل OCR المحلي: ' + (e.message || e), 'warn');
+      setStatus('❌ فشل OCR المحلي: ' + (e.message || e), 'err');
     } finally {
       setBusy(false);
     }
   }
 
-  /* ---------------- Actions ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     ACTIONS
+     ══════════════════════════════════════════════════════════════ */
   async function runVision() {
     const cfg = loadCfg();
     const ready = !!cfg.apiKey || (cfg.provider === 'openai' && isLocalEndpoint(cfg.endpoint));
@@ -1435,7 +1415,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       setStatus(warnCount ? `✅ تم الاستخراج (يرجى مراجعة ${warnCount} خلايا غير مؤكدة)` : '✅ تم استخراج وتنظيم جميع البيانات بنجاح', 'ok');
     } catch (e) {
       console.error('Vision API error:', e);
-      setStatus('❌ فشل الاستخراج: ' + (e.message || e), 'warn');
+      setStatus('❌ فشل الاستخراج: ' + (e.message || e), 'err');
     } finally {
       setBusy(false);
     }
@@ -1449,11 +1429,12 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       populateTables(data);
       setStatus('✅ تم تحديث الجداول من المحرر', 'ok');
     } catch (e) {
-      setStatus('❌ تعذر قراءة النص/JSON: ' + e.message, 'warn');
+      setStatus('❌ تعذر قراءة النص/JSON: ' + e.message, 'err');
     }
   }
 
   function loadForm179Sample() {
+    // Canonical keys — must match FORM_SCHEMA exactly so serialization round-trips.
     const sample = {
       date: { weekday: 'الاثنين', day: '17', month: '9', year: '2026' },
       patients: {
@@ -1496,11 +1477,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
   }
 
   function clearFormOnly() {
-    document.querySelectorAll('.daily-form td[contenteditable="true"]').forEach(td => {
-      renderFormCell(td, '', !td.classList.contains('total-cell'));
-      td.classList.remove('cell-uncertain');
-      td.removeAttribute('title');
-    });
+    resetAllCells();
     const now = new Date();
     $('fdYear').value = String(now.getFullYear()); $('fdYear').dispatchEvent(new Event('change'));
     $('fdMonth').value = String(now.getMonth() + 1); $('fdMonth').dispatchEvent(new Event('change'));
@@ -1510,23 +1487,26 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
   }
 
   function clearAll() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = '';
-    currentBlob = null;
+    if (!confirm('هل تريد مسح الصورة والمحرر والجداول بالكامل؟')) return;
+    if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+    state.previewUrl = '';
+    state.currentBlob = null;
     imagePreview.src = '';
     imagePreview.style.display = 'none';
     noImageMsg.style.display = '';
     ocrResult.value = '';
     ['runVisionBtn', 'runTesseractBtn', 'rotateLeftBtn', 'rotateRightBtn', 'zoomBtn'].forEach(id => { $(id).disabled = true; });
-    currentPicName = '';
+    state.currentPicName = '';
     clearFormOnly();
     setStatus('تم مسح الصورة والجداول');
   }
 
-  /* ---------------- Date Picker & Grid Navigation ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     DATE PICKER & GRID NAVIGATION
+     ══════════════════════════════════════════════════════════════ */
   function initDatePicker() {
-    const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const daySel = $('fdDay'), monthSel = $('fdMonth'), yearSel = $('fdYear');
+    if (!daySel || !monthSel || !yearSel) return;
     const today = new Date();
     let selYear = today.getFullYear(), selMonth = today.getMonth() + 1, selDay = today.getDate();
 
@@ -1565,6 +1545,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       const row = cur.closest('tr');
       const rowCells = Array.from(row.querySelectorAll('td[contenteditable="true"]'));
       const ci = rowCells.indexOf(cur);
+      // RTL: ArrowLeft moves visually right (next in DOM), ArrowRight moves visually left (prev)
       if (dir === 'ArrowLeft') {
         if (ci + 1 < rowCells.length) rowCells[ci + 1].focus();
         else moveNext(cur);
@@ -1612,7 +1593,9 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     });
   }
 
-  /* ---------------- Auth & Wiring ---------------- */
+  /* ══════════════════════════════════════════════════════════════
+     AUTH
+     ══════════════════════════════════════════════════════════════ */
   function forbiddenHtml() {
     return `
       <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
@@ -1655,11 +1638,14 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
       if (!nw) return;
       if (nw.length < 6) { setStatus('كلمة المرور قصيرة (٦ أحرف على الأقل)', 'warn'); return; }
       const res = await Auth.changePassword(cur, nw);
-      setStatus(res.ok ? '✅ تم تغيير كلمة المرور' : ('❌ ' + res.error), res.ok ? 'ok' : 'warn');
+      setStatus(res.ok ? '✅ تم تغيير كلمة المرور' : ('❌ ' + res.error), res.ok ? 'ok' : 'err');
       if (!res.ok) alert('فشل تغيير كلمة المرور: ' + res.error);
     });
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     EVENT WIRING
+     ══════════════════════════════════════════════════════════════ */
   function wireEvents() {
     $('pickImageBtn').addEventListener('click', () => $('fileInput').click());
     noImageMsg.addEventListener('click', () => $('fileInput').click());
@@ -1686,26 +1672,26 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('loadSampleBtn').addEventListener('click', async () => {
       setStatus('جاري تحميل الصورة النموذجية من pics/...');
       try {
-        await loadPic(picsList[0]?.file || '11.jpg', picsList[0]?.rotation ?? 90);
+        await loadPic(state.picsList[0]?.file || '11.jpg', state.picsList[0]?.rotation ?? 90);
       } catch (e) {
-        setStatus('فشل التحميل: ' + e.message, 'warn');
+        setStatus('فشل التحميل: ' + e.message, 'err');
       }
     });
 
     $('prevPicBtn').addEventListener('click', () => {
-      const p = picsList[picIndex - 1];
-      if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'warn'));
+      const p = state.picsList[state.picIndex - 1];
+      if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'err'));
     });
     $('nextPicBtn').addEventListener('click', () => {
-      const p = picsList[picIndex + 1];
-      if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'warn'));
+      const p = state.picsList[state.picIndex + 1];
+      if (p) loadPic(p.file, p.rotation).catch(e => setStatus('❌ ' + e.message, 'err'));
     });
 
-    $('rotateLeftBtn').addEventListener('click', () => { rotationDeg -= 90; applyTransform(); rememberRotation(); });
-    $('rotateRightBtn').addEventListener('click', () => { rotationDeg += 90; applyTransform(); rememberRotation(); });
+    $('rotateLeftBtn').addEventListener('click', () => { state.rotationDeg -= 90; applyTransform(); rememberRotation(); });
+    $('rotateRightBtn').addEventListener('click', () => { state.rotationDeg += 90; applyTransform(); rememberRotation(); });
     $('zoomBtn').addEventListener('click', () => {
-      zoomed = !zoomed;
-      $('zoomBtn').textContent = zoomed ? '🔍 تصغير' : '🔍 تكبير';
+      state.zoomed = !state.zoomed;
+      $('zoomBtn').textContent = state.zoomed ? '🔍 تصغير' : '🔍 تكبير';
       applyTransform();
     });
 
@@ -1715,7 +1701,9 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('applyEditorBtn').addEventListener('click', applyFromEditor);
     $('loadDemoDataBtn').addEventListener('click', loadForm179Sample);
     $('clearAllBtn').addEventListener('click', clearAll);
-    $('clearFormBtn').addEventListener('click', clearFormOnly);
+    $('clearFormBtn').addEventListener('click', () => {
+      if (confirm('هل تريد مسح جميع قيم الجداول؟')) clearFormOnly();
+    });
     $('printBtn').addEventListener('click', () => {
       if (window.electronAPI?.print) window.electronAPI.print({ silent: false, printBackground: true });
       else window.print();
@@ -1723,9 +1711,9 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        editorMode = btn.dataset.mode;
+        state.editorMode = btn.dataset.mode;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-        if (lastData) renderEditor(lastData);
+        if (state.lastData) renderEditor(state.lastData);
       });
     });
 
@@ -1740,7 +1728,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     });
 
     $('exportJsonBtn').addEventListener('click', () => {
-      const text = lastData ? JSON.stringify(lastData, null, 2) : ocrResult.value;
+      const text = state.lastData ? JSON.stringify(state.lastData, null, 2) : ocrResult.value;
       if (!text.trim()) return;
       const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
       const a = document.createElement('a');
@@ -1755,16 +1743,17 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
     $('settingsModal').addEventListener('click', e => { if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open'); });
     $('cfgProvider').addEventListener('change', () => {
-      $('cfgModel').value = '';
-      $('cfgEndpoint').value = providerDefaults($('cfgProvider').value).endpoint;
+      const p = $('cfgProvider').value;
+      $('cfgModel').value = PROVIDER_DEFAULTS[p].model;
+      $('cfgEndpoint').value = PROVIDER_DEFAULTS[p].endpoint;
       toggleProviderFields();
     });
     $('saveSettingsBtn').addEventListener('click', () => {
       const provider = $('cfgProvider').value;
       saveCfg({
         provider,
-        endpoint: $('cfgEndpoint').value.trim() || providerDefaults(provider).endpoint,
-        model: $('cfgModel').value.trim() || providerDefaults(provider).model,
+        endpoint: $('cfgEndpoint').value.trim() || PROVIDER_DEFAULTS[provider].endpoint,
+        model: $('cfgModel').value.trim() || PROVIDER_DEFAULTS[provider].model,
         proxy: $('cfgProxy').value.trim(),
         apiKey: $('cfgApiKey').value.trim()
       });
@@ -1778,7 +1767,11 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     });
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     BOOTSTRAP
+     ══════════════════════════════════════════════════════════════ */
   $('currentYear').textContent = new Date().getFullYear();
+  buildAllTables();
   refreshProviderPill();
   initDatePicker();
   initGridNavigation();
@@ -1789,4 +1782,3 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
 </script>
 </body>
 </html>
-```

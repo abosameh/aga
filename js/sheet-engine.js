@@ -119,20 +119,35 @@ const SheetApp = (() => {
 
   /* Build the static report rows once; updateReport() then only
    * refreshes cell values. */
+  function reportBodies() {
+    return Array.from(document.querySelectorAll('tbody[id^="reportBody"]'));
+  }
+
+  function reportRowEl(index) {
+    let remaining = index;
+    for (const body of reportBodies()) {
+      if (remaining < body.children.length) return body.children[remaining];
+      remaining -= body.children.length;
+    }
+    return null;
+  }
+
   function buildReportRows() {
-    const body = document.getElementById('reportBody');
-    if (!body || !reportRows.length) return;
-    body.innerHTML = '';
+    const bodies = reportBodies();
+    if (!bodies.length || !reportRows.length) return;
+    bodies.forEach(body => { body.innerHTML = ''; });
+    const perBody = bodies.length > 1 ? Math.ceil(reportRows.length / bodies.length) : reportRows.length;
     reportRows.forEach((row, i) => {
+      const bodyIdx = Math.min(Math.floor(i / perBody), bodies.length - 1);
       const tr = document.createElement('tr');
       if (i < 3 && /عمال غاز/.test(row.label)) tr.className = 'report-gas';
       tr.innerHTML = `
-        <td class="report-num">${i + 1}</td>
+        <td class="report-num">${i - bodyIdx * perBody + 1}</td>
         <td class="report-name">${esc(row.label)}</td>
         <td class="report-qty">0</td>
         <td class="report-price">${esc(row.price)}</td>
         <td class="report-total">0</td>`;
-      body.appendChild(tr);
+      bodies[bodyIdx].appendChild(tr);
     });
   }
 
@@ -352,15 +367,14 @@ const SheetApp = (() => {
   }
 
   function updateReport() {
-    const body = document.getElementById('reportBody');
-    if (!body || !reportRows.length) return;
+    if (!reportBodies().length || !reportRows.length) return;
     let grandQty = 0, grandTotal = 0;
     reportRows.forEach((row, i) => {
       const qty = sumPairs(row.pairs);
       const total = qty * row.price;
       grandQty += qty;
       grandTotal += total;
-      const tr = body.children[i];
+      const tr = reportRowEl(i);
       if (!tr) return;
       setCell(tr, 1, row.label);
       setCell(tr, 2, qty);
@@ -869,7 +883,7 @@ const SheetApp = (() => {
 
   function searchReport(query) {
     query = String(query || '').trim();
-    const rows = document.querySelectorAll('#reportBody tr');
+    const rows = document.querySelectorAll('tbody[id^="reportBody"] tr');
     let matched = 0;
     rows.forEach(tr => {
       const label = tr.children[1]?.textContent || '';

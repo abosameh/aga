@@ -12,8 +12,43 @@
 <meta name="theme-color" content="#0d47a1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/sheet.css">
+<style>
+  #printBar .btn { background:#1565c0; color:#fff; border-color:#1565c0; }
+</style>
+
+<style id="disbStyles">
+  .disb-sheet { background:#fff; padding:6px; font-family:'Amiri','Traditional Arabic',serif; }
+  .disb-pic { position:relative; max-width:840px; margin:0 auto; container-type:inline-size; }
+  .disb-pic img { width:100%; display:block; }
+  .disb-field { position:absolute; background:transparent; border:none; color:#000; text-align:center; font-family:inherit; font-size:13px; font-size:2cqw; line-height:1.15; padding:0 2px; cursor:text; min-width:14px; }
+  .disb-field.cell { border-bottom:none; }
+  .disb-field:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
+  @media print { .disb-field { border-bottom:none; } }
+  .disb-field.prefilled { color:#0a3a8a; font-weight:700; transform:translateY(-38%); }
+  .disb-total { cursor:default; font-weight:700; color:#0a3a8a; }
+</style>
+
+<style id="tasmeehStyles">
+  .tasmeeh-form { font-family:'Amiri','Traditional Arabic',serif; font-size:16px; line-height:2.2; text-align:center; background:#fff; color:#000; padding:24px; }
+  .tasmeeh-head { margin-bottom:18px; }
+  .tasmeeh-head .org-line { font-weight:700; font-size:18px; }
+  .tasmeeh-to { margin:22px 0; font-weight:700; font-size:16px; }
+  .tasmeeh-greeting { margin-top:10px; font-weight:400; font-size:15px; color:#333; }
+  .tasmeeh-body { margin:22px 0; text-align:center; }
+  .tasmeeh-dates { display:inline-flex; align-items:center; gap:10px; margin:10px 0; font-weight:700; }
+  .tasmeeh-until { color:#0a3a8a; font-weight:800; }
+  .tasmeeh-closing { margin-top:28px; font-weight:600; font-size:15px; }
+  .tasmeeh-sigs { display:flex; justify-content:space-between; margin-top:48px; text-align:center; font-weight:700; font-size:15px; }
+  .tasmeeh-sigs .sig-col { flex:1; min-width:200px; padding:0 8px; }
+  .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:15px; }
+  .tasmeeh-form .blank:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
+  @media print {
+    .tasmeeh-form .blank { border-bottom:2px solid #000; }
+    @page { size: A4 portrait; margin: 20mm; }
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -64,6 +99,17 @@
     <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
   </div>
 
+  <div class="toolbar" id="printBar">
+    <span style="font-weight:800;">🖨️ الطباعة:</span>
+    <button type="button" class="btn" data-print-report="reportNaqfa">طباعة فاتوره كلى نفقة</button>
+    <button type="button" class="btn" data-print-report="reportTamin">طباعة فاتوره كلى تأمين</button>
+    <button type="button" class="btn" data-print-disb="disbursementFormSectionNaqfa">طباعة استمارة صرف كلى نفقة</button>
+    <button type="button" class="btn" data-print-disb="tasmeehFormSectionNaqfa">طباعة استمارة تسميح كلى نفقة</button>
+    <button type="button" class="btn" data-print-disb="disbursementFormSectionTamin">طباعة استمارة صرف كلى تأمين</button>
+    <button type="button" class="btn" data-print-disb="tasmeehFormSectionTamin">طباعة استمارة تسميح كلى تأمين</button>
+    <button type="button" class="btn" id="printAllPeriod">طباعة المدة</button>
+  </div>
+
   <div class="grid-container" id="grid"></div>
   <div class="hint">انقر مرتين على أي خلية لتعديلها — استخدم Tab أو + للانتقال بين الخلايا</div>
 
@@ -77,13 +123,12 @@
     <div class="report-body" id="paperSummary"></div>
   </section>
 
-  <section class="report" id="report">
+  <section class="report" id="reportNaqfa">
     <div class="report-header">
-      <h3>📊 بيان فاتوره — جدول تفريغ وجبات الكلى والوحدات</h3>
+      <h3>📊 بيان فاتوره — كلى نفقة</h3>
       <div class="report-controls">
         <input type="search" id="reportSearch" placeholder="🔍 ابحث في التقرير...">
         <button type="button" class="btn primary" data-action="exportCsv">⬇️ تصدير CSV</button>
-        <button type="button" class="btn" data-action="printReport">🖨️ طباعة التقرير</button>
         <button type="button" class="btn cloud" id="saveReportCloudBtn" data-action="saveReportCloud">☁️ حفظ الفاتوره</button>
       </div>
     </div>
@@ -102,23 +147,314 @@
         <tfoot>
           <tr>
             <td colspan="2" class="tf-label">إجمالي الفاتوره</td>
-            <td id="reportGrandQty">0</td>
+            <td id="reportGrandQtyNaqfa">0</td>
             <td>—</td>
-            <td id="reportGrandVal" class="tf-value">0</td>
+            <td id="reportGrandValNaqfa" class="tf-value">0</td>
           </tr>
         </tfoot>
       </table>
     </div>
   </section>
 
-  <section class="report" id="savedReportsSection">
+  <section class="report" id="disbursementFormSectionNaqfa">
     <div class="report-header">
-      <h3>☁️ الفاتورات المحفوظة</h3>
-      <div class="report-controls">
-        <input type="search" id="savedReportsSearch" placeholder="🔍 ابحث في الفاتورات المحفوظة...">
+      <h3>📄 استمارة لإعتماد الصرف (٥٠ «ع.ح»)</h3>
+      <div class="report-controls"></div>
+    </div>
+    <div class="report-body">
+      <div class="disb-sheet">
+        <div class="disb-pic">
+          <img src="50.jpg" alt="استمارة لإعتماد الصرف رقم ٥٠ ع.ح">
+          <span class="disb-field" contenteditable="true" style="left:84.5%;width:9%;top:16.2%;height:2.4%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:84%;width:9%;top:26.7%;height:2.4%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:85.5%;width:6.5%;top:30.4%;height:2.4%;"></span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:14.7%;height:2.4%;font-size:1.55cqw;">مستشفى أجا النموذجي</span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:16.8%;height:2.4%;font-size:1.55cqw;">التموين الطبي</span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:18.4%;height:2.4%;font-size:1.55cqw;">جهاز مستقبل مصر</span>
+          <span class="disb-field" contenteditable="true" style="left:18%;width:30%;top:20.1%;height:2.4%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:28%;width:23%;top:24.6%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:28%;width:21%;top:26.1%;height:2.2%;"></span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:18%;width:20%;top:28.9%;height:2.2%;font-size:1.4cqw;transform:translateY(-12%);">جهاز مستقبل مصر</span>
+          <span class="disb-field" contenteditable="true" style="left:18%;width:27%;top:30.4%;height:2.2%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:57%;width:5.5%;top:17%;height:13.8%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:62.5%;width:5.5%;top:17%;height:13.8%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:68%;width:6%;top:17%;height:13.8%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:74%;width:5%;top:17%;height:13.8%;"></span>
+          <span class="disb-field disb-total" id="disbTotalGenihNaqfa" style="left:68.3%;width:5.4%;top:30.2%;height:2%;font-size:1.5cqw;" aria-label="إجمالي الفاتوره بالجنيه"></span>
+          <span class="disb-field disb-total" id="disbTotalQirshNaqfa" style="left:74.3%;width:4.4%;top:30.2%;height:2%;font-size:1.5cqw;" aria-label="إجمالي الفاتوره بالقرش"></span>
+          <span class="disb-field" contenteditable="true" style="left:63%;width:21%;top:33.9%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:36%;width:20%;top:33.9%;height:2.3%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:13%;width:6%;top:39%;height:7.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:19%;width:27%;top:41%;height:5.5%;font-size:1.65cqw;line-height:1.5;color:#0a3a8a;font-weight:700;">توريد وجبات مطهية للمستشفى عن<br>الفترة من&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;إلى&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;/</span>
+          <span class="disb-field cell" contenteditable="true" style="left:58%;width:8%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:52%;width:6%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:48.5%;width:3.5%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:45%;width:3.5%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:42%;width:3%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:39%;width:3%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:58%;width:8%;top:46.5%;height:2.2%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:52%;width:6%;top:46.5%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:75%;width:10%;top:46.8%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:36%;width:8%;top:51.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:28%;width:7%;top:51.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:19.5%;width:6%;top:51.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:10%;width:23%;top:57.8%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:53%;width:7%;top:56.6%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:62%;width:7%;top:56.6%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:10%;width:13%;top:59.7%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:44%;width:9%;top:60.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:62%;width:16%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:38%;width:13%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:27%;width:9%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:13%;width:11%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:10%;top:65.6%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:18%;width:21%;top:65.6%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:69%;width:7%;top:68.2%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:42%;width:11%;top:70.2%;height:2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:42%;width:11%;top:71.6%;height:2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:82%;width:15%;top:75.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:54%;width:17%;top:75.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:57%;width:6%;top:75.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:30%;width:14%;top:75.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:13%;width:20%;top:77.7%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:38%;width:22%;top:79.1%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:81.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:81.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:83.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:83.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:86.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:86.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:29%;width:19%;top:89.1%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:61%;width:9%;top:89.1%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:23%;width:9%;top:89.1%;height:2.3%;"></span>
+          <div class="disb-sign-row" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-top:20px;">
+              <div class="sig" style="text-align:center; width:45%;">
+                <strong>وكيل الحسابات</strong><br>
+                <span class="blank wide" contenteditable="true" style="min-width:150px;"></span>
+              </div>
+              <div class="sig" style="text-align:center; width:45%;">
+                <strong>مدير أو رئيس الحسابات</strong><br>
+                <span class="blank wide" contenteditable="true" style="min-width:150px;"></span>
+              </div>
+            </div>
+        </div>
       </div>
     </div>
-    <div class="report-body" id="savedReports"></div>
+  </section>
+
+  <section class="report" id="tasmeehFormSectionNaqfa">
+    <div class="report-header">
+      <h3>📄 استمارة تسميح</h3>
+    </div>
+    <div class="report-body">
+      <div class="disb-sheet">
+        <div class="tasmeeh-form">
+          <div class="tasmeeh-head">
+            <div class="org-line">وزارة الصحة والسكان</div>
+            <div class="org-line">مستشفى أجا النموذجي — قسم التغذية</div>
+          </div>
+          <div class="tasmeeh-to">
+            السيد الدكتور / مدير المستشفى<br>
+            <div class="tasmeeh-greeting">تحية طيبة وبعد،،</div>
+          </div>
+          <div class="tasmeeh-body">
+            نرجو من سيادتكم التكرم بالموافقة على صرف مبلغ<br>
+            <span class="blank tasmeeh-amount" id="tasmeehTotalGenihNaqfa" contenteditable="true" style="min-width:180px;"></span> جنيه مصري،<br>
+            وذلك مقابل توريد وجبات جاهزة للمستشفى عن الفترة<br>
+            <div class="tasmeeh-dates">
+              من <span class="blank tasmeeh-from" id="tasmeehFromNaqfa" contenteditable="true" style="min-width:120px;"></span>
+              <span class="tasmeeh-until">حتى</span>
+              <span class="blank tasmeeh-to" id="tasmeehToNaqfa" contenteditable="true" style="min-width:120px;"></span>
+            </div>
+          </div>
+          <div class="tasmeeh-closing">
+            وتفضلوا بقبول فائق الاحترام،،
+          </div>
+          <div class="tasmeeh-sigs" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:30px;">
+            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
+              <strong>كاتب الأغذية</strong><br>
+              <strong style="color:#0a3a8a;">محمد الثلث</strong><br>
+              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
+            </div>
+            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
+              <strong>المدير المالي</strong><br>
+              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
+            </div>
+            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
+              <strong>مدير المستشفى</strong><br>
+              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="report" id="reportTamin">
+    <div class="report-header">
+      <h3>📊 بيان فاتوره — كلى تأمين</h3>
+      <div class="report-controls">
+        <input type="search" id="reportSearch" placeholder="🔍 ابحث في التقرير...">
+        <button type="button" class="btn primary" data-action="exportCsv">⬇️ تصدير CSV</button>
+        <button type="button" class="btn cloud" id="saveReportCloudBtn" data-action="saveReportCloud">☁️ حفظ الفاتوره</button>
+      </div>
+    </div>
+    <div class="report-body">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num" style="width:6%">م</th>
+            <th class="col-name" style="width:46%">البيان</th>
+            <th style="width:14%">الكمية</th>
+            <th style="width:14%">السعر</th>
+            <th style="width:18%">الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="reportBodyTamin"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" class="tf-label">إجمالي الفاتوره</td>
+            <td id="reportGrandQtyTamin">0</td>
+            <td>—</td>
+            <td id="reportGrandValTamin" class="tf-value">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="report" id="disbursementFormSectionTamin">
+    <div class="report-header">
+      <h3>📄 استمارة لإعتماد الصرف (٥٠ «ع.ح»)</h3>
+      <div class="report-controls"></div>
+    </div>
+    <div class="report-body">
+      <div class="disb-sheet">
+        <div class="disb-pic">
+          <img src="50.jpg" alt="استمارة لإعتماد الصرف رقم ٥٠ ع.ح">
+          <span class="disb-field" contenteditable="true" style="left:84.5%;width:9%;top:16.2%;height:2.4%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:84%;width:9%;top:26.7%;height:2.4%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:85.5%;width:6.5%;top:30.4%;height:2.4%;"></span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:14.7%;height:2.4%;font-size:1.55cqw;">مستشفى أجا النموذجي</span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:16.8%;height:2.4%;font-size:1.55cqw;">التموين الطبي</span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:18.4%;height:2.4%;font-size:1.55cqw;">جهاز مستقبل مصر</span>
+          <span class="disb-field" contenteditable="true" style="left:18%;width:30%;top:20.1%;height:2.4%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:28%;width:23%;top:24.6%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:28%;width:21%;top:26.1%;height:2.2%;"></span>
+          <span class="disb-field prefilled" contenteditable="true" style="left:18%;width:20%;top:28.9%;height:2.2%;font-size:1.4cqw;transform:translateY(-12%);">جهاز مستقبل مصر</span>
+          <span class="disb-field" contenteditable="true" style="left:18%;width:27%;top:30.4%;height:2.2%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:57%;width:5.5%;top:17%;height:13.8%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:62.5%;width:5.5%;top:17%;height:13.8%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:68%;width:6%;top:17%;height:13.8%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:74%;width:5%;top:17%;height:13.8%;"></span>
+          <span class="disb-field disb-total" id="disbTotalGenihTamin" style="left:68.3%;width:5.4%;top:30.2%;height:2%;font-size:1.5cqw;" aria-label="إجمالي الفاتوره بالجنيه"></span>
+          <span class="disb-field disb-total" id="disbTotalQirshTamin" style="left:74.3%;width:4.4%;top:30.2%;height:2%;font-size:1.5cqw;" aria-label="إجمالي الفاتوره بالقرش"></span>
+          <span class="disb-field" contenteditable="true" style="left:63%;width:21%;top:33.9%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:36%;width:20%;top:33.9%;height:2.3%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:13%;width:6%;top:39%;height:7.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:19%;width:27%;top:41%;height:5.5%;font-size:1.65cqw;line-height:1.5;color:#0a3a8a;font-weight:700;">توريد وجبات مطهية للمستشفى عن<br>الفترة من&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;إلى&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;/</span>
+          <span class="disb-field cell" contenteditable="true" style="left:58%;width:8%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:52%;width:6%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:48.5%;width:3.5%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:45%;width:3.5%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:42%;width:3%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:39%;width:3%;top:41%;height:5.5%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:58%;width:8%;top:46.5%;height:2.2%;"></span>
+          <span class="disb-field cell" contenteditable="true" style="left:52%;width:6%;top:46.5%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:75%;width:10%;top:46.8%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:36%;width:8%;top:51.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:28%;width:7%;top:51.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:19.5%;width:6%;top:51.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:10%;width:23%;top:57.8%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:53%;width:7%;top:56.6%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:62%;width:7%;top:56.6%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:10%;width:13%;top:59.7%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:44%;width:9%;top:60.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:62%;width:16%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:38%;width:13%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:27%;width:9%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:13%;width:11%;top:61.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:10%;top:65.6%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:18%;width:21%;top:65.6%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:69%;width:7%;top:68.2%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:42%;width:11%;top:70.2%;height:2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:42%;width:11%;top:71.6%;height:2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:82%;width:15%;top:75.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:54%;width:17%;top:75.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:57%;width:6%;top:75.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:30%;width:14%;top:75.9%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:13%;width:20%;top:77.7%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:38%;width:22%;top:79.1%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:81.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:81.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:83.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:83.8%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:86.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:86.3%;height:2.2%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:29%;width:19%;top:89.1%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:61%;width:9%;top:89.1%;height:2.3%;"></span>
+          <span class="disb-field" contenteditable="true" style="left:23%;width:9%;top:89.1%;height:2.3%;"></span>
+          <div class="disb-sign-row" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-top:20px;">
+              <div class="sig" style="text-align:center; width:45%;">
+                <strong>وكيل الحسابات</strong><br>
+                <span class="blank wide" contenteditable="true" style="min-width:150px;"></span>
+              </div>
+              <div class="sig" style="text-align:center; width:45%;">
+                <strong>مدير أو رئيس الحسابات</strong><br>
+                <span class="blank wide" contenteditable="true" style="min-width:150px;"></span>
+              </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="report" id="tasmeehFormSectionTamin">
+    <div class="report-header">
+      <h3>📄 استمارة تسميح</h3>
+    </div>
+    <div class="report-body">
+      <div class="disb-sheet">
+        <div class="tasmeeh-form">
+          <div class="tasmeeh-head">
+            <div class="org-line">وزارة الصحة والسكان</div>
+            <div class="org-line">مستشفى أجا النموذجي — قسم التغذية</div>
+          </div>
+          <div class="tasmeeh-to">
+            السيد الدكتور / مدير المستشفى<br>
+            <div class="tasmeeh-greeting">تحية طيبة وبعد،،</div>
+          </div>
+          <div class="tasmeeh-body">
+            نرجو من سيادتكم التكرم بالموافقة على صرف مبلغ<br>
+            <span class="blank tasmeeh-amount" id="tasmeehTotalGenihTamin" contenteditable="true" style="min-width:180px;"></span> جنيه مصري،<br>
+            وذلك مقابل توريد وجبات جاهزة للمستشفى عن الفترة<br>
+            <div class="tasmeeh-dates">
+              من <span class="blank tasmeeh-from" id="tasmeehFromTamin" contenteditable="true" style="min-width:120px;"></span>
+              <span class="tasmeeh-until">حتى</span>
+              <span class="blank tasmeeh-to" id="tasmeehToTamin" contenteditable="true" style="min-width:120px;"></span>
+            </div>
+          </div>
+          <div class="tasmeeh-closing">
+            وتفضلوا بقبول فائق الاحترام،،
+          </div>
+          <div class="tasmeeh-sigs" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:30px;">
+            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
+              <strong>كاتب الأغذية</strong><br>
+              <strong style="color:#0a3a8a;">محمد الثلث</strong><br>
+              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
+            </div>
+            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
+              <strong>المدير المالي</strong><br>
+              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
+            </div>
+            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
+              <strong>مدير المستشفى</strong><br>
+              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <footer class="footer" role="contentinfo">
@@ -146,6 +482,334 @@
 <script src="js/app-bootstrap.js"></script>
 <script>
 AppBootstrap.init(() => SheetApp.init('page2'));
+const disbNum = v => { const n = parseFloat(String(v ?? '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : 0; };
+function syncDisbSection(bodyId, qtyId, valId, genihId, qirshId) {
+  const body = document.getElementById(bodyId);
+  if (!body) return;
+  let qty = 0, total = 0;
+  Array.from(body.children).forEach(tr => {
+    qty += disbNum(tr.children[2]?.textContent);
+    total += disbNum(tr.children[4]?.textContent);
+  });
+  const qEl = document.getElementById(qtyId), vEl = document.getElementById(valId);
+  if (qEl) qEl.textContent = qty;
+  if (vEl) vEl.textContent = total;
+  const gEl = document.getElementById(genihId), rEl = document.getElementById(qirshId);
+  if (gEl && rEl) {
+    const totalQirsh = Math.round(Math.abs(total) * 100);
+    const genihText = String(Math.floor(totalQirsh / 100));
+    const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
+    const qirshNum = totalQirsh % 100;
+    const qirshText = qirshNum ? String(qirshNum) : '';
+    const arabicQirsh = qirshText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
+    gEl.textContent = arabicDigits;
+    gEl.style.fontSize = genihText.length <= 4 ? '1.8cqw' : genihText.length <= 6 ? '1.45cqw' : '1.15cqw';
+    rEl.textContent = arabicQirsh;
+  }
+}
+function syncAllDisb() {
+  syncDisbSection('reportBody', 'reportGrandQtyNaqfa', 'reportGrandValNaqfa', 'disbTotalGenihNaqfa', 'disbTotalQirshNaqfa');
+  syncDisbSection('reportBodyTamin', 'reportGrandQtyTamin', 'reportGrandValTamin', 'disbTotalGenihTamin', 'disbTotalQirshTamin');
+}
+const disbObserver = new MutationObserver(syncAllDisb);
+['reportBody', 'reportBodyTamin'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) disbObserver.observe(el, { childList: true, characterData: true, subtree: true });
+});
+syncAllDisb();
+
+// Tasmeeh sync for Naqfa
+const tasmeehGenihNaqfa = document.getElementById('tasmeehTotalGenihNaqfa');
+const grandValNaqfa = document.getElementById('reportGrandValNaqfa');
+const syncTasmeehNaqfa = () => {
+  if (!tasmeehGenihNaqfa || !grandValNaqfa) return;
+  const raw = grandValNaqfa.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
+  const total = parseFloat(raw);
+  if (!Number.isFinite(total)) { tasmeehGenihNaqfa.textContent = ''; return; }
+  const totalQirsh = Math.round(Math.abs(total) * 100);
+  const genihNum = Math.floor(totalQirsh / 100);
+  const genihText = String(genihNum);
+  const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
+  const arabicWords = numberToArabicWords(genihNum);
+  tasmeehGenihNaqfa.textContent = arabicDigits + ' ' + arabicWords;
+  tasmeehGenihNaqfa.style.fontSize = genihText.length <= 4 ? '1.6cqw' : genihText.length <= 6 ? '1.3cqw' : '1.05cqw';
+};
+if (grandValNaqfa && tasmeehGenihNaqfa) {
+  syncTasmeehNaqfa();
+  new MutationObserver(syncTasmeehNaqfa).observe(grandValNaqfa, { childList: true, characterData: true, subtree: true });
+}
+
+// Tasmeeh sync for Tamin
+const tasmeehGenihTamin = document.getElementById('tasmeehTotalGenihTamin');
+const grandValTamin = document.getElementById('reportGrandValTamin');
+const syncTasmeehTamin = () => {
+  if (!tasmeehGenihTamin || !grandValTamin) return;
+  const raw = grandValTamin.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
+  const total = parseFloat(raw);
+  if (!Number.isFinite(total)) { tasmeehGenihTamin.textContent = ''; return; }
+  const totalQirsh = Math.round(Math.abs(total) * 100);
+  const genihNum = Math.floor(totalQirsh / 100);
+  const genihText = String(genihNum);
+  const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
+  const arabicWords = numberToArabicWords(genihNum);
+  tasmeehGenihTamin.textContent = arabicDigits + ' ' + arabicWords;
+  tasmeehGenihTamin.style.fontSize = genihText.length <= 4 ? '1.6cqw' : genihText.length <= 6 ? '1.3cqw' : '1.05cqw';
+};
+if (grandValTamin && tasmeehGenihTamin) {
+  syncTasmeehTamin();
+  new MutationObserver(syncTasmeehTamin).observe(grandValTamin, { childList: true, characterData: true, subtree: true });
+}
+
+// Arabic number to words
+function numberToArabicWords(n) {
+  if (n === 0) return 'صفر';
+  const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
+  const teens = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+  const tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  const hundreds = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+  if (n < 10) return ones[n];
+  if (n < 20) return teens[n - 10];
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    if (o === 0) return tens[t];
+    return ones[o] + ' و' + tens[t];
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    if (rem === 0) return hundreds[h];
+    return hundreds[h] + ' و' + numberToArabicWords(rem);
+  }
+  const th = Math.floor(n / 1000);
+  const rem = n % 1000;
+  let thWord = '';
+  if (th === 1) thWord = 'ألف';
+  else if (th === 2) thWord = 'ألفان';
+  else if (th >= 3 && th <= 10) thWord = numberToArabicWords(th) + ' آلاف';
+  else thWord = numberToArabicWords(th) + ' ألف';
+  if (rem === 0) return thWord;
+  return thWord + ' و' + numberToArabicWords(rem);
+}
+
+// Tasmeeh date sync
+let currentPeriod = 1;
+const tasmeehFromNaqfa = document.getElementById('tasmeehFromNaqfa');
+const tasmeehToNaqfa = document.getElementById('tasmeehToNaqfa');
+const tasmeehFromTamin = document.getElementById('tasmeehFromTamin');
+const tasmeehToTamin = document.getElementById('tasmeehToTamin');
+function syncTasmeehDates() {
+  const period = currentPeriod;
+  const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
+  const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
+  const start = period === 1 ? 1 : 16;
+  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
+  const dateStr = `${start}/${month}/${year}`;
+  const dateEnd = `${end}/${month}/${year}`;
+  if (tasmeehFromNaqfa) tasmeehFromNaqfa.textContent = dateStr;
+  if (tasmeehToNaqfa) tasmeehToNaqfa.textContent = dateEnd;
+  if (tasmeehFromTamin) tasmeehFromTamin.textContent = dateStr;
+  if (tasmeehToTamin) tasmeehToTamin.textContent = dateEnd;
+}
+syncTasmeehDates();
+
+// Period button handlers
+document.querySelectorAll('[data-action="applyPeriod1"]').forEach(btn => {
+  btn.addEventListener('click', () => { currentPeriod = 1; syncTasmeehDates(); });
+});
+document.querySelectorAll('[data-action="applyPeriod2"]').forEach(btn => {
+  btn.addEventListener('click', () => { currentPeriod = 2; syncTasmeehDates(); });
+});
+document.getElementById('monthPicker')?.addEventListener('change', syncTasmeehDates);
+document.getElementById('yearPicker')?.addEventListener('change', syncTasmeehDates);
+
+// Input handlers
+document.querySelectorAll('.disb-field[contenteditable="true"]').forEach(el => {
+  el.spellcheck = false;
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+});
+
+// Print forms
+document.querySelectorAll('[data-print-disb]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const isTasmeeh = btn.dataset.printDisb?.includes('tasmeeh');
+    const css = isTasmeeh
+      ? (document.getElementById('tasmeehStyles')?.textContent || '')
+      : (document.getElementById('disbStyles')?.textContent || '');
+    const sheet = document.querySelector('#' + btn.dataset.printDisb + ' .disb-sheet').cloneNode(true);
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
+    document.body.appendChild(frame);
+    frame.srcdoc =
+      '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
+      css +
+      'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
+      sheet.outerHTML +
+      '</body></html>';
+    frame.onload = () => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      setTimeout(() => frame.remove(), 1500);
+    };
+  });
+});
+
+// Print reports
+document.querySelectorAll('[data-print-report]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const sec = document.getElementById(btn.dataset.printReport);
+    if (!sec) return;
+    const table = sec.querySelector('.report-body table').cloneNode(true);
+    const printTitle = btn.dataset.printReport === 'reportNaqfa' ? 'فاتوره وجبات كلى نفقة' : 'فاتوره وجبات كلى تأمين';
+    const titleText = document.getElementById('sheetTitle')?.textContent || '';
+    const periodText = titleText.split(' — ').pop().trim();
+    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
+    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
+    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة التقرير</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  .head { text-align: center; margin-bottom: 10px; }
+  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  td.report-name { text-align: right; font-weight: bold; }
+  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  .signatures div { font-size: 10pt; }
+  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
+</style></head><body></body></html>`);
+    const head = w.document.createElement('div');
+    head.className = 'head';
+    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
+    w.document.body.appendChild(head);
+    const h2 = w.document.createElement('h2');
+    h2.textContent = `${printTitle} — ${periodLabel}`;
+    w.document.body.appendChild(h2);
+    w.document.body.appendChild(table);
+    const sigs = w.document.createElement('div');
+    sigs.className = 'signatures';
+    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+      const d = w.document.createElement('div');
+      d.innerHTML = `<strong>${role}</strong>: ____________`;
+      sigs.appendChild(d);
+    });
+    w.document.body.appendChild(sigs);
+    const note = w.document.createElement('div');
+    note.className = 'note';
+    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
+    w.document.body.appendChild(note);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  });
+});
+
+// Print all period forms in sequence (Page 2 - 6 forms)
+document.getElementById('printAllPeriod')?.addEventListener('click', () => {
+  const forms = [
+    { id: 'reportNaqfa', css: 'report', title: 'فاتوره كلى نفقة' },
+    { id: 'reportTamin', css: 'report', title: 'فاتوره كلى تأمين' },
+    { id: 'disbursementFormSectionNaqfa', css: 'disb', title: 'استمارة صرف كلى نفقة' },
+    { id: 'tasmeehFormSectionNaqfa', css: 'tasmeeh', title: 'استمارة تسميح كلى نفقة' },
+    { id: 'disbursementFormSectionTamin', css: 'disb', title: 'استمارة صرف كلى تأمين' },
+    { id: 'tasmeehFormSectionTamin', css: 'tasmeeh', title: 'استمارة تسميح كلى تأمين' }
+  ];
+
+  let index = 0;
+
+  function printFrame(srcdoc, onDone) {
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
+    document.body.appendChild(frame);
+    frame.srcdoc = srcdoc;
+    frame.onload = () => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      setTimeout(() => {
+        frame.remove();
+        onDone && onDone();
+      }, 1500);
+    };
+  }
+
+  function next() {
+    if (index >= forms.length) return;
+    const form = forms[index];
+
+    // --- Disbursement / Tasmeeh forms: mirror the individual print button exactly ---
+    if (form.css === 'disb' || form.css === 'tasmeeh') {
+      const cssId = form.css === 'tasmeeh' ? 'tasmeehStyles' : 'disbStyles';
+      const css = document.getElementById(cssId)?.textContent || '';
+      const sheet = document.querySelector('#' + form.id + ' .disb-sheet')?.cloneNode(true);
+      if (!sheet) { index++; next(); return; }
+      const srcdoc =
+        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
+        css +
+        'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
+        sheet.outerHTML +
+        '</body></html>';
+      printFrame(srcdoc, () => { index++; setTimeout(next, 500); });
+      return;
+    }
+
+    // --- Report tables ---
+    const titleText = document.getElementById('sheetTitle')?.textContent || '';
+    const periodText = titleText.split(' — ').pop().trim();
+    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
+    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
+    const printTitle = form.id === 'reportNaqfa' ? 'فاتوره وجبات كلى نفقة' : 'فاتوره وجبات كلى تأمين';
+    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
+
+    const tbl = document.querySelector('#' + form.id + ' .report-body table')?.cloneNode(true);
+    if (!tbl) { index++; next(); return; }
+
+    const reportCss = `<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  .head { text-align: center; margin-bottom: 10px; }
+  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
+  td.report-name { text-align: right; font-weight: bold; }
+  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  .signatures div { font-size: 10pt; }
+  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
+</style>`;
+
+    const content = `<div class="head"><div class="org-name">${APP_CONFIG.invoiceOrgName}</div></div>
+<h2>${printTitle} — ${periodLabel}</h2>` + tbl.outerHTML +
+`<div class="signatures" style="display:flex;justify-content:space-between;margin-top:40px;">
+<div><strong>مسؤول التغذية - محمد الثلث</strong>: ____________</div>
+<div><strong>المدير المالي</strong>: ____________</div>
+<div><strong>مدير المستشفى</strong>: ____________</div>
+</div>
+<div class="note" style="text-align:center;font-size:8pt;color:#666;margin-top:14px;">هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط</div>`;
+
+    const srcdoc =
+      '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      reportCss +
+      'body{margin:0;background:#fff}</style></head><body>' +
+      content +
+      '</body></html>';
+    printFrame(srcdoc, () => { index++; setTimeout(next, 500); });
+  }
+
+  next();
+});
 </script>
 </body>
 </html>
