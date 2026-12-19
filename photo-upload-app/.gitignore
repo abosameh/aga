@@ -1,0 +1,5 @@
+local.properties
+camera-upload.apk
+.gradle/
+build/
+app/build/

@@ -30,5 +30,6 @@
   "28": "nvidia-proxy.js",
   "29": "app-state.js",
   "30": "form-templates.js",
-  "31": "nvidia-proxy.js"
+  "31": "nvidia-proxy.js",
+  "32": "generate-pics-manifest.js"
 }

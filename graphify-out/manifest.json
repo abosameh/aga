@@ -120,8 +120,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy-pages.yml": {
-    "mtime": 1797701720.2422993,
-    "ast_hash": "467e6e232ce39a42ac102b7083473b4d",
+    "mtime": 1797721376.2128718,
+    "ast_hash": "63e1bb08d3f4bd5c91268579fa5d6d4f",
     "semantic_hash": ""
   },
   "DEPLOY.md": {
@@ -372,6 +372,36 @@
   "scripts/generate-pics-manifest.js": {
     "mtime": 1797717725.2649226,
     "ast_hash": "4c4e93f0f10306a5a6efa5d387257fb9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/build.gradle.kts": {
+    "mtime": 1797720294.1448867,
+    "ast_hash": "5e34e31ee07ab229d6cb210fb8ee50d9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/java/com/abosameh/cameraupload/MainActivity.kt": {
+    "mtime": 1797720183.3888884,
+    "ast_hash": "c0841adf7c3eab06977b820c01d73ae2",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/build.gradle.kts": {
+    "mtime": 1797718509.1729116,
+    "ast_hash": "324bacfb8224f6c1db0437494b9fc9b4",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/gradlew": {
+    "mtime": 1797718768.188908,
+    "ast_hash": "f092910dfa8e47c5a37a452c3f6baf8a",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/settings.gradle.kts": {
+    "mtime": 1797718509.1729116,
+    "ast_hash": "837f38bc19cbc4e4d021d3f8148b1cee",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/README.md": {
+    "mtime": 1797718892.3769064,
+    "ast_hash": "35407ed70ffd6018b6444dee10497169",
     "semantic_hash": ""
   }
 }

@@ -1,16 +1,16 @@
 # Graph Report - aga-v2  (2026-12-19)
 
 ## Corpus Check
-- 32 files · ~1,865,020 words
+- 38 files · ~1,867,371 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 249 nodes · 241 edges · 33 communities (17 shown, 16 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
+- 283 nodes · 286 edges · 39 communities (23 shown, 16 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `86e4a733`
+- Built from commit: `8c29c624`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,18 +47,21 @@
 - app-state.js
 - nvidia-proxy.js
 - generate-pics-manifest.js
+- MainActivity
+- Camera Upload APK
+- gradlew
 
 ## God Nodes (most connected - your core abstractions)
-1. `files` - 15 edges
-2. `scripts` - 12 edges
-3. `Modular Firebase SDK migration plan` - 9 edges
-4. `build` - 8 edges
-5. `نظام إدارة الوجبات — مستشفى أجا النموذجي` - 8 edges
-6. `Deployment` - 6 edges
-7. `get()` - 5 edges
-8. `linux` - 4 edges
-9. `genId()` - 3 edges
-10. `set()` - 3 edges
+1. `MainActivity` - 17 edges
+2. `files` - 15 edges
+3. `scripts` - 12 edges
+4. `Modular Firebase SDK migration plan` - 9 edges
+5. `build` - 8 edges
+6. `نظام إدارة الوجبات — مستشفى أجا النموذجي` - 8 edges
+7. `Deployment` - 6 edges
+8. `get()` - 5 edges
+9. `linux` - 4 edges
+10. `Camera Upload APK` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -66,7 +69,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (33 total, 16 thin omitted)
+## Communities (39 total, 16 thin omitted)
 
 ### Community 0 - "db.cjs"
 Cohesion: 0.12
@@ -132,8 +135,20 @@ Nodes (5): APP_CONFIG, FIREBASE_CONFIG, PERIODS, REPORTS, SHEETS
 Cohesion: 0.40
 Nodes (5): __dirname, EXTENSIONS, generate(), MANIFEST_PATH, PICS_DIR
 
+### Community 33 - "MainActivity"
+Cohesion: 0.16
+Nodes (10): Bitmap, Bundle, Button, ComponentActivity, EditText, ImageView, JSONObject, MainActivity (+2 more)
+
+### Community 34 - "Camera Upload APK"
+Cohesion: 0.40
+Nodes (4): Camera Upload APK, First run setup (in the app), Install, Rebuild
+
+### Community 35 - "gradlew"
+Cohesion: 0.83
+Nodes (3): gradlew script, die(), warn()
+
 ## Knowledge Gaps
-- **125 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+120 more)
+- **128 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+123 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -141,13 +156,13 @@ Nodes (5): __dirname, EXTENSIONS, generate(), MANIFEST_PATH, PICS_DIR
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `files` connect `files` to `build`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **Why does `electron/**/*` connect `files` to `preload.cjs`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Why does `build` connect `build` to `files`, `package.json`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **What connects `path`, `fs`, `crypto` to the rest of the system?**
-  _125 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _128 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `db.cjs` be split into smaller, more focused modules?**
   _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
 - **Should `files` be split into smaller, more focused modules?**

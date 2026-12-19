@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   "electron/main.cjs": {
-    "mtime": 1797701720.2596824,
-    "ast_hash": "6e9b67b507040c80d6737aa558c0d7e4",
+    "mtime": 1797717732.2129223,
+    "ast_hash": "32cae293fe80b014b8c055ccf442f2b7",
     "semantic_hash": ""
   },
   "electron/preload.cjs": {
@@ -85,13 +85,13 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "835fb8b060fd578e644299e8026ea35e",
+    "mtime": 1797717732.2049224,
+    "ast_hash": "95cf6de4bb2cbe5790db6ae7702380d1",
     "semantic_hash": ""
   },
   "pics/manifest.json": {
-    "mtime": 1797701720.2691453,
-    "ast_hash": "001512864d1a278642950948d4419c25",
+    "mtime": 1797717742.1769223,
+    "ast_hash": "b874a62a83dc70c2f9491fbf7bf99336",
     "semantic_hash": ""
   },
   "scripts/backup.js": {
@@ -367,6 +367,11 @@
   "signature.png": {
     "mtime": 1797701720.2723405,
     "ast_hash": "c71423f93c90b70a8163026a2bffdeb6",
+    "semantic_hash": ""
+  },
+  "scripts/generate-pics-manifest.js": {
+    "mtime": 1797717725.2649226,
+    "ast_hash": "4c4e93f0f10306a5a6efa5d387257fb9",
     "semantic_hash": ""
   }
 }

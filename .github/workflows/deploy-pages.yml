@@ -33,12 +33,17 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Generate pics manifest
+        run: node scripts/generate-pics-manifest.js
+
       - name: Stage site (allowlist — never publish repo internals)
         run: |
-          mkdir -p _site/css _site/js
+          mkdir -p _site/css _site/js _site/pics
           cp -- *.html *.png *.webmanifest sw.js _site/
           cp css/*.css _site/css/
           cp js/*.js _site/js/
+          cp -r pics/. _site/pics/
+          rm -f _site/pics/nvidia-proxy.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
