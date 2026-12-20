@@ -1,7 +1,7 @@
-# Graph Report - ..  (2026-12-20)
+# Graph Report - aga-v2  (2026-12-20)
 
 ## Corpus Check
-- 38 files · ~152,186 words
+- 38 files · ~172,098 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

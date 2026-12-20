@@ -1,16 +1,16 @@
 # Graph Report - aga-v2  (2026-12-20)
 
 ## Corpus Check
-- 38 files · ~172,098 words
+- 41 files · ~184,649 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 304 nodes · 352 edges · 38 communities (22 shown, 16 thin omitted)
+- 305 nodes · 353 edges · 38 communities (22 shown, 16 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f00116e5`
+- Built from commit: `75864730`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -52,7 +52,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainActivity` - 34 edges
-2. `files` - 16 edges
+2. `files` - 17 edges
 3. `scripts` - 12 edges
 4. `Modular Firebase SDK migration plan` - 9 edges
 5. `build` - 8 edges
@@ -76,7 +76,7 @@ Nodes (15): add(), createCred(), crypto, Database, findCredByEmail(), findCredBy
 
 ### Community 1 - "files"
 Cohesion: 0.08
-Nodes (20): { app, BrowserWindow, Menu, shell, ipcMain, session }, db, fs, path, files, 50.jpg, admin.html, auth.html (+12 more)
+Nodes (21): { app, BrowserWindow, Menu, shell, ipcMain, session }, db, fs, path, files, 50.jpg, admin.html, auth.html (+13 more)
 
 ### Community 2 - "package.json"
 Cohesion: 0.07
@@ -143,7 +143,7 @@ Cohesion: 0.83
 Nodes (3): gradlew script, die(), warn()
 
 ## Knowledge Gaps
-- **130 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+125 more)
+- **131 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+126 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -151,16 +151,16 @@ Nodes (3): gradlew script, die(), warn()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `files` connect `files` to `build`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Why does `electron/**/*` connect `files` to `preload.cjs`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Why does `build` connect `build` to `files`, `package.json`?**
   _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **What connects `path`, `fs`, `crypto` to the rest of the system?**
-  _130 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _131 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `db.cjs` be split into smaller, more focused modules?**
   _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
 - **Should `files` be split into smaller, more focused modules?**
-  _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._

@@ -210,8 +210,8 @@
     "semantic_hash": ""
   },
   "page8.html": {
-    "mtime": 1797715166.5889583,
-    "ast_hash": "f461d76a469d2608771b5aee7238e768",
+    "mtime": 1797791047.4039016,
+    "ast_hash": "a12f49927707d34a58b14f8448fd2bb8",
     "semantic_hash": ""
   },
   "pages/template-summary.html": {
@@ -305,8 +305,8 @@
     "semantic_hash": ""
   },
   "photo-upload-app/app/src/main/java/com/abosameh/cameraupload/MainActivity.kt": {
-    "mtime": 1797781843.71603,
-    "ast_hash": "e6671c4e5f0d15a6133dc22992a0f532",
+    "mtime": 1797784775.859989,
+    "ast_hash": "69cff3b9cefa8066d53c2d09625d35ae",
     "semantic_hash": ""
   },
   "photo-upload-app/build.gradle.kts": {
@@ -325,8 +325,8 @@
     "semantic_hash": ""
   },
   "photo-upload-app/README.md": {
-    "mtime": 1797781854.3920298,
-    "ast_hash": "81a129fdc45e2a38b55612fd665787c2",
+    "mtime": 1797784786.6679888,
+    "ast_hash": "a876a89f4bfc2ecb7ff60a08dddb9271",
     "semantic_hash": ""
   },
   "pics/1.jpg": {
@@ -342,6 +342,86 @@
   "pics/IMG_6_9_2026.jpg": {
     "mtime": 1797777808.368086,
     "ast_hash": "7c06a2945cbd2df5481f2649ebe870bc",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1797785040.1544323,
+    "ast_hash": "df3e60997bf24c32b4959db2c7d60243",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1797785040.278594,
+    "ast_hash": "d2e137d1e87c1014c4edd62f100a9bd2",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
+    "mtime": 1797785040.1554081,
+    "ast_hash": "df3e60997bf24c32b4959db2c7d60243",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1797785040.1501513,
+    "ast_hash": "29ff5f091897cbf8769042bdc56e238e",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1797785040.2728114,
+    "ast_hash": "abd5282902f956433f7bc4b31e525d8b",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
+    "mtime": 1797785040.1507025,
+    "ast_hash": "29ff5f091897cbf8769042bdc56e238e",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1797785040.1559854,
+    "ast_hash": "45e3a9cfebb57c89220981af5ee343eb",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797785040.2799854,
+    "ast_hash": "8bee215a6ac15e72989411b93f77ab7d",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
+    "mtime": 1797785040.16147,
+    "ast_hash": "45e3a9cfebb57c89220981af5ee343eb",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1797785040.1639853,
+    "ast_hash": "c3bc4146c32493259bcfdd5d61aed9ea",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797785040.2919853,
+    "ast_hash": "87e293c7eebfd945ed430b797095c32d",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
+    "mtime": 1797785040.1679852,
+    "ast_hash": "c3bc4146c32493259bcfdd5d61aed9ea",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1797785040.1759853,
+    "ast_hash": "99c83d3d8e0a7d10cdb5261cd79df8d9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797785040.3079853,
+    "ast_hash": "9427ce8b45e5dcd7c0e8e273c774a7de",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
+    "mtime": 1797785040.1839852,
+    "ast_hash": "99c83d3d8e0a7d10cdb5261cd79df8d9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/\u0627\u0633\u062a\u0645\u0627\u0631\u0629.png": {
+    "mtime": 1797785040.0854151,
+    "ast_hash": "ffaa31611755ff4b5226112ce234eb44",
     "semantic_hash": ""
   }
 }

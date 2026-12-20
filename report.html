@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="description" content="تقرير مجمع: بيان فاتورة صفحات ١ إلى ٥ حسب التاريخ">
+<title>التقرير المجمع — نظام إدارة الوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  .report-wrap { background:#fff; border-radius:8px; padding:14px 16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .report-wrap h1 { font-size:20px; text-align:center; margin:2px 0 4px; }
+  .report-sub { text-align:center; font-size:13px; color:#475569; margin-bottom:12px; }
+  .report-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin-bottom:12px; }
+  .report-controls select { padding:5px 8px; font-size:13px; }
+  .report-controls .btn.active { background:#0d47a1; color:#fff; }
+  table.report-table { border-collapse:collapse; width:100%; table-layout:fixed; }
+  .report-table th, .report-table td { border:1.5px solid #445; padding:5px 4px; text-align:center; font-size:12.5px; }
+  .report-table th { background:#dbe7f3; font-weight:700; }
+  .report-table td.date-col { font-weight:700; background:#eef4fb; white-space:nowrap; }
+  .report-table .qty { font-weight:700; font-size:13px; }
+  .report-table .val { display:block; font-size:11px; color:#0d47a1; font-weight:700; }
+  .report-table tfoot td { background:#dbe7f3; font-weight:800; }
+  .report-table td.empty { color:#94a3b8; }
+  .report-note { font-size:12px; color:#64748b; text-align:center; margin-top:10px; }
+  @media print {
+    .no-print, .topbar, .toolbar, .footer, .offline-indicator, .report-controls { display:none !important; }
+    .app { padding:0 !important; }
+    .report-wrap { box-shadow:none; padding:4px 6px; }
+    .report-table th, .report-table td { font-size:10.5px; padding:3px; }
+    .report-table .val { font-size:9.5px; }
+  }
+  @page { size: A4 landscape; margin: 12mm 8mm; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
+      <div>
+        <div class="org-name">وزارة الصحة والسكان</div>
+        <div class="org-name">مستشفى أجا النموذجي — قسم التغذية</div>
+      </div>
+    </div>
+    <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">🏠 الرئيسية</a>
+      <a href="page1.html">👥 العاملين</a>
+      <a href="page2.html">🩺 الكلى والوحدات</a>
+      <a href="page3.html">🏥 المجاني</a>
+      <a href="page4.html">💳 التأمين</a>
+      <a href="page5.html">📋 النفقة</a>
+      <a href="page6.html">🧾 بيان فاتوره</a>
+      <a href="page7.html">🧾 فاتوره العاملين</a>
+      <a href="page8.html">📋 الحركة اليومية</a>
+      <a href="ocr.html">✨ Vision استخراج</a>
+      <span class="status" id="saveStatus" role="status" aria-live="polite"></span>
+      <a href="admin.html" id="adminLink">⚙️ لوحة المسؤول</a>
+      <span id="userChip" class="user-chip"></span>
+      <button id="changePwdBtn" class="btn btn-sm" style="display:none;">🔑 كلمة المرور</button>
+      <button id="logoutBtn" class="btn btn-sm" style="display:none;">تسجيل الخروج</button>
+    </nav>
+  </div>
+
+  <div class="report-wrap">
+    <h1>التقرير المجمع — إجماليات بيان الفاتورة حسب الفترة</h1>
+    <div class="report-sub" id="reportSub">…</div>
+
+    <div class="report-controls no-print">
+      <label>الشهر <select id="repMonth" aria-label="الشهر"></select></label>
+      <label>السنة <select id="repYear" aria-label="السنة"></select></label>
+      <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
+      <span class="status" id="loadStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="report-table" id="reportTable">
+        <thead id="reportHead"></thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot id="reportFoot"></tfoot>
+      </table>
+    </div>
+    <div class="report-note">كل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية، والكلى مقسمة إلى نفقة وتأمين. تُحسب القيم من أسعار الجداول المعرفة في النظام.</div>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة © <span id="currentYear"></span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث
+    </div>
+    <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+
+</div>
+
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/cells.js"></script>
+<script src="js/app-bootstrap.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const COLUMNS = [
+    { id: 'page3', label: 'المجاني' },
+    { id: 'page4', label: 'التأمين' },
+    { id: 'page5', label: 'نفقة الدولة' },
+    { id: 'page1', label: 'العاملين' },
+    { id: 'page2', label: 'الكلى — نفقة', dept: 'كلى نفقة' },
+    { id: 'page2', label: 'الكلى — تأمين', dept: 'كلى تأمين' }
+  ];
+
+  let profile = null;
+
+  const $ = id => document.getElementById(id);
+  const setStatus = msg => { const el = $('loadStatus'); if (el) el.textContent = msg; };
+  const sheetDef = id => SHEETS.find(s => s.id === id);
+
+  function recordTs(r) {
+    if (!r) return 0;
+    const u = r.updatedAt;
+    if (u) {
+      if (typeof u.toDate === 'function') return u.toDate().getTime();
+      if (u.seconds) return u.seconds * 1000;
+      const t = Date.parse(u);
+      if (!Number.isNaN(t)) return t;
+    }
+    return r.savedAt ? Date.parse(r.savedAt) || 0 : 0;
+  }
+
+  async function loadSheetCells(sheetId, periodKey) {
+    let cloudRec = null;
+    try { cloudRec = await Cloud.getGrid(sheetId, periodKey); } catch (_) { /* local only */ }
+    const localRec = Storage.getRecord(sheetId, periodKey);
+    const useLocal = localRec && (!cloudRec || recordTs(localRec) > recordTs(cloudRec) + 30000);
+    const src = useLocal ? localRec : cloudRec;
+    if (!src) return {};
+    const cloned = JSON.parse(JSON.stringify(src.cells || src));
+    return CellCodec.upgrade(cloned, sheetDef(sheetId));
+  }
+
+  function sheetPeriodTotals(sheet, cells, deptName) {
+    const totalCols = sheet.depts.reduce((s, d) => s + d.span, 0);
+    const finalCol = sheet.depts.some(d => d.finalSum) ? totalCols : 0;
+    let colStart = 1, colEnd = totalCols;
+    if (deptName) {
+      let off = 0, found = null;
+      for (const d of sheet.depts) {
+        if (d.name === deptName) { found = { off, span: d.span }; break; }
+        off += d.span;
+      }
+      if (!found) return { qty: 0, val: 0 };
+      colStart = found.off + 1;
+      colEnd = found.off + found.span;
+    }
+    const dataRows = sheet.rows - 3;
+    let qty = 0, val = 0;
+    for (let r = 1; r <= dataRows; r++) {
+      for (let c = colStart; c <= colEnd; c++) {
+        if (c === finalCol) continue;
+        const q = toNum(CellCodec.get(cells, c, r));
+        qty += q;
+        val += q * ((sheet.prices && sheet.prices[c - 1]) || 0);
+      }
+    }
+    return { qty, val };
+  }
+
+  async function loadReport() {
+    const month = Number($('repMonth').value);
+    const year = Number($('repYear').value);
+    if (!month || !year) return;
+    $('reportSub').textContent = `عن شهر ${month}/${year} — مجمع حسب الفترة النصف شهرية (من ١ إلى ١٥ / من ١٦ إلى نهاية الشهر)`;
+    setStatus('جاري التحميل...');
+
+    const readable = COLUMNS.filter(s => Auth.can(profile, s.id, 'read'));
+    const sheetIds = [...new Set(readable.map(s => s.id))];
+    const cellsBySheetPeriod = {};
+    for (const id of sheetIds) {
+      cellsBySheetPeriod[id] = [];
+      for (const period of [1, 2]) {
+        const periodKey = buildPeriodKey(id, year, month, period);
+        cellsBySheetPeriod[id].push(await loadSheetCells(id, periodKey));
+      }
+    }
+    const colTotals = (col, periodIdx) =>
+      sheetPeriodTotals(sheetDef(col.id), cellsBySheetPeriod[col.id][periodIdx], col.dept);
+    const cellHtml = t => (t.qty || t.val)
+      ? `<td><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span></td>`
+      : '<td class="empty">—</td>';
+
+    $('reportHead').innerHTML = '<tr><th style="width:16%">الفترة</th>' +
+      readable.map(s => `<th>${s.label}</th>`).join('') + '</tr>';
+
+    const periodLabels = ['من ١ إلى ١٥', 'من ١٦ إلى نهاية الشهر'];
+    $('reportBody').innerHTML = periodLabels.map((label, pi) =>
+      `<tr><td class="date-col">${label}</td>${readable.map(col => cellHtml(colTotals(col, pi))).join('')}</tr>`
+    ).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
+
+    $('reportFoot').innerHTML = '<tr><td>الإجمالي</td>' +
+      readable.map(col => {
+        const a = colTotals(col, 0), b = colTotals(col, 1);
+        return cellHtml({ qty: a.qty + b.qty, val: a.val + b.val });
+      }).join('') + '</tr>';
+
+    const skipped = COLUMNS.filter(s => !readable.includes(s)).map(s => s.label);
+    setStatus('تم التحميل' + (skipped.length ? ` — غير متاح لصلاحياتك: ${skipped.join('، ')}` : ''));
+  }
+
+  function forbiddenHtml() {
+    return `
+      <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
+        <h2 style="color:#c62828">غير مسموح لك بعرض هذه الصفحة</h2>
+        <p style="color:#64748b;margin:12px 0 24px">يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p>
+        <a href="index.html" style="padding:10px 22px;background:#1565c0;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">العودة للرئيسية</a>
+      </div>`;
+  }
+
+  async function initReport() {
+    if (await Auth.guardBootstrap()) return;
+    const sdk = await FirebaseInit.ready();
+    const fbUser = sdk ? await FirebaseInit.currentUser() : null;
+    profile = await Auth.currentProfile();
+
+    if (sdk && !fbUser) {
+      window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    if (!Auth.can(profile, 'page3', 'read')) {
+      document.body.innerHTML = forbiddenHtml();
+      return;
+    }
+
+    const userChipEl = $('userChip');
+    if (userChipEl) userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+    const adminLink = $('adminLink');
+    if (adminLink) adminLink.style.display = (profile && profile.role === 'admin') ? '' : 'none';
+    const isOnline = FirebaseInit.isConfigured() && !profile.isGuest;
+    const logoutBtn = $('logoutBtn');
+    if (logoutBtn) logoutBtn.style.display = isOnline ? '' : 'none';
+    const pwdBtn = $('changePwdBtn');
+    if (pwdBtn) pwdBtn.style.display = isOnline ? '' : 'none';
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        await Auth.signOut();
+        window.location.href = 'auth.html';
+      });
+    }
+    if (pwdBtn) {
+      pwdBtn.addEventListener('click', async () => {
+        if (!FirebaseInit.isConfigured() || profile.isGuest) return;
+        const cur = prompt('كلمة المرور الحالية:');
+        if (!cur) return;
+        const nw = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):');
+        if (!nw || nw.length < 6) { setStatus('كلمة المرور قصيرة (٦ أحرف على الأقل)'); return; }
+        const res = await Auth.changePassword(cur, nw);
+        setStatus(res.ok ? '✅ تم تغيير كلمة المرور' : '❌ ' + res.error);
+      });
+    }
+
+    const today = new Date();
+    populateSelect($('repMonth'), Array.from({ length: 12 }, (_, i) => i + 1), today.getMonth() + 1);
+    populateSelect($('repYear'), Array.from({ length: 11 }, (_, i) => today.getFullYear() - 5 + i), today.getFullYear());
+    $('currentYear').textContent = today.getFullYear();
+
+    $('repMonth').addEventListener('change', loadReport);
+    $('repYear').addEventListener('change', loadReport);
+    $('printBtn').addEventListener('click', () => window.print());
+
+    await loadReport();
+  }
+
+  AppBootstrap.init(initReport);
+})();
+</script>
+</body>
+</html>
