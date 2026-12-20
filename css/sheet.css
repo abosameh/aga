@@ -182,3 +182,8 @@ body.offline .offline-indicator { opacity: 1; transform: translateY(0); }
 .sr-total { font-weight: 800; color: #0d47a1; background: #eaf2fb; border-radius: 8px; padding: 3px 10px; font-size: 12px; }
 #savedReportsSection { margin-top: 14px; }
 #savedReports .empty { text-align: center; color: #64748b; padding: 24px; }
+
+/* Disbursement form: signature row out of flow so it cannot stretch the
+   picture container (overlay fields are positioned by % of its height). */
+section.report .disb-pic { margin-bottom: 96px; }
+.disb-pic .disb-sign-row { position: absolute; left: 0; right: 0; top: 100%; }

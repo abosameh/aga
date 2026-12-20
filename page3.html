@@ -20,7 +20,8 @@
 
 <style id="disbStyles">
   .disb-sheet { background:#fff; padding:6px; font-family:'Amiri','Traditional Arabic',serif; }
-  .disb-pic { position:relative; max-width:840px; margin:0 auto; container-type:inline-size; }
+  .disb-pic { position:relative; max-width:840px; margin:0 auto 96px; container-type:inline-size; }
+  .disb-sign-row { position:absolute; left:0; right:0; top:100%; }
   .disb-pic img { width:100%; display:block; }
   .disb-field { position:absolute; background:transparent; border:none; color:#000; text-align:center; font-family:inherit; font-size:13px; font-size:2cqw; line-height:1.15; padding:0 2px; cursor:text; min-width:14px; }
   .disb-field.cell { border-bottom:none; }
@@ -45,7 +46,9 @@
   .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:15px; }
   .tasmeeh-form .blank:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
   @media print {
-    .tasmeeh-form .blank { border-bottom:2px solid #000; }
+    .tasmeeh-form { font-size:20px; line-height:2.4; }
+    .tasmeeh-form .blank { border-bottom:2px solid #000; font-size:19px; }
+    .tasmeeh-form .tasmeeh-amount { font-size:26px; font-weight:800; color:#0a3a8a; min-width:220px; }
     @page { size: A4 portrait; margin: 20mm; }
   }
 </style>
@@ -258,7 +261,7 @@
           <div class="tasmeeh-body">
             نرجو من سيادتكم التكرم بالموافقة على صرف مبلغ<br>
             <span class="blank tasmeeh-amount" id="tasmeehTotalGenihMagani" contenteditable="true" style="min-width:180px;"></span> جنيه مصري،<br>
-            وذلك مقابل توريد وجبات جاهزة للمستشفى عن الفترة<br>
+            وذلك مقابل توريد وجبات مطهية للمستشفى عن الفترة<br>
             <div class="tasmeeh-dates">
               من <span class="blank tasmeeh-from" id="tasmeehFromMagani" contenteditable="true" style="min-width:120px;"></span>
               <span class="tasmeeh-until">حتى</span>

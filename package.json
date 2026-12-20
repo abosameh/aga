@@ -38,6 +38,7 @@
       "setup.html",
       "ocr.html",
       "page*.html",
+      "50.jpg",
       "css/**/*",
       "js/**/*",
       "logo.png",

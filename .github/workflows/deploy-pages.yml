@@ -39,7 +39,7 @@ jobs:
       - name: Stage site (allowlist — never publish repo internals)
         run: |
           mkdir -p _site/css _site/js _site/pics
-          cp -- *.html *.png *.webmanifest sw.js _site/
+          cp -- *.html *.png *.jpg *.webmanifest sw.js _site/
           cp css/*.css _site/css/
           cp js/*.js _site/js/
           cp -r pics/. _site/pics/

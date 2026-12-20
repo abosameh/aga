@@ -155,7 +155,7 @@
       +     '<div class="tasmeeh-body">'
       +       'نرجو من سيادتكم التكرم بالموافقة على صرف مبلغ<br>'
       +       '<span class="blank tasmeeh-amount" id="' + prefix + 'TotalGenih" contenteditable="true" style="min-width:180px;"></span> جنيه مصري،<br>'
-      +       'وذلك مقابل توريد وجبات جاهزة للمستشفى عن الفترة<br>'
+      +       'وذلك مقابل توريد وجبات مطهية للمستشفى عن الفترة<br>'
       +       '<div class="tasmeeh-dates">'
       +         'من <span class="blank tasmeeh-from" id="' + prefix + 'From" contenteditable="true" style="min-width:120px;"></span>'
       +         '<span class="tasmeeh-until">حتى</span>'

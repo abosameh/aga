@@ -85,13 +85,13 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797717732.2049224,
-    "ast_hash": "95cf6de4bb2cbe5790db6ae7702380d1",
+    "mtime": 1797777248.9960938,
+    "ast_hash": "49718691bf89c7b9d09670d2a1d40c3b",
     "semantic_hash": ""
   },
   "pics/manifest.json": {
-    "mtime": 1797717742.1769223,
-    "ast_hash": "b874a62a83dc70c2f9491fbf7bf99336",
+    "mtime": 1797723185.5488465,
+    "ast_hash": "e687ea373e58a8cd5dba525e956e0dbe",
     "semantic_hash": ""
   },
   "scripts/backup.js": {
@@ -120,8 +120,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy-pages.yml": {
-    "mtime": 1797721376.2128718,
-    "ast_hash": "63e1bb08d3f4bd5c91268579fa5d6d4f",
+    "mtime": 1797777248.9960938,
+    "ast_hash": "cb2da115818c503dd4cbf887fc24ebb1",
     "semantic_hash": ""
   },
   "DEPLOY.md": {
@@ -135,8 +135,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797701720.2422993,
-    "ast_hash": "fd054f7fb9441489aafd089259ef0f09",
+    "mtime": 1797721533.6958995,
+    "ast_hash": "c1a33e2f3e69e8ed61604f605de68140",
     "semantic_hash": ""
   },
   "admin.html": {
@@ -175,28 +175,28 @@
     "semantic_hash": ""
   },
   "page1.html": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "f21f3151828f933ca0818749a32717b5",
+    "mtime": 1797777695.1680875,
+    "ast_hash": "2d414ff0ca26392505f145aa07841487",
     "semantic_hash": ""
   },
   "page2.html": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "f5052c5f1e6c17c769920c0b7a33105d",
+    "mtime": 1797777695.1680875,
+    "ast_hash": "8e787c8a577ef19a4c41302b416390ef",
     "semantic_hash": ""
   },
   "page3.html": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "c0616b4afd10a8699858b1c2e0820ca5",
+    "mtime": 1797777695.1680875,
+    "ast_hash": "811f8c3f6dd9bdea68395d3aa2727ab2",
     "semantic_hash": ""
   },
   "page4.html": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "c181239f9eced9a8731d4766c96d3687",
+    "mtime": 1797777695.1680875,
+    "ast_hash": "4459150ba4354a6ce1ea49bb19a2fbed",
     "semantic_hash": ""
   },
   "page5.html": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "282b1b1d57d50bed04cb9dbe5b7ed961",
+    "mtime": 1797777695.1680875,
+    "ast_hash": "5911fe28a5befbb29cfce732208cfe46",
     "semantic_hash": ""
   },
   "page6.html": {
@@ -254,11 +254,6 @@
     "ast_hash": "ffaa31611755ff4b5226112ce234eb44",
     "semantic_hash": ""
   },
-  "pics/11.jpg": {
-    "mtime": 1797701720.2691453,
-    "ast_hash": "acf233d9039741dd1f683f51a9fc3818",
-    "semantic_hash": ""
-  },
   "pics/nvidia-proxy.js": {
     "mtime": 1797701720.2691453,
     "ast_hash": "b617e7e7969aa9a896acc1db1b67e108",
@@ -270,8 +265,8 @@
     "semantic_hash": ""
   },
   "js/form-templates.js": {
-    "mtime": 1797707690.8810623,
-    "ast_hash": "759b4f0225a0e273fda68b0807193c9e",
+    "mtime": 1797777695.1680875,
+    "ast_hash": "259ede1b05603e0a1ef2bd25e84d35b7",
     "semantic_hash": ""
   },
   "nvidia-proxy.js": {
@@ -294,76 +289,6 @@
     "ast_hash": "6230dbdad4ea886dbde3b18f60badec5",
     "semantic_hash": ""
   },
-  "pics/1.jpg": {
-    "mtime": 1797700334.0,
-    "ast_hash": "eed97865a4f360f87434a9abbbf952da",
-    "semantic_hash": ""
-  },
-  "pics/10.jpg": {
-    "mtime": 1797700708.0,
-    "ast_hash": "8b5a029657eea19b5266f73e43ea596d",
-    "semantic_hash": ""
-  },
-  "pics/12.jpg": {
-    "mtime": 1797700765.0,
-    "ast_hash": "f3f59a4e3590fadc00572764b64abca0",
-    "semantic_hash": ""
-  },
-  "pics/13.jpg": {
-    "mtime": 1797700784.0,
-    "ast_hash": "13a922e10e2737c0e9fd598504351c4b",
-    "semantic_hash": ""
-  },
-  "pics/14.jpg": {
-    "mtime": 1797700805.0,
-    "ast_hash": "f2e08e3d0444db1de2a3d411af49d6f4",
-    "semantic_hash": ""
-  },
-  "pics/15.jpg": {
-    "mtime": 1797700823.0,
-    "ast_hash": "1f9bd6c986181a48f307818d0673f24e",
-    "semantic_hash": ""
-  },
-  "pics/2.jpg": {
-    "mtime": 1797700478.0,
-    "ast_hash": "0906be5c5e1a7833a21ea20bab7f12ee",
-    "semantic_hash": ""
-  },
-  "pics/3.jpg": {
-    "mtime": 1797700517.0,
-    "ast_hash": "71c51b37200db95d1c548f6b322df4d2",
-    "semantic_hash": ""
-  },
-  "pics/4.jpg": {
-    "mtime": 1797700550.0,
-    "ast_hash": "7c196cce142915f8e22159ad6c2efb17",
-    "semantic_hash": ""
-  },
-  "pics/5.jpg": {
-    "mtime": 1797700576.0,
-    "ast_hash": "6ae7d71aabeb8d8d8ad429ed9e318017",
-    "semantic_hash": ""
-  },
-  "pics/6.jpg": {
-    "mtime": 1797700604.0,
-    "ast_hash": "2334277c1a1aba8643c278a013a3e97a",
-    "semantic_hash": ""
-  },
-  "pics/7.jpg": {
-    "mtime": 1797700639.0,
-    "ast_hash": "01da2a6947643e114a3d667528d1aee8",
-    "semantic_hash": ""
-  },
-  "pics/8.jpg": {
-    "mtime": 1797700660.0,
-    "ast_hash": "2db3edf8e1a9dc11978b3610ad437cd9",
-    "semantic_hash": ""
-  },
-  "pics/9.jpg": {
-    "mtime": 1797700687.0,
-    "ast_hash": "eb15ba8f365d654c112d96fa15c1e051",
-    "semantic_hash": ""
-  },
   "signature.png": {
     "mtime": 1797701720.2723405,
     "ast_hash": "c71423f93c90b70a8163026a2bffdeb6",
@@ -375,32 +300,32 @@
     "semantic_hash": ""
   },
   "photo-upload-app/app/build.gradle.kts": {
-    "mtime": 1797720294.1448867,
+    "mtime": 1797721534.2608175,
     "ast_hash": "5e34e31ee07ab229d6cb210fb8ee50d9",
     "semantic_hash": ""
   },
   "photo-upload-app/app/src/main/java/com/abosameh/cameraupload/MainActivity.kt": {
-    "mtime": 1797720183.3888884,
+    "mtime": 1797721534.261974,
     "ast_hash": "c0841adf7c3eab06977b820c01d73ae2",
     "semantic_hash": ""
   },
   "photo-upload-app/build.gradle.kts": {
-    "mtime": 1797718509.1729116,
+    "mtime": 1797721534.2626,
     "ast_hash": "324bacfb8224f6c1db0437494b9fc9b4",
     "semantic_hash": ""
   },
   "photo-upload-app/gradlew": {
-    "mtime": 1797718768.188908,
+    "mtime": 1797721534.2651289,
     "ast_hash": "f092910dfa8e47c5a37a452c3f6baf8a",
     "semantic_hash": ""
   },
   "photo-upload-app/settings.gradle.kts": {
-    "mtime": 1797718509.1729116,
+    "mtime": 1797721534.2655835,
     "ast_hash": "837f38bc19cbc4e4d021d3f8148b1cee",
     "semantic_hash": ""
   },
   "photo-upload-app/README.md": {
-    "mtime": 1797718892.3769064,
+    "mtime": 1797721534.2608175,
     "ast_hash": "35407ed70ffd6018b6444dee10497169",
     "semantic_hash": ""
   }
