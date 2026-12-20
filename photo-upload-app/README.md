@@ -1,16 +1,22 @@
 # Camera Upload APK
 
-Take a photo with the camera, rename it, and upload it straight to a folder in a GitHub repo (downscaled to max 1920px JPEG).
+Take a photo with the camera, rename it, extract its data with Gemini, and upload the photo and/or the extracted JSON to a GitHub repo.
 
 ## Install
 Copy `camera-upload.apk` to the phone and install it (allow install from unknown sources / Files).
 
 ## First run setup (in the app)
-1. Create a GitHub fine-grained PAT: Settings → Developer settings → Fine-grained tokens, scoped to the `aga` repo with **Contents: Read and write**.
-2. Paste it into Token; confirm Owner `abosameh`, Repo `aga`, Branch `main`, Folder `pics`; tap حفظ الإعدادات.
-3. 📷 التقط صورة → rename the file → ☁️ رفع إلى GitHub.
+1. GitHub fine-grained PAT: Settings → Developer settings → Fine-grained tokens, scoped to the `aga` repo with **Contents: Read and write**. Paste it into Token.
+2. Gemini API key (free from Google AI Studio: https://aistudio.google.com/apikey) into **Gemini API Key**. Default model `gemini-2.5-flash`.
+3. Confirm Owner `abosameh`, Repo `aga`, Branch `main`, Folder `pics`, JSON Folder `json`; tap حفظ الإعدادات.
+   (Both keys can also be baked in at build time via `local.properties`: `github.token=...` and `gemini.api.key=...` — that file is gitignored.)
 
-The token is stored only on the phone (SharedPreferences). Re-uploading the same name updates the existing file.
+## Flow
+1. 📷 التقط صورة — or 🖼️ اختر صورة من الهاتف to use an existing gallery photo → rename the file. 📄 اختر JSON من الهاتف loads an existing JSON file, normalizes it, and enables direct JSON upload.
+2. 🤖 استخراج بـ Gemini — sends the photo to the Gemini API with the same prompt/schema as `ocr.html`, repairs + normalizes the JSON (Arabic digits, spelled numbers, empty-cell cleanup), and shows it for review.
+3. ☁️ رفع الصورة uploads `<name>.jpg` to `pics/`; ☁️ رفع JSON uploads `<name>.json` (normalized) to `json/`.
+
+On the hosted ocr.html page, the **📄 ملفات JSON** box lists `json/` via the GitHub API — click a file to fill the tables (this also works for JSON files pushed by any means).
 
 ## Rebuild
 ```bash

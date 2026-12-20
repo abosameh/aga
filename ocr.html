@@ -344,6 +344,13 @@
           <div id="picsThumbs" class="pics-thumbs"></div>
           <div class="hint" style="font-size:11px;color:#64748b;">كل الصور بنفس تصميم الإستمارة — اضغط صورة لتحميلها، ودورها (↺/↻) إن كانت جانبية؛ تُحفظ زاوية التدوير لكل صورة تلقائياً.</div>
         </div>
+        <div id="jsonFilesBox" class="pics-gallery">
+          <div class="pics-gallery-head">
+            <strong>📄 ملفات JSON (مجلد json/)</strong>
+            <span id="jsonFilesStatus">جاري تحميل قائمة ملفات JSON...</span>
+          </div>
+          <div id="jsonFilesList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
       </div>
     </section>
 
@@ -1196,6 +1203,46 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
     markActiveThumb();
     setStatus(`تم تحميل pics/${file}` + (rot ? ` (تدوير ${rot}°)` : ''), 'ok');
   }
+  async function loadJsonFile(item) {
+    try {
+      setStatus('جاري تحميل ' + item.name + '...');
+      const resp = await fetch(item.download_url || ('json/' + encodeURIComponent(item.name)), { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const text = await resp.text();
+      populateTables(parseFlexibleInput(text));
+      setStatus('✅ تم تحميل ' + item.name + ' وتعبئة الجداول', 'ok');
+    } catch (e) {
+      setStatus('❌ تعذر تحميل ملف JSON: ' + e.message, 'err');
+    }
+  }
+
+  async function initJsonFiles() {
+    const box = $('jsonFilesList');
+    const st = $('jsonFilesStatus');
+    if (!box || !st) return;
+    try {
+      const resp = await fetch('https://api.github.com/repos/abosameh/aga/contents/json?ref=main', { headers: { Accept: 'application/vnd.github+json' } });
+      if (resp.status === 404) { st.textContent = 'لا توجد ملفات JSON بعد'; return; }
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const items = (await resp.json())
+        .filter(i => i.type === 'file' && /\.json$/i.test(i.name))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      box.replaceChildren();
+      if (!items.length) { st.textContent = 'لا توجد ملفات JSON بعد'; return; }
+      st.textContent = items.length + ' ملف';
+      items.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn';
+        b.textContent = '📄 ' + item.name;
+        b.addEventListener('click', () => loadJsonFile(item));
+        box.appendChild(b);
+      });
+    } catch (e) {
+      st.textContent = 'تعذر تحميل قائمة JSON: ' + e.message;
+    }
+  }
+
   async function initPicsGallery() {
     const status = $('picsGalleryStatus');
     const thumbs = $('picsThumbs');
@@ -1665,6 +1712,7 @@ Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" fo
   initGridNavigation();
   wireEvents();
   initPicsGallery();
+  initJsonFiles();
   AppBootstrap.init(() => initAuth());
 })();
 </script>

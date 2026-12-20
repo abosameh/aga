@@ -1,16 +1,16 @@
 # Graph Report - aga-v2  (2026-12-20)
 
 ## Corpus Check
-- 38 files · ~120,080 words
+- 38 files · ~151,865 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 284 nodes · 287 edges · 39 communities (23 shown, 16 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
+- 301 nodes · 338 edges · 38 communities (22 shown, 16 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f83d3ca5`
+- Built from commit: `f9dbadc5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,7 +24,6 @@
 - utils.js
 - backup.js
 - Modular Firebase SDK migration plan
-- scripts
 - generate-pages.js
 - نظام إدارة الوجبات — مستشفى أجا النموذجي
 - test-config.js
@@ -52,7 +51,7 @@
 - gradlew
 
 ## God Nodes (most connected - your core abstractions)
-1. `MainActivity` - 17 edges
+1. `MainActivity` - 31 edges
 2. `files` - 16 edges
 3. `scripts` - 12 edges
 4. `Modular Firebase SDK migration plan` - 9 edges
@@ -60,8 +59,8 @@
 6. `نظام إدارة الوجبات — مستشفى أجا النموذجي` - 8 edges
 7. `Deployment` - 6 edges
 8. `get()` - 5 edges
-9. `linux` - 4 edges
-10. `Camera Upload APK` - 4 edges
+9. `Camera Upload APK` - 5 edges
+10. `linux` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -69,7 +68,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (39 total, 16 thin omitted)
+## Communities (38 total, 16 thin omitted)
 
 ### Community 0 - "db.cjs"
 Cohesion: 0.12
@@ -80,8 +79,8 @@ Cohesion: 0.08
 Nodes (20): { app, BrowserWindow, Menu, shell, ipcMain, session }, db, fs, path, files, 50.jpg, admin.html, auth.html (+12 more)
 
 ### Community 2 - "package.json"
-Cohesion: 0.11
-Nodes (17): better-sqlite3, electron, electron-builder, author, dependencies, better-sqlite3, description, devDependencies (+9 more)
+Cohesion: 0.07
+Nodes (29): better-sqlite3, electron, electron-builder, author, dependencies, better-sqlite3, description, devDependencies (+21 more)
 
 ### Community 3 - "preload.cjs"
 Cohesion: 0.17
@@ -106,10 +105,6 @@ Nodes (8): args, backup(), COLLECTIONS, db, pack(), restore(), restoreIdx, unpac
 ### Community 8 - "Modular Firebase SDK migration plan"
 Cohesion: 0.20
 Nodes (9): Current state (compat SDK 10.12.0), Known pre-existing issue (not migration-caused), Modular Firebase SDK migration plan, Phase 1 — absorb leaks into the facade (still compat, no behavior change), Phase 2 — web: modular SDK via CDN ES modules (no build step), Phase 3 — Electron: make modules loadable, port the shim, Phase 4 (optional) — self-host SDK, Rollback / sequencing (+1 more)
-
-### Community 9 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, backup, build, build:linux, build:win, generate, generate:pics, start (+4 more)
 
 ### Community 10 - "generate-pages.js"
 Cohesion: 0.20
@@ -136,19 +131,19 @@ Cohesion: 0.40
 Nodes (5): __dirname, EXTENSIONS, generate(), MANIFEST_PATH, PICS_DIR
 
 ### Community 33 - "MainActivity"
-Cohesion: 0.16
-Nodes (10): Bitmap, Bundle, Button, ComponentActivity, EditText, ImageView, JSONObject, MainActivity (+2 more)
+Cohesion: 0.12
+Nodes (12): Bitmap, Bundle, Button, ByteArray, ComponentActivity, EditText, ImageView, JSONObject (+4 more)
 
 ### Community 34 - "Camera Upload APK"
-Cohesion: 0.40
-Nodes (4): Camera Upload APK, First run setup (in the app), Install, Rebuild
+Cohesion: 0.33
+Nodes (5): Camera Upload APK, First run setup (in the app), Flow, Install, Rebuild
 
 ### Community 35 - "gradlew"
 Cohesion: 0.83
 Nodes (3): gradlew script, die(), warn()
 
 ## Knowledge Gaps
-- **129 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+124 more)
+- **130 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+125 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -156,16 +151,16 @@ Nodes (3): gradlew script, die(), warn()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `files` connect `files` to `build`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Why does `electron/**/*` connect `files` to `preload.cjs`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
-- **Why does `build` connect `build` to `files`, `package.json`?**
   _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `electron/**/*` connect `files` to `preload.cjs`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `build` connect `build` to `files`, `package.json`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **What connects `path`, `fs`, `crypto` to the rest of the system?**
-  _129 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _130 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `db.cjs` be split into smaller, more focused modules?**
   _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
 - **Should `files` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._

@@ -12,6 +12,7 @@ if (localPropsFile.exists()) {
     }
 }
 val githubToken = (localProps["github.token"] ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
+val geminiToken = (localProps["gemini.api.key"] ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.abosameh.cameraupload"
@@ -24,6 +25,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "GITHUB_TOKEN", "\"$githubToken\"")
+        buildConfigField("String", "GEMINI_API_KEY", "\"$geminiToken\"")
     }
 
     buildFeatures {

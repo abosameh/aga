@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.util.Base64
 import android.widget.Button
 import android.widget.EditText
@@ -19,12 +20,47 @@ import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private val PATIENT_GROUPS = listOf("مجاني", "التأمين", "نفقة الدولة")
+private val MEALS = listOf("فطار", "غداء", "عشاء")
+private val PATIENT_DEPTS = listOf("اعتيادي", "درن و عالى", "صدر", "ضغط", "سكرى", "كبدى", "ت سكرى", "كلوي", "سوائل", "رايل", "رايل ت", "سهل البلع", "كلوي سكرى", "حمي", "شهور", "١ : ٢", "٢ : ٤", "٤ : ٨", "٨ : ١٢", "مراهق", "أخرى")
+private val WORKER_DEPTS = listOf("أطباء", "تمريض", "عمال", "معمل", "بنك الدم", "كاتب استقبال", "تخدير", "ماكينة", "طوارئ", "صيدلي طوارئ", "صيانة", "أشعة", "عمال غاز")
+private val DIALYSIS_ROWS = listOf("نفقة دولة", "تأمين صحي")
+private val DIALYSIS_SHIFTS = listOf("الشفت الأول", "الشفت الثاني", "الشفت الثالث")
+private val CATEGORY_DEPTS = listOf("بلهارسيا", "ناقلات", "ملاريا", "وحدات", "أشعة")
+private val MILK_COLS = listOf("مغسلة", "تعقيم", "الأشعة", "الإجمالي")
+
+private const val GEMINI_PROMPT = """You are a precise Arabic OCR & data-entry assistant for an Egyptian hospital daily meal form.
+Read every handwritten and printed cell carefully. Cells often contain BOTH a numeral and a spelled-out Arabic word (e.g. "٦ ستة" -> "6", "٣٩ تسعة وثلاثون" -> "39"). Empty cells marked with "/" or "-" or blank must be "".
+Return ONLY a valid JSON object (no markdown fences) matching this exact schema:
+{
+  "date": { "weekday": "الاثنين", "day": "17", "month": "9", "year": "2026" },
+  "patients": {
+    "مجاني": { "فطار": {}, "غداء": {}, "عشاء": {} },
+    "التأمين": { "فطار": {}, "غداء": {}, "عشاء": {} },
+    "نفقة الدولة": { "فطار": {}, "غداء": {}, "عشاء": {} }
+  },
+  "workers": { "فطار": {}, "غداء": {}, "عشاء": {} },
+  "dialysis": {
+    "نفقة دولة": { "الشفت الأول": "", "الشفت الثاني": "", "الشفت الثالث": "" },
+    "تأمين صحي": { "الشفت الأول": "", "الشفت الثاني": "", "الشفت الثالث": "" }
+  },
+  "category": { "العدد": { "بلهارسيا": "", "ناقلات": "", "ملاريا": "", "وحدات": "", "أشعة": "" } },
+  "milk": { "صف1": { "مغسلة": "", "تعقيم": "", "الأشعة": "", "الإجمالي": "" } },
+  "notes": "",
+  "committee": "",
+  "uncertain": []
+}
+Patient department keys (21 per meal): ["اعتيادي","درن و عالى","صدر","ضغط","سكرى","كبدى","ت سكرى","كلوي","سوائل","رايل","رايل ت","سهل البلع","كلوي سكرى","حمي","شهور","١ : ٢","٢ : ٤","٤ : ٨","٨ : ١٢","مراهق","أخرى"]
+Worker department keys (13 per meal): ["أطباء","تمريض","عمال","معمل","بنك الدم","كاتب استقبال","تخدير","ماكينة","طوارئ","صيدلي طوارئ","صيانة","أشعة","عمال غاز"]
+Use Western ASCII digits ("0"-"9") for all numeric values, and omit or set "" for empty/slash cells. List uncertain dot-paths in "uncertain" if handwriting is ambiguous."""
 
 class MainActivity : ComponentActivity() {
 
@@ -36,12 +72,27 @@ class MainActivity : ComponentActivity() {
     private lateinit var repoEdit: EditText
     private lateinit var branchEdit: EditText
     private lateinit var folderEdit: EditText
+    private lateinit var geminiKeyEdit: EditText
+    private lateinit var geminiModelEdit: EditText
+    private lateinit var jsonFolderEdit: EditText
+    private lateinit var jsonPreview: TextView
     private lateinit var uploadBtn: Button
+    private lateinit var uploadJsonBtn: Button
 
     private var pendingFile: File? = null
+    private var lastJson: String? = null
+
+    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) loadPickedImage(uri)
+    }
+
+    private val pickJson = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) loadPickedJson(uri)
+    }
 
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success && pendingFile != null) {
+            resetJson()
             val f = pendingFile!!
             preview.setImageBitmap(decodeScaled(f, 800))
             fileNameEdit.setText(f.name)
@@ -68,7 +119,12 @@ class MainActivity : ComponentActivity() {
         repoEdit = findViewById(R.id.repo)
         branchEdit = findViewById(R.id.branch)
         folderEdit = findViewById(R.id.folder)
+        geminiKeyEdit = findViewById(R.id.geminiKey)
+        geminiModelEdit = findViewById(R.id.geminiModel)
+        jsonFolderEdit = findViewById(R.id.jsonFolder)
+        jsonPreview = findViewById(R.id.jsonPreview)
         uploadBtn = findViewById(R.id.btnUpload)
+        uploadJsonBtn = findViewById(R.id.btnUploadJson)
 
         loadSettings()
 
@@ -80,7 +136,13 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        jsonPreview.movementMethod = android.text.method.ScrollingMovementMethod.getInstance()
+
+        findViewById<Button>(R.id.btnPickImage).setOnClickListener { pickImage.launch("image/*") }
+        findViewById<Button>(R.id.btnPickJson).setOnClickListener { pickJson.launch(arrayOf("application/json", "text/plain")) }
+        findViewById<Button>(R.id.btnExtract).setOnClickListener { extractWithGemini() }
         uploadBtn.setOnClickListener { upload() }
+        uploadJsonBtn.setOnClickListener { uploadJson() }
 
         findViewById<Button>(R.id.btnSaveSettings).setOnClickListener {
             saveSettings()
@@ -133,39 +195,230 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
-    private fun uploadToGitHub(file: File, name: String, token: String): String {
-        val owner = ownerEdit.text.toString().trim().ifEmpty { "abosameh" }
-        val repo = repoEdit.text.toString().trim().ifEmpty { "aga" }
-        val branch = branchEdit.text.toString().trim().ifEmpty { "main" }
-        val folder = folderEdit.text.toString().trim().trim('/')
-        val path = (if (folder.isEmpty()) name else "$folder/$name")
-            .split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
-        val url = URL("https://api.github.com/repos/$owner/$repo/contents/$path")
-
+    private fun jpegBytes(file: File): ByteArray {
         val bitmap = decodeScaled(file, 1920)
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 82, out)
-        val content = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        return out.toByteArray()
+    }
 
+    private fun putGitHubFile(relativePath: String, contentBase64: String, message: String, token: String): Pair<Int, String> {
+        val owner = ownerEdit.text.toString().trim().ifEmpty { "abosameh" }
+        val repo = repoEdit.text.toString().trim().ifEmpty { "aga" }
+        val branch = branchEdit.text.toString().trim().ifEmpty { "main" }
+        val path = relativePath.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+        val url = URL("https://api.github.com/repos/$owner/$repo/contents/$path")
         var existingSha: String? = null
         val (getCode, getBody) = httpRequest("GET", url, token, null)
         if (getCode == 200) {
             existingSha = JSONObject(getBody).optString("sha").ifEmpty { null }
         }
-
         val body = JSONObject()
-            .put("message", "Add $name via Camera Upload app")
-            .put("content", content)
+            .put("message", message)
+            .put("content", contentBase64)
             .put("branch", branch)
         if (!existingSha.isNullOrEmpty()) body.put("sha", existingSha)
+        return httpRequest("PUT", url, token, body)
+    }
 
-        val (code, respBody) = httpRequest("PUT", url, token, body)
+    private fun uploadToGitHub(file: File, name: String, token: String): String {
+        val folder = folderEdit.text.toString().trim().trim('/')
+        val relPath = if (folder.isEmpty()) name else "$folder/$name"
+        val content = Base64.encodeToString(jpegBytes(file), Base64.NO_WRAP)
+        val (code, respBody) = putGitHubFile(relPath, content, "Add $name via Camera Upload app", token)
         if (code == 200 || code == 201) {
             val htmlUrl = JSONObject(respBody).optJSONObject("content")?.optString("html_url") ?: ""
-            return "✅ تم الرفع بنجاح إلى $folder/$name\n$htmlUrl"
+            return "✅ تم رفع الصورة بنجاح إلى $relPath\n$htmlUrl"
         }
         val msg = try { JSONObject(respBody).optString("message") } catch (_: Exception) { "" }
         return "❌ GitHub HTTP $code${if (msg.isNotEmpty()) ": $msg" else ""}"
+    }
+
+    private fun uploadJson() {
+        val json = lastJson
+        if (json.isNullOrEmpty()) {
+            setStatus("⚠️ استخرج البيانات بـ Gemini أولاً")
+            return
+        }
+        saveSettings()
+        val token = tokenEdit.text.toString().trim()
+        if (token.isEmpty()) {
+            setStatus("⚠️ أدخل GitHub Token في الإعدادات")
+            return
+        }
+        val base = sanitizeFileName(fileNameEdit.text.toString()).removeSuffix(".jpg")
+        val jsonName = "$base.json"
+        val jsonFolder = jsonFolderEdit.text.toString().trim().trim('/').ifEmpty { "json" }
+        uploadJsonBtn.isEnabled = false
+        setStatus("جاري رفع JSON إلى GitHub...")
+        Thread {
+            try {
+                val content = Base64.encodeToString(json.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+                val (code, respBody) = putGitHubFile("$jsonFolder/$jsonName", content, "Add $jsonName via Camera Upload app", token)
+                runOnUiThread {
+                    uploadJsonBtn.isEnabled = true
+                    setStatus(if (code == 200 || code == 201) "✅ تم رفع JSON إلى $jsonFolder/$jsonName" else "❌ GitHub HTTP $code: ${try { JSONObject(respBody).optString("message") } catch (_: Exception) { "" }}")
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    uploadJsonBtn.isEnabled = true
+                    setStatus("❌ فشل رفع JSON: ${e.message}")
+                }
+            }
+        }.start()
+    }
+
+    private fun extractWithGemini() {
+        val file = pendingFile
+        if (file == null || !file.exists()) {
+            setStatus("⚠️ التقط صورة أولاً")
+            return
+        }
+        saveSettings()
+        val apiKey = geminiKeyEdit.text.toString().trim()
+        if (apiKey.isEmpty()) {
+            setStatus("⚠️ أدخل Gemini API Key في الإعدادات")
+            return
+        }
+        val model = geminiModelEdit.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+        setStatus("جاري الاستخراج بـ Gemini...")
+        Thread {
+            try {
+                val normalized = callGemini(file, apiKey, model)
+                runOnUiThread {
+                    lastJson = normalized
+                    jsonPreview.text = normalized
+                    jsonPreview.requestLayout()
+                    uploadJsonBtn.isEnabled = true
+                    setStatus("✅ تم الاستخراج — راجع JSON ثم ارفعه")
+                }
+            } catch (e: Exception) {
+                runOnUiThread { setStatus("❌ فشل الاستخراج: ${e.message}") }
+            }
+        }.start()
+    }
+
+    private fun callGemini(file: File, apiKey: String, model: String): String {
+        val img64 = Base64.encodeToString(jpegBytes(file), Base64.NO_WRAP)
+        val parts = org.json.JSONArray()
+            .put(JSONObject().put("text", GEMINI_PROMPT))
+            .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", img64)))
+        val body = JSONObject()
+            .put("contents", org.json.JSONArray().put(JSONObject().put("parts", parts)))
+            .put("generationConfig", JSONObject().put("temperature", 0).put("responseMimeType", "application/json"))
+        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${URLEncoder.encode(apiKey, "UTF-8")}")
+        val conn = url.openConnection() as HttpURLConnection
+        conn.requestMethod = "POST"
+        conn.setRequestProperty("Content-Type", "application/json")
+        conn.connectTimeout = 30000
+        conn.readTimeout = 120000
+        conn.doOutput = true
+        conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val respText = stream?.bufferedReader()?.use { it.readText() } ?: ""
+        conn.disconnect()
+        if (code !in 200..299) {
+            val detail = try { JSONObject(respText).optJSONObject("error")?.optString("message") ?: respText.take(300) } catch (_: Exception) { respText.take(300) }
+            throw IllegalStateException("Gemini HTTP $code: $detail")
+        }
+        val partsArr = JSONObject(respText).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
+        val sb = StringBuilder()
+        if (partsArr != null) {
+            for (i in 0 until partsArr.length()) sb.append(partsArr.optJSONObject(i)?.optString("text") ?: "")
+        }
+        val rawText = sb.toString().trim()
+        if (rawText.isEmpty()) throw IllegalStateException("استجابة فارغة من Gemini")
+        return normalizeStructuredData(JSONObject(repairJson(rawText))).toString(2)
+    }
+
+    private fun repairJson(text: String): String {
+        var s = text.trim()
+        s = s.replace(Regex("^```(?:json)?\\s*", RegexOption.IGNORE_CASE), "").replace(Regex("\\s*```$"), "").trim()
+        val first = s.indexOf('{')
+        val last = s.lastIndexOf('}')
+        if (first >= 0 && last > first) s = s.substring(first, last + 1)
+        var openBrace = 0
+        var openBracket = 0
+        for (ch in s) {
+            when (ch) {
+                '{' -> openBrace++
+                '}' -> openBrace--
+                '[' -> openBracket++
+                ']' -> openBracket--
+            }
+        }
+        while (openBracket > 0) { s += "]"; openBracket-- }
+        while (openBrace > 0) { s += "}"; openBrace-- }
+        return s
+    }
+
+    private fun normalizeDigitsStr(s: String): String = s.map { c ->
+        when {
+            c in '٠'..'٩' -> ('0' + (c - '٠')).toString()
+            c in '۰'..'۹' -> ('0' + (c - '۰')).toString()
+            else -> c.toString()
+        }
+    }.joinToString("")
+
+    private fun cleanNumericCell(value: Any?): String {
+        if (value == null || value === JSONObject.NULL) return ""
+        val t = normalizeDigitsStr(value.toString()).trim()
+        if (t.isEmpty() || t.matches(Regex("[/\\\\\\-—–._]+"))) return ""
+        return Regex("-?\\d+(\\.\\d+)?").find(t)?.value ?: ""
+    }
+
+    private fun mealMap(src: JSONObject?, depts: List<String>): JSONObject {
+        val m = JSONObject()
+        depts.forEach { d ->
+            val v = cleanNumericCell(src?.opt(d))
+            if (v.isNotEmpty()) m.put(d, v)
+        }
+        return m
+    }
+
+    private fun normalizeStructuredData(raw: JSONObject): JSONObject {
+        val out = JSONObject()
+        val dateRaw = raw.optJSONObject("date")
+        out.put("date", JSONObject()
+            .put("weekday", (dateRaw?.optString("weekday") ?: "").trim())
+            .put("day", cleanNumericCell(dateRaw?.opt("day")))
+            .put("month", cleanNumericCell(dateRaw?.opt("month")))
+            .put("year", cleanNumericCell(dateRaw?.opt("year"))))
+        val patients = JSONObject()
+        for (g in PATIENT_GROUPS) {
+            val gObj = JSONObject()
+            for (m in MEALS) {
+                gObj.put(m, mealMap(raw.optJSONObject("patients")?.optJSONObject(g)?.optJSONObject(m), PATIENT_DEPTS))
+            }
+            patients.put(g, gObj)
+        }
+        out.put("patients", patients)
+        val workers = JSONObject()
+        for (m in MEALS) {
+            workers.put(m, mealMap(raw.optJSONObject("workers")?.optJSONObject(m), WORKER_DEPTS))
+        }
+        out.put("workers", workers)
+        val dialysis = JSONObject()
+        for (r in DIALYSIS_ROWS) {
+            val shifts = JSONObject()
+            for (s in DIALYSIS_SHIFTS) {
+                val v = cleanNumericCell(raw.optJSONObject("dialysis")?.optJSONObject(r)?.opt(s))
+                if (v.isNotEmpty()) shifts.put(s, v)
+            }
+            dialysis.put(r, shifts)
+        }
+        out.put("dialysis", dialysis)
+        out.put("category", JSONObject().put("العدد", mealMap(raw.optJSONObject("category")?.optJSONObject("العدد"), CATEGORY_DEPTS)))
+        out.put("milk", JSONObject().put("صف1", mealMap(raw.optJSONObject("milk")?.optJSONObject("صف1"), MILK_COLS)))
+        out.put("notes", (raw.optString("notes") ?: "").trim())
+        out.put("committee", (raw.optString("committee") ?: "").trim())
+        val uncertain = org.json.JSONArray()
+        raw.optJSONArray("uncertain")?.let { arr ->
+            for (i in 0 until arr.length()) uncertain.put(arr.optString(i))
+        }
+        out.put("uncertain", uncertain)
+        return out
     }
 
     private fun httpRequest(method: String, url: URL, token: String, body: JSONObject?): Pair<Int, String> {
@@ -225,6 +478,10 @@ class MainActivity : ComponentActivity() {
         repoEdit.setText(p.getString("repo", "aga"))
         branchEdit.setText(p.getString("branch", "main"))
         folderEdit.setText(p.getString("folder", "pics"))
+        val savedGemini = p.getString("geminiKey", "")
+        geminiKeyEdit.setText(if (!savedGemini.isNullOrEmpty()) savedGemini else BuildConfig.GEMINI_API_KEY)
+        geminiModelEdit.setText(p.getString("geminiModel", "gemini-2.5-flash"))
+        jsonFolderEdit.setText(p.getString("jsonFolder", "json"))
     }
 
     private fun saveSettings() {
@@ -234,7 +491,61 @@ class MainActivity : ComponentActivity() {
             .putString("repo", repoEdit.text.toString().trim())
             .putString("branch", branchEdit.text.toString().trim())
             .putString("folder", folderEdit.text.toString().trim().trim('/'))
+            .putString("geminiKey", geminiKeyEdit.text.toString().trim())
+            .putString("geminiModel", geminiModelEdit.text.toString().trim())
+            .putString("jsonFolder", jsonFolderEdit.text.toString().trim().trim('/'))
             .apply()
+    }
+
+    private fun resetJson() {
+        lastJson = null
+        jsonPreview.text = ""
+        uploadJsonBtn.isEnabled = false
+    }
+
+    private fun displayName(uri: Uri): String? {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) return c.getString(0)
+        }
+        return null
+    }
+
+    private fun loadPickedImage(uri: Uri) {
+        try {
+            val name = displayName(uri)?.takeIf { it.isNotBlank() }
+                ?: ("IMG_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".jpg")
+            val safeName = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val dir = File(cacheDir, "photos").apply { mkdirs() }
+            val file = File(dir, safeName)
+            contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(file).use { out -> input.copyTo(out) }
+            } ?: throw IllegalStateException("تعذر قراءة الصورة المختارة")
+            pendingFile = file
+            resetJson()
+            preview.setImageBitmap(decodeScaled(file, 800))
+            fileNameEdit.setText(safeName)
+            uploadBtn.isEnabled = true
+            setStatus("تم اختيار صورة من الهاتف — عدّل الاسم ثم استخرج أو ارفع")
+        } catch (e: Exception) {
+            setStatus("❌ تعذر تحميل الصورة المختارة: ${e.message}")
+        }
+    }
+
+    private fun loadPickedJson(uri: Uri) {
+        try {
+            val text = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                ?: throw IllegalStateException("تعذر قراءة الملف المختار")
+            val normalized = normalizeStructuredData(JSONObject(repairJson(text))).toString(2)
+            lastJson = normalized
+            jsonPreview.text = normalized
+            jsonPreview.scrollTo(0, 0)
+            val original = displayName(uri) ?: "extracted.json"
+            fileNameEdit.setText(original.removeSuffix(".json"))
+            uploadJsonBtn.isEnabled = true
+            setStatus("✅ تم تحميل JSON المختار وتنظيفه — عدّل الاسم ثم ارفعه")
+        } catch (e: Exception) {
+            setStatus("❌ تعذر قراءة ملف JSON: ${e.message}")
+        }
     }
 
     private fun setStatus(msg: String) {
