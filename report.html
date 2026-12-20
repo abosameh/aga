@@ -29,6 +29,9 @@
   .report-table .val { display:block; font-size:11px; color:#0d47a1; font-weight:700; }
   .report-table tfoot td { background:#dbe7f3; font-weight:800; }
   .report-table td.empty { color:#94a3b8; }
+  .report-table .cell-toggle { width:18px; height:18px; padding:0; margin-inline-start:6px; border:1.5px solid #445; background:#dbe7f3; cursor:pointer; font-size:11px; line-height:1; vertical-align:middle; }
+  .report-table td.excluded { background:#fee2e2 !important; }
+  .report-table td.excluded .val { color:#991b1b; text-decoration:line-through; }
   .report-note { font-size:12px; color:#64748b; text-align:center; margin-top:10px; }
   @media print {
     .no-print, .topbar, .toolbar, .footer, .offline-indicator, .report-controls { display:none !important; }
@@ -36,6 +39,8 @@
     .report-wrap { box-shadow:none; padding:4px 6px; }
     .report-table th, .report-table td { font-size:10.5px; padding:3px; }
     .report-table .val { font-size:9.5px; }
+    .report-table .cell-toggle { display:none !important; }
+    .report-table td.excluded { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
   @page { size: A4 landscape; margin: 12mm 8mm; }
 </style>
@@ -76,8 +81,8 @@
     <div class="report-sub" id="reportSub">…</div>
 
     <div class="report-controls no-print">
-      <label>الشهر <select id="repMonth" aria-label="الشهر"></select></label>
-      <label>السنة <select id="repYear" aria-label="السنة"></select></label>
+      <label>من شهر <select id="repMonth" aria-label="شهر البداية"></select></label>
+      <label>من سنة <select id="repYear" aria-label="سنة البداية"></select></label>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
       <button type="button" class="btn danger" id="clearLocalBtn">🗑️ مسح البيانات المحلية</button>
       <span class="status" id="loadStatus" role="status" aria-live="polite"></span>
@@ -90,7 +95,7 @@
         <tfoot id="reportFoot"></tfoot>
       </table>
     </div>
-    <div class="report-note">كل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية، والكلى مقسمة إلى نفقة وتأمين. تُحسب القيم من أسعار الجداول المعرفة في النظام.</div>
+    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). تُحسب القيم من أسعار الجداول المعرفة في النظام.</div>
   </div>
 
   <footer class="footer" role="contentinfo">
@@ -128,7 +133,16 @@
     { id: 'page2', label: 'الكلى — تأمين', dept: 'كلى تأمين' }
   ];
 
+  const MONTH_NAMES = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
   let profile = null;
+  let lastPeriods = [], lastReadable = [], lastTotals = [];
+  let excluded = {};
+  try { excluded = JSON.parse(localStorage.getItem('aga_report_excluded') || '{}'); } catch (_) { excluded = {}; }
+  const exclKey = (col, p) => `${col.id}|${col.dept || ''}|${p.y}-${p.m}-P${p.period}`;
+  function saveExcluded() {
+    try { localStorage.setItem('aga_report_excluded', JSON.stringify(excluded)); } catch (_) {}
+  }
 
   const $ = id => document.getElementById(id);
   const setStatus = msg => { const el = $('loadStatus'); if (el) el.textContent = msg; };
@@ -192,45 +206,84 @@
     return { qty, val };
   }
 
+  function periodList(startYear, startMonth) {
+    const now = new Date();
+    const cy = now.getFullYear(), cm = now.getMonth() + 1;
+    const list = [];
+    let y = startYear, m = startMonth;
+    while (y < cy || (y === cy && m <= cm)) {
+      const isCurrent = y === cy && m === cm;
+      list.push({ y, m, period: 1, label: `${MONTH_NAMES[m - 1]} ${y} — من ١ إلى ١٥` });
+      if (!isCurrent || now.getDate() >= 16) {
+        list.push({ y, m, period: 2, label: `${MONTH_NAMES[m - 1]} ${y} — من ١٦ إلى نهاية الشهر` });
+      }
+      if (isCurrent) break;
+      m++;
+      if (m > 12) { m = 1; y++; }
+    }
+    return list;
+  }
+
   async function loadReport() {
-    const month = Number($('repMonth').value);
-    const year = Number($('repYear').value);
-    if (!month || !year) return;
-    $('reportSub').textContent = `عن شهر ${month}/${year} — مجمع حسب الفترة النصف شهرية (من ١ إلى ١٥ / من ١٦ إلى نهاية الشهر)`;
+    const startMonth = Number($('repMonth').value);
+    const startYear = Number($('repYear').value);
+    if (!startMonth || !startYear) return;
+    const now = new Date();
+    const periods = periodList(startYear, startMonth);
+    $('reportSub').textContent = periods.length
+      ? `من ${MONTH_NAMES[startMonth - 1]} ${startYear} حتى اليوم (${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}) — كل صف فترة نصف شهرية`
+      : 'شهر البداية بعد تاريخ اليوم';
     setStatus('جاري التحميل...');
 
     const readable = COLUMNS.filter(s => Auth.can(profile, s.id, 'read'));
     const sheetIds = [...new Set(readable.map(s => s.id))];
-    const cellsBySheetPeriod = {};
+    const cellsCache = {};
     for (const id of sheetIds) {
-      cellsBySheetPeriod[id] = [];
-      for (const period of [1, 2]) {
-        const periodKey = buildPeriodKey(id, year, month, period);
-        cellsBySheetPeriod[id].push(await loadSheetCells(id, periodKey));
+      for (const p of periods) {
+        const periodKey = buildPeriodKey(id, p.y, p.m, p.period);
+        cellsCache[`${id}|${periodKey}`] = await loadSheetCells(id, periodKey);
       }
     }
-    const colTotals = (col, periodIdx) =>
-      sheetPeriodTotals(sheetDef(col.id), cellsBySheetPeriod[col.id][periodIdx], col.dept);
-    const cellHtml = t => (t.qty || t.val)
-      ? `<td><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span></td>`
-      : '<td class="empty">—</td>';
+    const colTotals = (col, p) =>
+      sheetPeriodTotals(sheetDef(col.id), cellsCache[`${col.id}|${buildPeriodKey(col.id, p.y, p.m, p.period)}`], col.dept);
 
-    $('reportHead').innerHTML = '<tr><th style="width:16%">الفترة</th>' +
-      readable.map(s => `<th>${s.label}</th>`).join('') + '</tr>';
-
-    const periodLabels = ['من ١ إلى ١٥', 'من ١٦ إلى نهاية الشهر'];
-    $('reportBody').innerHTML = periodLabels.map((label, pi) =>
-      `<tr><td class="date-col">${label}</td>${readable.map(col => cellHtml(colTotals(col, pi))).join('')}</tr>`
-    ).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
-
-    $('reportFoot').innerHTML = '<tr><td>الإجمالي</td>' +
-      readable.map(col => {
-        const a = colTotals(col, 0), b = colTotals(col, 1);
-        return cellHtml({ qty: a.qty + b.qty, val: a.val + b.val });
-      }).join('') + '</tr>';
+    lastPeriods = periods;
+    lastReadable = readable;
+    lastTotals = periods.map(p => readable.map(col => colTotals(col, p)));
+    renderTable();
 
     const skipped = COLUMNS.filter(s => !readable.includes(s)).map(s => s.label);
     setStatus('تم التحميل' + (skipped.length ? ` — غير متاح لصلاحياتك: ${skipped.join('، ')}` : ''));
+  }
+
+  function renderTable() {
+    const cellHtml = (t, key) => {
+      const isExcl = !!(key && excluded[key]);
+      const btn = key
+        ? `<button type="button" class="cell-toggle" data-excl="${key}" title="استبعاد من الإجمالي / تضمين" aria-label="استبعاد من الإجمالي">${isExcl ? '✕' : '■'}</button>`
+        : '';
+      if (!(t.qty || t.val)) return `<td${isExcl ? ' class="excluded"' : ' class="empty"'}><span class="val">—</span>${btn}</td>`;
+      return `<td${isExcl ? ' class="excluded"' : ''}><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span>${btn}</td>`;
+    };
+
+    $('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
+      lastReadable.map(s => `<th>${s.label}</th>`).join('') + '</tr>';
+
+    $('reportBody').innerHTML = lastPeriods.map((p, pi) =>
+      `<tr><td class="date-col">${p.label}</td>${lastReadable.map((col, ci) => cellHtml(lastTotals[pi][ci], exclKey(col, p))).join('')}</tr>`
+    ).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
+
+    $('reportFoot').innerHTML = '<tr><td>الإجمالي</td>' +
+      lastReadable.map((col, ci) => {
+        const t = lastPeriods.reduce((acc, p, pi) => {
+          if (!excluded[exclKey(col, p)]) {
+            acc.qty += lastTotals[pi][ci].qty;
+            acc.val += lastTotals[pi][ci].val;
+          }
+          return acc;
+        }, { qty: 0, val: 0 });
+        return cellHtml(t, null);
+      }).join('') + '</tr>';
   }
 
   function forbiddenHtml() {
@@ -285,13 +338,23 @@
     }
 
     const today = new Date();
-    populateSelect($('repMonth'), Array.from({ length: 12 }, (_, i) => i + 1), today.getMonth() + 1);
-    populateSelect($('repYear'), Array.from({ length: 11 }, (_, i) => today.getFullYear() - 5 + i), today.getFullYear());
+    const yearFrom = Math.min(2026, today.getFullYear() - 5);
+    const yearTo = today.getFullYear() + 5;
+    populateSelect($('repMonth'), Array.from({ length: 12 }, (_, i) => i + 1), 10);
+    populateSelect($('repYear'), Array.from({ length: yearTo - yearFrom + 1 }, (_, i) => yearFrom + i), 2026 <= yearTo ? 2026 : today.getFullYear());
     $('currentYear').textContent = today.getFullYear();
 
     $('repMonth').addEventListener('change', loadReport);
     $('repYear').addEventListener('change', loadReport);
     $('printBtn').addEventListener('click', () => window.print());
+    $('reportBody').addEventListener('click', e => {
+      const btn = e.target.closest('.cell-toggle');
+      if (!btn) return;
+      const key = btn.dataset.excl;
+      if (excluded[key]) delete excluded[key]; else excluded[key] = true;
+      saveExcluded();
+      renderTable();
+    });
     $('clearLocalBtn').addEventListener('click', () => {
       if (!confirm('مسح جميع الجداول المحفوظة محلياً في هذا المتصفح/الجهاز؟ (لا يؤثر على البيانات السحابية)')) return;
       try {
