@@ -108,6 +108,18 @@ const Cloud = (() => {
     }
   }
 
+  async function getGridWithStatus(sheetId, periodKey) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { rec: null, fetched: false };
+    try {
+      const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
+      const snap = await fetchDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)));
+      return { rec: snap.exists() ? { id: snap.id, ...snap.data() } : null, fetched: true };
+    } catch (e) {
+      return { rec: null, fetched: false };
+    }
+  }
+
   async function saveGrid(sheetId, periodKey, data) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return false;
@@ -414,7 +426,7 @@ const Cloud = (() => {
 
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
-    getGrid, saveGrid, saveGridsBatch, listGrids, deleteGrid,
+    getGrid, getGridWithStatus, saveGrid, saveGridsBatch, listGrids, deleteGrid,
     listReports, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,

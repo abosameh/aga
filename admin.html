@@ -730,6 +730,7 @@ const admin = (() => {
       try {
         const ok = await Cloud.deleteGrid(id);
         if (ok) {
+          try { if (window.Storage) Storage.deleteRecord(String(id).split('_')[0], id); } catch (_) { /* ignore */ }
           setDataStatus('✅ تم حذف الجدول');
           showSavedGrids();
         } else {

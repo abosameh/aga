@@ -146,11 +146,18 @@
   }
 
   async function loadSheetCells(sheetId, periodKey) {
-    let cloudRec = null;
-    try { cloudRec = await Cloud.getGrid(sheetId, periodKey); } catch (_) { /* local only */ }
     const localRec = Storage.getRecord(sheetId, periodKey);
-    const useLocal = localRec && (!cloudRec || recordTs(localRec) > recordTs(cloudRec) + 30000);
-    const src = useLocal ? localRec : cloudRec;
+    let cloudRec = null, fetched = false;
+    try {
+      const res = Cloud.getGridWithStatus
+        ? await Cloud.getGridWithStatus(sheetId, periodKey)
+        : { rec: await Cloud.getGrid(sheetId, periodKey), fetched: false };
+      cloudRec = res.rec;
+      fetched = res.fetched;
+    } catch (_) { /* local only */ }
+    const src = fetched
+      ? (localRec && cloudRec && recordTs(localRec) > recordTs(cloudRec) + 30000 ? localRec : cloudRec)
+      : localRec;
     if (!src) return {};
     const cloned = JSON.parse(JSON.stringify(src.cells || src));
     return CellCodec.upgrade(cloned, sheetDef(sheetId));
