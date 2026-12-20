@@ -79,6 +79,7 @@
       <label>الشهر <select id="repMonth" aria-label="الشهر"></select></label>
       <label>السنة <select id="repYear" aria-label="السنة"></select></label>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
+      <button type="button" class="btn danger" id="clearLocalBtn">🗑️ مسح البيانات المحلية</button>
       <span class="status" id="loadStatus" role="status" aria-live="polite"></span>
     </div>
 
@@ -155,9 +156,10 @@
       cloudRec = res.rec;
       fetched = res.fetched;
     } catch (_) { /* local only */ }
-    const src = fetched
+    const onlineMode = FirebaseInit.isConfigured() && profile && !profile.isGuest;
+    const src = onlineMode
       ? (localRec && cloudRec && recordTs(localRec) > recordTs(cloudRec) + 30000 ? localRec : cloudRec)
-      : localRec;
+      : (fetched ? cloudRec : localRec);
     if (!src) return {};
     const cloned = JSON.parse(JSON.stringify(src.cells || src));
     return CellCodec.upgrade(cloned, sheetDef(sheetId));
@@ -290,6 +292,15 @@
     $('repMonth').addEventListener('change', loadReport);
     $('repYear').addEventListener('change', loadReport);
     $('printBtn').addEventListener('click', () => window.print());
+    $('clearLocalBtn').addEventListener('click', () => {
+      if (!confirm('مسح جميع الجداول المحفوظة محلياً في هذا المتصفح/الجهاز؟ (لا يؤثر على البيانات السحابية)')) return;
+      try {
+        const all = JSON.parse(localStorage.getItem('aga_v2_meal_data') || '{}');
+        ['page1', 'page2', 'page3', 'page4', 'page5'].forEach(id => delete all[id]);
+        localStorage.setItem('aga_v2_meal_data', JSON.stringify(all));
+      } catch (_) {}
+      loadReport();
+    });
 
     await loadReport();
   }
