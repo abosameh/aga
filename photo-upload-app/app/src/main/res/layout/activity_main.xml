@@ -83,6 +83,28 @@
             android:orientation="horizontal">
 
             <Button
+                android:id="@+id/btnSendGemini"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="🔗 إرسال إلى تطبيق Gemini" />
+
+            <Button
+                android:id="@+id/btnPasteGemini"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="📋 لصق رد Gemini" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
                 android:id="@+id/btnUpload"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -126,6 +148,21 @@
             android:scrollbars="vertical"
             android:textIsSelectable="true"
             android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="اسم ملف JSON في المستودع"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/jsonFileName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="my-data.json"
+            android:inputType="text"
+            android:singleLine="true" />
 
         <View
             android:layout_width="match_parent"

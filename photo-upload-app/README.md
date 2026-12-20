@@ -14,9 +14,11 @@ Copy `camera-upload.apk` to the phone and install it (allow install from unknown
 ## Flow
 1. 📷 التقط صورة — or 🖼️ اختر صورة من الهاتف to use an existing gallery photo → rename the file. 📄 اختر JSON من الهاتف loads an existing JSON file, normalizes it, and enables direct JSON upload.
 2. 🤖 استخراج بـ Gemini — sends the photo to the Gemini API with the same prompt/schema as `ocr.html`, repairs + normalizes the JSON (Arabic digits, spelled numbers, empty-cell cleanup), and shows it for review.
-3. ☁️ رفع الصورة uploads `<name>.jpg` to `pics/`; ☁️ رفع JSON uploads `<name>.json` (normalized) to `json/`.
+3. ☁️ رفع الصورة uploads `<name>.jpg` to `pics/`; ☁️ رفع JSON uploads the normalized JSON to `json/` under the editable **اسم ملف JSON** field (prefilled from the photo/original file name, `.json` ensured).
 
 On the hosted ocr.html page, the **📄 ملفات JSON** box lists `json/` via the GitHub API — click a file to fill the tables (this also works for JSON files pushed by any means).
+
+**Gemini app handoff (no API key/quota):** 🔗 إرسال إلى تطبيق Gemini copies the full prompt to the clipboard and shares the photo into the Gemini app (its share sheet drops long shared text) — paste the prompt there with the photo and send; after it replies, copy the reply, return, and tap 📋 لصق رد Gemini to repair/normalize it and upload as JSON. (The Gemini app itself cannot be embedded or read programmatically — Android sandboxing allows only this share-then-paste flow.)
 
 ## Rebuild
 ```bash

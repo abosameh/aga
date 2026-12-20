@@ -1,16 +1,16 @@
-# Graph Report - aga-v2  (2026-12-20)
+# Graph Report - ..  (2026-12-20)
 
 ## Corpus Check
-- 38 files · ~151,597 words
+- 38 files · ~152,186 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 296 nodes · 322 edges · 38 communities (22 shown, 16 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
+- 304 nodes · 352 edges · 38 communities (22 shown, 16 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f9dbadc5`
+- Built from commit: `f00116e5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -51,7 +51,7 @@
 - gradlew
 
 ## God Nodes (most connected - your core abstractions)
-1. `MainActivity` - 27 edges
+1. `MainActivity` - 34 edges
 2. `files` - 16 edges
 3. `scripts` - 12 edges
 4. `Modular Firebase SDK migration plan` - 9 edges
@@ -131,8 +131,8 @@ Cohesion: 0.40
 Nodes (5): __dirname, EXTENSIONS, generate(), MANIFEST_PATH, PICS_DIR
 
 ### Community 33 - "MainActivity"
-Cohesion: 0.13
-Nodes (11): Bitmap, Bundle, Button, ByteArray, ComponentActivity, EditText, ImageView, JSONObject (+3 more)
+Cohesion: 0.12
+Nodes (12): Bitmap, Bundle, Button, ByteArray, ComponentActivity, EditText, ImageView, JSONObject (+4 more)
 
 ### Community 34 - "Camera Upload APK"
 Cohesion: 0.33
@@ -151,11 +151,11 @@ Nodes (3): gradlew script, die(), warn()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `files` connect `files` to `build`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Why does `electron/**/*` connect `files` to `preload.cjs`?**
   _High betweenness centrality (0.076) - this node is a cross-community bridge._
-- **Why does `build` connect `build` to `files`, `package.json`?**
+- **Why does `electron/**/*` connect `files` to `preload.cjs`?**
   _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Why does `build` connect `build` to `files`, `package.json`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **What connects `path`, `fs`, `crypto` to the rest of the system?**
   _130 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `db.cjs` be split into smaller, more focused modules?**

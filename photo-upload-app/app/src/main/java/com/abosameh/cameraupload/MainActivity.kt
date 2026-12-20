@@ -1,7 +1,10 @@
 package com.abosameh.cameraupload
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var geminiModelEdit: EditText
     private lateinit var jsonFolderEdit: EditText
     private lateinit var jsonPreview: TextView
+    private lateinit var jsonFileNameEdit: EditText
     private lateinit var uploadBtn: Button
     private lateinit var uploadJsonBtn: Button
 
@@ -123,6 +127,7 @@ class MainActivity : ComponentActivity() {
         geminiModelEdit = findViewById(R.id.geminiModel)
         jsonFolderEdit = findViewById(R.id.jsonFolder)
         jsonPreview = findViewById(R.id.jsonPreview)
+        jsonFileNameEdit = findViewById(R.id.jsonFileName)
         uploadBtn = findViewById(R.id.btnUpload)
         uploadJsonBtn = findViewById(R.id.btnUploadJson)
 
@@ -141,6 +146,8 @@ class MainActivity : ComponentActivity() {
         findViewById<Button>(R.id.btnPickImage).setOnClickListener { pickImage.launch("image/*") }
         findViewById<Button>(R.id.btnPickJson).setOnClickListener { pickJson.launch(arrayOf("application/json", "text/plain")) }
         findViewById<Button>(R.id.btnExtract).setOnClickListener { extractWithGemini() }
+        findViewById<Button>(R.id.btnSendGemini).setOnClickListener { sendToGeminiApp() }
+        findViewById<Button>(R.id.btnPasteGemini).setOnClickListener { pasteGeminiReply() }
         uploadBtn.setOnClickListener { upload() }
         uploadJsonBtn.setOnClickListener { uploadJson() }
 
@@ -246,8 +253,8 @@ class MainActivity : ComponentActivity() {
             setStatus("⚠️ أدخل GitHub Token في الإعدادات")
             return
         }
-        val base = sanitizeFileName(fileNameEdit.text.toString()).removeSuffix(".jpg")
-        val jsonName = "$base.json"
+        val jsonName = sanitizeBaseName(jsonFileNameEdit.text.toString()) + ".json"
+        jsonFileNameEdit.setText(jsonName)
         val jsonFolder = jsonFolderEdit.text.toString().trim().trim('/').ifEmpty { "json" }
         uploadJsonBtn.isEnabled = false
         setStatus("جاري رفع JSON إلى GitHub...")
@@ -289,6 +296,7 @@ class MainActivity : ComponentActivity() {
                     lastJson = normalized
                     jsonPreview.text = normalized
                     jsonPreview.requestLayout()
+                    jsonFileNameEdit.setText(sanitizeBaseName(fileNameEdit.text.toString()) + ".json")
                     uploadJsonBtn.isEnabled = true
                     setStatus("✅ تم الاستخراج — راجع JSON ثم ارفعه")
                 }
@@ -459,14 +467,16 @@ class MainActivity : ComponentActivity() {
         return Bitmap.createScaledBitmap(bmp, (w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1), true)
     }
 
-    private fun sanitizeFileName(raw: String): String {
+    private fun sanitizeBaseName(raw: String): String {
         var name = raw.trim().replace(Regex("[^A-Za-z0-9._-]"), "_").trimStart('.')
-        name = name.replace(Regex("(?i)\\.(jpg|jpeg|png|webp|gif|bmp)$"), "")
+        name = name.replace(Regex("(?i)\\.(jpg|jpeg|png|webp|gif|bmp|json)$"), "")
         if (name.isBlank()) {
             name = "IMG_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         }
-        return "$name.jpg"
+        return name
     }
+
+    private fun sanitizeFileName(raw: String): String = sanitizeBaseName(raw) + ".jpg"
 
     private fun prefs() = getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -500,6 +510,7 @@ class MainActivity : ComponentActivity() {
     private fun resetJson() {
         lastJson = null
         jsonPreview.text = ""
+        jsonFileNameEdit.setText("")
         uploadJsonBtn.isEnabled = false
     }
 
@@ -541,10 +552,55 @@ class MainActivity : ComponentActivity() {
             jsonPreview.scrollTo(0, 0)
             val original = displayName(uri) ?: "extracted.json"
             fileNameEdit.setText(original.removeSuffix(".json"))
+            jsonFileNameEdit.setText(sanitizeBaseName(original) + ".json")
             uploadJsonBtn.isEnabled = true
             setStatus("✅ تم تحميل JSON المختار وتنظيفه — عدّل الاسم ثم ارفعه")
         } catch (e: Exception) {
             setStatus("❌ تعذر قراءة ملف JSON: ${e.message}")
+        }
+    }
+
+    private fun sendToGeminiApp() {
+        val file = pendingFile
+        if (file == null || !file.exists()) {
+            setStatus("⚠️ التقط أو اختر صورة أولاً")
+            return
+        }
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Gemini prompt", GEMINI_PROMPT))
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/*"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, "البرومبت الكامل منسوخ في الحافظة: الصقه هنا أولاً ثم أرسل")
+            clipData = ClipData.newUri(contentResolver, "meal-form", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            startActivity(Intent.createChooser(intent, "إرسال إلى Gemini"))
+            setStatus("في Gemini: الصق البرومبت من الحافظة مع الصورة ثم أرسل، انسخ الرد وارجع واضغط «لصق رد Gemini»")
+        } catch (e: Exception) {
+            setStatus("❌ تعذر فتح تطبيق Gemini: ${e.message}")
+        }
+    }
+
+    private fun pasteGeminiReply() {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+        if (text.isNullOrBlank()) {
+            setStatus("⚠️ الحافظة فارغة — انسخ رد Gemini أولاً")
+            return
+        }
+        try {
+            val normalized = normalizeStructuredData(JSONObject(repairJson(text))).toString(2)
+            lastJson = normalized
+            jsonPreview.text = normalized
+            jsonPreview.scrollTo(0, 0)
+            jsonFileNameEdit.setText(sanitizeBaseName(fileNameEdit.text.toString()) + ".json")
+            uploadJsonBtn.isEnabled = true
+            setStatus("✅ تم تحويل رد Gemini إلى JSON — راجعه ثم ارفع JSON")
+        } catch (e: Exception) {
+            setStatus("❌ تعذر قراءة الرد كـ JSON: ${e.message} — تأكد من نسخ رد Gemini كاملاً")
         }
     }
 
