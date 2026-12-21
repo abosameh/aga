@@ -12,7 +12,7 @@
  * ============================================================ */
 'use strict';
 
-const VERSION = 'v77';
+const VERSION = 'v78';
 const CACHE_NAME = `aga-meal-${VERSION}`;
 
 /* Everything the app needs to run fully offline */

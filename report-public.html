@@ -34,7 +34,7 @@
   .report-table td.public-excluded { background:#dcfce7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
   @media print {
-    .topbar, .footer, .offline-indicator { display:none !important; }
+    .no-print, .topbar, .footer, .offline-indicator { display:none !important; }
     .app { padding:0 !important; }
     .report-wrap { box-shadow:none; padding:4px 6px; }
     .report-table th, .report-table td { font-size:10.5px; padding:3px; }
@@ -64,6 +64,9 @@
   <div class="report-wrap">
     <h1>التقرير المجمع — إجماليات بيان الفاتورة حسب الفترة</h1>
     <div class="report-sub" id="reportSub">جاري التحميل...</div>
+    <div class="no-print" style="text-align:center;margin-bottom:12px;">
+      <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
+    </div>
 
     <div style="overflow-x:auto;">
       <table class="report-table" id="reportTable">
@@ -106,6 +109,7 @@
 
   async function initPublic() {
     document.getElementById('currentYear').textContent = new Date().getFullYear();
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
     const data = await Cloud.getPublicReport();
     if (!data || !Array.isArray(data.periods) || !Array.isArray(data.columns)) {
       document.getElementById('reportSub').textContent = 'لم يتم نشر تقرير عام بعد';
