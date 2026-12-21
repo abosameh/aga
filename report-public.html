@@ -25,6 +25,8 @@
   .report-table .val { font-weight:700; color:#0d47a1; }
   .report-table tfoot td { background:#dbe7f3; font-weight:800; }
   .report-table td.empty { color:#94a3b8; }
+  .report-table td.public-excluded { background:#dcfce7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
   @media print {
     .topbar, .footer, .offline-indicator { display:none !important; }
     .app { padding:0 !important; }
@@ -107,11 +109,17 @@
     const columns = data.columns;
     const periods = data.periods;
     const totals = Array.isArray(data.totals) ? data.totals : [];
+    const excludedSet = new Set(Array.isArray(data.excluded) ? data.excluded : []);
+    const exclKey = (pi, ci) => {
+      const p = periods[pi], col = columns[ci];
+      return `${col.id}|${col.dept || ''}|${p.y}-${p.m}-P${p.period}`;
+    };
     const cellVal = (pi, ci) => {
       const t = (totals[pi] || [])[ci];
-      return t && (t.qty || t.val)
-        ? `<td><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span></td>`
-        : '<td class="empty">—</td>';
+      const isExcl = excludedSet.has(exclKey(pi, ci));
+      const sign = isExcl ? '<span class="ok-sign">✓</span>' : '';
+      if (!(t && (t.qty || t.val))) return `<td${isExcl ? ' class="public-excluded"' : ' class="empty"'}><span class="val">—</span>${sign}</td>`;
+      return `<td${isExcl ? ' class="public-excluded"' : ''}><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span>${sign}</td>`;
     };
 
     document.getElementById('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
@@ -124,7 +132,9 @@
     let grand = 0;
     const footCells = columns.map((c, ci) => {
       let sum = 0;
-      periods.forEach((p, pi) => { sum += ((totals[pi] || [])[ci] || {}).val || 0; });
+      periods.forEach((p, pi) => {
+        if (!excludedSet.has(exclKey(pi, ci))) sum += ((totals[pi] || [])[ci] || {}).val || 0;
+      });
       grand += sum;
       return `<td><span class="val">${fmt(Math.round(sum * 100) / 100)} ج</span></td>`;
     }).join('');

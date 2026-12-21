@@ -30,9 +30,9 @@
   .report-table tfoot td { background:#dbe7f3; font-weight:800; }
   .report-table td.empty { color:#94a3b8; }
   .report-table .cell-toggle { width:18px; height:18px; padding:0; margin-inline-start:6px; border:1.5px solid #445; background:#dbe7f3; cursor:pointer; font-size:11px; line-height:1; vertical-align:middle; }
-  .report-table td.excluded { background:#fee2e2 !important; }
-  .report-table td.excluded .val { color:#991b1b; text-decoration:line-through; }
-  .report-table .ok-sign { color:#15803d; font-weight:800; margin-inline-start:4px; }
+  .report-table td.excluded { background:#dcfce7 !important; }
+  .report-table td.excluded .val { color:#166534; text-decoration:line-through; }
+  .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
   .report-note { font-size:12px; color:#64748b; text-align:center; margin-top:10px; }
   @media print {
     .no-print, .topbar, .toolbar, .footer, .offline-indicator, .report-controls { display:none !important; }
@@ -342,7 +342,8 @@
       generatedAt: new Date().toISOString(),
       periods: lastPeriods,
       columns: lastReadable.map(c => ({ id: c.id, label: c.label, dept: c.dept || null })),
-      totals: lastTotals
+      totals: lastTotals,
+      excluded: Object.keys(excluded)
     };
     const res = await Cloud.savePublicReport(payload);
     btn.disabled = false;
