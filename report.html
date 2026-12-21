@@ -96,6 +96,7 @@
     <div class="report-controls no-print">
       <label>من شهر <select id="repMonth" aria-label="شهر البداية"></select></label>
       <label>من سنة <select id="repYear" aria-label="سنة البداية"></select></label>
+      <button type="button" class="btn" id="refreshBtn">🔄 تحديث</button>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
       <button type="button" class="btn cloud" id="publishBtn">🌐 نشر صفحة عامة</button>
       <button type="button" class="btn danger" id="clearLocalBtn">🗑️ مسح البيانات المحلية</button>
@@ -167,7 +168,14 @@
     try { localStorage.setItem('aga_report_overrides', JSON.stringify(overrides)); } catch (_) {}
   }
   function effectiveVal(t, key) {
-    return key && overrides[key] !== undefined ? overrides[key] : t.val;
+    if (!key || overrides[key] === undefined) return t.val;
+    const ov = overrides[key];
+    if (typeof ov === 'number') return ov;
+    if (ov && typeof ov === 'object') {
+      if (t.ts && ov.at && t.ts > ov.at) return t.val;
+      return ov.val;
+    }
+    return t.val;
   }
 
   const $ = id => document.getElementById(id);
@@ -175,8 +183,18 @@
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const sheetDef = id => SHEETS.find(s => s.id === id);
 
+  function tsOfCreated(rep) {
+    const u = rep && rep.createdAt;
+    if (!u) return 0;
+    if (typeof u.toDate === 'function') return u.toDate().getTime();
+    if (u.seconds) return u.seconds * 1000;
+    const t = Date.parse(u);
+    return Number.isNaN(t) ? 0 : t;
+  }
+
   function invoiceColumnTotal(report, col) {
-    if (!report) return { qty: 0, val: 0 };
+    if (!report) return { qty: 0, val: 0, ts: 0 };
+    const ts = tsOfCreated(report);
     if (col.dept) {
       const needle = col.dept === 'كلى نفقة' ? 'نفقة' : 'تامين';
       const alt = col.dept === 'كلى نفقة' ? null : 'تأمين';
@@ -188,10 +206,10 @@
           val += toNum(r.total);
         }
       });
-      return { qty, val };
+      return { qty, val, ts };
     }
     const qty = (report.rows || []).reduce((s, r) => s + toNum(r.qty), 0);
-    return { qty, val: toNum(report.grandTotal) };
+    return { qty, val: toNum(report.grandTotal), ts };
   }
 
   function periodList(startYear, startMonth) {
@@ -226,7 +244,15 @@
     setStatus('جاري التحميل...');
 
     const readable = COLUMNS.filter(s => Auth.can(profile, s.id, 'read'));
-    const reports = await Cloud.listReports(500);
+    let reports = [];
+    try {
+      const res = Cloud.listReportsWithStatus
+        ? await Cloud.listReportsWithStatus(500)
+        : { docs: await Cloud.listReports(500), fetched: false };
+      reports = res.fetched ? (res.docs || []) : await Cloud.listReports(500);
+    } catch (_) {
+      reports = await Cloud.listReports(500).catch(() => []);
+    }
     const latestByKey = new Map();
     (reports || []).forEach(rep => {
       const key = `${rep.sheetId}|${rep.periodKey}`;
@@ -264,7 +290,7 @@
         : '';
       const sign = isExcl ? '<span class="ok-sign">✓</span><span class="disbursed-label">تم الصرف</span>' : '';
       const hasOv = !!(key && overrides[key] !== undefined);
-      const dispVal = hasOv ? overrides[key] : t.val;
+      const dispVal = effectiveVal(t, key);
       const editable = key ? ` contenteditable="true" data-cell-key="${key}"` : '';
       if (!(t.qty || t.val || hasOv)) return `<td${isExcl ? ' class="excluded"' : ' class="empty"'}${editable}><span class="val">—</span>${sign}${btn}</td>`;
       return `<td${isExcl ? ' class="excluded"' : ''}${editable}><span class="val">${arNum(fmt(Math.round(dispVal * 100) / 100))}</span>${sign}${btn}</td>`;
@@ -377,6 +403,8 @@
 
     $('repMonth').addEventListener('change', loadReport);
     $('repYear').addEventListener('change', loadReport);
+    $('refreshBtn').addEventListener('click', loadReport);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadReport(); });
     $('printBtn').addEventListener('click', () => window.print());
     $('publishBtn').addEventListener('click', publishPublicReport);
     const commitCellEdit = (td, key) => {
@@ -384,7 +412,7 @@
       const raw = normalizeDigits(td.textContent || '').replace(/[^\d.\-]/g, '');
       const num = parseFloat(raw);
       if (!raw || Number.isNaN(num)) delete overrides[key];
-      else overrides[key] = num;
+      else overrides[key] = { val: num, at: Date.now() };
       saveOverrides();
     };
     $('reportBody').addEventListener('click', e => {

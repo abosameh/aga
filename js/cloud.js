@@ -206,6 +206,19 @@ const Cloud = (() => {
     }
   }
 
+  async function listReportsWithStatus(limit = 200) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { docs: [], fetched: false };
+    try {
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'reports'), sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
+      const fetchDocs = sdk.F.getDocsServer || sdk.F.getDocsFromServer || sdk.F.getDocs;
+      const snap = await fetchDocs(q);
+      return { docs: snap.docs.map(d => ({ id: d.id, ...d.data() })), fetched: true };
+    } catch (e) {
+      return { docs: [], fetched: false };
+    }
+  }
+
   async function listMessages(limit = 200) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return [];
@@ -506,7 +519,7 @@ const Cloud = (() => {
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
     getGrid, getGridWithStatus, saveGrid, saveGridsBatch, listGrids, listGridsWithStatus, deleteGrid,
-    listReports, saveReport, deleteReport,
+    listReports, listReportsWithStatus, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
     savePublicReport, getPublicReport,
