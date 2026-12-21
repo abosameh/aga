@@ -263,17 +263,50 @@ const Cloud = (() => {
     ]);
   }
 
+  function encodeFsValue(v) {
+    if (v === null || v === undefined) return { nullValue: null };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    if (typeof v === 'string') return { stringValue: v };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(encodeFsValue) } };
+    const fields = {};
+    Object.entries(v).forEach(([k, val]) => { fields[k] = encodeFsValue(val); });
+    return { mapValue: { fields } };
+  }
+
   async function savePublicReport(data) {
     const sdk = await FirebaseInit.ready();
-    if (!sdk) return false;
+    if (!sdk) return { ok: false, error: 'SDK غير متاح' };
+    const payload = { ...data, updatedAt: new Date().toISOString() };
+    const user = sdk.auth && sdk.auth.currentUser;
+    if (user && typeof user.getIdToken === 'function') {
+      try {
+        const idToken = await withTimeout(user.getIdToken(), 10000);
+        const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/system/publicReport`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 20000);
+        const resp = await fetch(url, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: encodeFsValue(payload).mapValue.fields }),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (resp.ok) return { ok: true };
+        const bodyText = await resp.text().catch(() => '');
+        return { ok: false, error: `HTTP ${resp.status} ${bodyText.slice(0, 250)}` };
+      } catch (e) {
+        return { ok: false, error: String(e && e.message || e).slice(0, 250) };
+      }
+    }
     try {
       await withTimeout(sdk.F.setDoc(sdk.F.doc(sdk.db, 'system', 'publicReport'), {
         ...data,
         updatedAt: sdk.F.serverTimestamp()
       }), 20000);
-      return true;
+      return { ok: true };
     } catch (e) {
-      return false;
+      return { ok: false, error: String(e && e.message || e).slice(0, 250) };
     }
   }
 

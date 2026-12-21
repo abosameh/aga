@@ -344,11 +344,11 @@
       columns: lastReadable.map(c => ({ id: c.id, label: c.label, dept: c.dept || null })),
       totals: lastTotals
     };
-    const ok = await Cloud.savePublicReport(payload);
+    const res = await Cloud.savePublicReport(payload);
     btn.disabled = false;
-    setStatus(ok
+    setStatus(res && res.ok
       ? '✅ تم نشر الصفحة العامة — report-public.html متاحة للجميع بدون تسجيل دخول وبدون أزرار الاستبعاد'
-      : '❌ فشل النشر أو انتهت المهلة: تحقق من الاتصال والصلاحيات ثم حاول مرة أخرى');
+      : `❌ فشل النشر: ${(res && res.error) || 'تحقق من الاتصال والصلاحيات'} — حاول مرة أخرى`);
   }
 
   function forbiddenHtml() {
