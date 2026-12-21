@@ -348,10 +348,10 @@
     }
 
     const today = new Date();
-    const yearFrom = Math.min(2026, today.getFullYear() - 5);
+    const yearFrom = Math.min(2025, today.getFullYear() - 5);
     const yearTo = today.getFullYear() + 5;
-    populateSelect($('repMonth'), Array.from({ length: 12 }, (_, i) => i + 1), 10);
-    populateSelect($('repYear'), Array.from({ length: yearTo - yearFrom + 1 }, (_, i) => yearFrom + i), 2026 <= yearTo ? 2026 : today.getFullYear());
+    populateSelect($('repMonth'), Array.from({ length: 12 }, (_, i) => i + 1), 11);
+    populateSelect($('repYear'), Array.from({ length: yearTo - yearFrom + 1 }, (_, i) => yearFrom + i), 2025 <= yearTo ? 2025 : today.getFullYear());
     $('currentYear').textContent = today.getFullYear();
 
     $('repMonth').addEventListener('change', loadReport);

@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "pics/manifest.json": {
-    "mtime": 1797791236.159899,
-    "ast_hash": "e54fa20f53b56ca8688fa69fd0b2a42e",
+    "mtime": 1797796557.367825,
+    "ast_hash": "e687ea373e58a8cd5dba525e956e0dbe",
     "semantic_hash": ""
   },
   "scripts/backup.js": {
@@ -329,21 +329,6 @@
     "ast_hash": "a876a89f4bfc2ecb7ff60a08dddb9271",
     "semantic_hash": ""
   },
-  "pics/1.jpg": {
-    "mtime": 1797777808.368086,
-    "ast_hash": "55f5f786e2352c30e471592bdbe99db4",
-    "semantic_hash": ""
-  },
-  "pics/IMG_20261220_123515.jpg": {
-    "mtime": 1797777808.368086,
-    "ast_hash": "203239ebcf3b7687279b28d2d7ab6816",
-    "semantic_hash": ""
-  },
-  "pics/IMG_6_9_2026.jpg": {
-    "mtime": 1797777808.368086,
-    "ast_hash": "7c06a2945cbd2df5481f2649ebe870bc",
-    "semantic_hash": ""
-  },
   "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
     "mtime": 1797791235.7078474,
     "ast_hash": "df3e60997bf24c32b4959db2c7d60243",
@@ -424,29 +409,9 @@
     "ast_hash": "ffaa31611755ff4b5226112ce234eb44",
     "semantic_hash": ""
   },
-  "json/10.json": {
-    "mtime": 1797791235.263899,
-    "ast_hash": "18eb86a669c43dba96ca11809d566bd1",
-    "semantic_hash": ""
-  },
-  "json/1000068734.json": {
-    "mtime": 1797791235.263899,
-    "ast_hash": "f3c7000ebfc3b95505eb6782e4529676",
-    "semantic_hash": ""
-  },
-  "json/1000068738.json": {
-    "mtime": 1797791235.263899,
-    "ast_hash": "94c26848b8369682dca406864fa4aacc",
-    "semantic_hash": ""
-  },
   "report.html": {
-    "mtime": 1797796222.4598296,
-    "ast_hash": "bae9c1efa90f8e3c7f888a61738c1684",
-    "semantic_hash": ""
-  },
-  "pics/1000068735.jpg": {
-    "mtime": 1797791235.3718991,
-    "ast_hash": "50b8e0acce29fec3006160bb56d1359a",
+    "mtime": 1797860793.7869306,
+    "ast_hash": "ff5e5305af2f3a7afbc40f166b5b1cf6",
     "semantic_hash": ""
   }
 }
