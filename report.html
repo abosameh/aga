@@ -293,7 +293,8 @@
       const dispVal = effectiveVal(t, key);
       const editable = key ? ` contenteditable="true" data-cell-key="${key}"` : '';
       if (!(t.qty || t.val || hasOv)) return `<td${isExcl ? ' class="excluded"' : ' class="empty"'}${editable}><span class="val">—</span>${sign}${btn}</td>`;
-      return `<td${isExcl ? ' class="excluded"' : ''}${editable}><span class="val">${arNum(fmt(Math.round(dispVal * 100) / 100))}</span>${sign}${btn}</td>`;
+      const titleAttr = t.ts ? ` title="آخر فاتورة محفوظة: ${new Date(t.ts).toLocaleString('ar-EG')}"` : '';
+      return `<td${isExcl ? ' class="excluded"' : ''}${editable}${titleAttr}><span class="val">${arNum(fmt(Math.round(dispVal * 100) / 100))}</span>${sign}${btn}</td>`;
     };
 
     $('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
