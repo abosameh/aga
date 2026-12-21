@@ -100,7 +100,7 @@
         <tfoot id="reportFoot"></tfoot>
       </table>
     </div>
-    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). الخلايا قابلة للتعديل: اكتب المبلغ الجديد ثم انقر خارج الخلية، وتُحفظ التعديلات هنا وتُستخدم في الإجمالي والصفحة العامة المنشورة. تُحسب القيم من أسعار الجداول المعرفة في النظام.</div>
+    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). الخلايا قابلة للتعديل: اكتب المبلغ الجديد ثم انقر خارج الخلية، وتُحفظ التعديلات هنا وتُستخدم في الإجمالي والصفحة العامة المنشورة. تُجلب القيم من إجمالي الفواتير المحفوظة (بيان الفاتورة) في الصفحات المعنية — آخر فاتورة محفوظة لكل فترة — وليس من خلايا الجداول مباشرة.</div>
   </div>
 
   <footer class="footer" role="contentinfo">
@@ -162,102 +162,23 @@
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const sheetDef = id => SHEETS.find(s => s.id === id);
 
-  function recordTs(r) {
-    if (!r) return 0;
-    const u = r.updatedAt;
-    if (u) {
-      if (typeof u.toDate === 'function') return u.toDate().getTime();
-      if (u.seconds) return u.seconds * 1000;
-      const t = Date.parse(u);
-      if (!Number.isNaN(t)) return t;
-    }
-    return r.savedAt ? Date.parse(r.savedAt) || 0 : 0;
-  }
-
-  function pickSource(localRec, cloudRec, fetched) {
-    const onlineMode = FirebaseInit.isConfigured() && profile && !profile.isGuest;
-    if (onlineMode || fetched) {
-      return (localRec && cloudRec && recordTs(localRec) > recordTs(cloudRec) + 30000) ? localRec : cloudRec;
-    }
-    return localRec;
-  }
-
-  function cellsFromSrc(sheetId, src) {
-    if (!src) return {};
-    const cloned = JSON.parse(JSON.stringify(src.cells || src));
-    return CellCodec.upgrade(cloned, sheetDef(sheetId));
-  }
-
-  async function loadSheetCells(sheetId, periodKey) {
-    const localRec = Storage.getRecord(sheetId, periodKey);
-    let cloudRec = null, fetched = false;
-    try {
-      const res = Cloud.getGridWithStatus
-        ? await Cloud.getGridWithStatus(sheetId, periodKey)
-        : { rec: await Cloud.getGrid(sheetId, periodKey), fetched: false };
-      cloudRec = res.rec;
-      fetched = res.fetched;
-    } catch (_) { /* local only */ }
-    return cellsFromSrc(sheetId, pickSource(localRec, cloudRec, fetched));
-  }
-
-  async function fetchAllCells(sheetIds, periods) {
-    const cache = {};
-    let cloudMap = null, fetched = false;
-    if (Cloud.listGridsWithStatus) {
-      try {
-        const r = await Cloud.listGridsWithStatus();
-        fetched = r.fetched;
-        if (fetched) cloudMap = new Map(r.docs.map(d => [d.id, d]));
-      } catch (_) { /* fall back to per-doc fetches */ }
-    }
-    if (fetched && cloudMap) {
-      for (const id of sheetIds) {
-        for (const p of periods) {
-          const periodKey = buildPeriodKey(id, p.y, p.m, p.period);
-          const localRec = Storage.getRecord(id, periodKey);
-          cache[`${id}|${periodKey}`] = cellsFromSrc(id, pickSource(localRec, cloudMap.get(periodKey) || null, true));
+  function invoiceColumnTotal(report, col) {
+    if (!report) return { qty: 0, val: 0 };
+    if (col.dept) {
+      const needle = col.dept === 'كلى نفقة' ? 'نفقة' : 'تامين';
+      const alt = col.dept === 'كلى نفقة' ? null : 'تأمين';
+      let qty = 0, val = 0;
+      (report.rows || []).forEach(r => {
+        const label = String(r.label || '');
+        if (label.includes(needle) || (alt && label.includes(alt))) {
+          qty += toNum(r.qty);
+          val += toNum(r.total);
         }
-      }
-      return cache;
+      });
+      return { qty, val };
     }
-    const jobs = [];
-    sheetIds.forEach(id => periods.forEach(p => jobs.push([id, p])));
-    for (let i = 0; i < jobs.length; i += 8) {
-      const chunk = jobs.slice(i, i + 8);
-      await Promise.all(chunk.map(async ([id, p]) => {
-        const periodKey = buildPeriodKey(id, p.y, p.m, p.period);
-        cache[`${id}|${periodKey}`] = await loadSheetCells(id, periodKey);
-      }));
-    }
-    return cache;
-  }
-
-  function sheetPeriodTotals(sheet, cells, deptName) {
-    const totalCols = sheet.depts.reduce((s, d) => s + d.span, 0);
-    const finalCol = sheet.depts.some(d => d.finalSum) ? totalCols : 0;
-    let colStart = 1, colEnd = totalCols;
-    if (deptName) {
-      let off = 0, found = null;
-      for (const d of sheet.depts) {
-        if (d.name === deptName) { found = { off, span: d.span }; break; }
-        off += d.span;
-      }
-      if (!found) return { qty: 0, val: 0 };
-      colStart = found.off + 1;
-      colEnd = found.off + found.span;
-    }
-    const dataRows = sheet.rows - 3;
-    let qty = 0, val = 0;
-    for (let r = 1; r <= dataRows; r++) {
-      for (let c = colStart; c <= colEnd; c++) {
-        if (c === finalCol) continue;
-        const q = toNum(CellCodec.get(cells, c, r));
-        qty += q;
-        val += q * ((sheet.prices && sheet.prices[c - 1]) || 0);
-      }
-    }
-    return { qty, val };
+    const qty = (report.rows || []).reduce((s, r) => s + toNum(r.qty), 0);
+    return { qty, val: toNum(report.grandTotal) };
   }
 
   function periodList(startYear, startMonth) {
@@ -292,10 +213,14 @@
     setStatus('جاري التحميل...');
 
     const readable = COLUMNS.filter(s => Auth.can(profile, s.id, 'read'));
-    const sheetIds = [...new Set(readable.map(s => s.id))];
-    const cellsCache = await fetchAllCells(sheetIds, periods);
+    const reports = await Cloud.listReports(500);
+    const latestByKey = new Map();
+    (reports || []).forEach(rep => {
+      const key = `${rep.sheetId}|${rep.periodKey}`;
+      if (rep.sheetId && rep.periodKey && !latestByKey.has(key)) latestByKey.set(key, rep);
+    });
     const colTotals = (col, p) =>
-      sheetPeriodTotals(sheetDef(col.id), cellsCache[`${col.id}|${buildPeriodKey(col.id, p.y, p.m, p.period)}`], col.dept);
+      invoiceColumnTotal(latestByKey.get(`${col.id}|${buildPeriodKey(col.id, p.y, p.m, p.period)}`), col);
 
     lastPeriods = periods;
     lastReadable = readable;
