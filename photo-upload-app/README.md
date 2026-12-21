@@ -18,6 +18,8 @@ Copy `camera-upload.apk` to the phone and install it (allow install from unknown
 
 On the hosted ocr.html page, the **📄 ملفات JSON** box lists `json/` via the GitHub API — click a file to fill the tables (this also works for JSON files pushed by any means).
 
+The settings section (repo/Gemini keys) is hidden behind the ⚙️ toggle. 🗑️ حذف محتويات pics و json deletes all images in `pics/` and all `.json` files in `json/` from the repo after confirmation (manifest/.gitkeep kept).
+
 **Gemini app handoff (no API key/quota):** 🔗 إرسال إلى تطبيق Gemini copies the full prompt to the clipboard and shares the photo into the Gemini app (its share sheet drops long shared text) — paste the prompt there with the photo and send; after it replies, copy the reply, return, and tap 📋 لصق رد Gemini to repair/normalize it and upload as JSON. (The Gemini app itself cannot be embedded or read programmatically — Android sandboxing allows only this share-then-paste flow.)
 
 ## Rebuild

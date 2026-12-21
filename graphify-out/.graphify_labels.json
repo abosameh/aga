@@ -3,6 +3,7 @@
   "1": "files",
   "2": "package.json",
   "3": "preload.cjs",
+  "4": "build",
   "5": "test-math.js",
   "6": "utils.js",
   "7": "backup.js",

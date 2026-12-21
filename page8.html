@@ -636,9 +636,7 @@ initPage8Auth();
     const cells = src ? (src.cells || src) : null;
     const meta = src ? (src._meta || {}) : {};
     const cloned = cells ? JSON.parse(JSON.stringify(cells)) : {};
-    const upgraded = CellCodec.upgrade(cloned, sheetDef(sheetId));
-    if (cloned._finalManual !== undefined) upgraded._finalManual = cloned._finalManual;
-    return { cells: upgraded, meta };
+    return { cells: CellCodec.upgrade(cloned, sheetDef(sheetId)), meta };
   }
 
   function setStatus(msg) {

@@ -1,6 +1,7 @@
 package com.abosameh.cameraupload
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -11,6 +12,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.View
 import android.util.Base64
 import android.widget.Button
 import android.widget.EditText
@@ -155,6 +157,13 @@ class MainActivity : ComponentActivity() {
             saveSettings()
             setStatus("✅ تم حفظ الإعدادات")
         }
+
+        val settingsBox = findViewById<View>(R.id.settingsBox)
+        findViewById<Button>(R.id.btnToggleSettings).setOnClickListener {
+            settingsBox.visibility = if (settingsBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+
+        findViewById<Button>(R.id.btnClearDirs).setOnClickListener { confirmClearDirs() }
     }
 
     private fun launchCamera() {
@@ -602,6 +611,83 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             setStatus("❌ تعذر قراءة الرد كـ JSON: ${e.message} — تأكد من نسخ رد Gemini كاملاً")
         }
+    }
+
+    private fun githubContentsUrl(owner: String, repo: String, relativePath: String): URL {
+        val path = relativePath.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+        return URL("https://api.github.com/repos/$owner/$repo/contents/$path")
+    }
+
+    private fun confirmClearDirs() {
+        saveSettings()
+        if (tokenEdit.text.toString().trim().isEmpty()) {
+            setStatus("⚠️ أدخل GitHub Token في الإعدادات")
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("تأكيد الحذف")
+            .setMessage("سيتم حذف جميع الصور من مجلد pics وجميع ملفات JSON من مجلد json في المستودع. (يمكن الاسترجاع لاحقاً من سجل Git.) متأكد؟")
+            .setPositiveButton("حذف") { _, _ -> doClearDirs() }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun doClearDirs() {
+        val token = tokenEdit.text.toString().trim()
+        val owner = ownerEdit.text.toString().trim().ifEmpty { "abosameh" }
+        val repo = repoEdit.text.toString().trim().ifEmpty { "aga" }
+        val branch = branchEdit.text.toString().trim().ifEmpty { "main" }
+        val picsFolder = folderEdit.text.toString().trim().trim('/').ifEmpty { "pics" }
+        val jsonFolder = jsonFolderEdit.text.toString().trim().trim('/').ifEmpty { "json" }
+        val clearBtn = findViewById<Button>(R.id.btnClearDirs)
+        clearBtn.isEnabled = false
+        setStatus("جاري حذف محتويات المجلدات...")
+        Thread {
+            var imgDeleted = 0
+            var jsonDeleted = 0
+            var failed = 0
+            fun listDir(dir: String): List<JSONObject> {
+                val url = URL(githubContentsUrl(owner, repo, dir).toString() + "?ref=" + URLEncoder.encode(branch, "UTF-8"))
+                val (code, body) = httpRequest("GET", url, token, null)
+                if (code != 200) return emptyList()
+                val arr = try { org.json.JSONArray(body) } catch (_: Exception) { return emptyList() }
+                val out = mutableListOf<JSONObject>()
+                for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { out.add(it) }
+                return out
+            }
+            fun deleteFile(dir: String, item: JSONObject): Boolean {
+                val name = item.optString("name")
+                val sha = item.optString("sha")
+                if (name.isEmpty() || sha.isEmpty()) return false
+                val url = githubContentsUrl(owner, repo, "$dir/$name")
+                val body = JSONObject()
+                    .put("message", "Delete $dir/$name via Camera Upload app")
+                    .put("sha", sha)
+                    .put("branch", branch)
+                val (code, _) = httpRequest("DELETE", url, token, body)
+                return code == 200
+            }
+            val imgExts = listOf(".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif")
+            for (item in listDir(picsFolder)) {
+                if (item.optString("type") != "file") continue
+                val name = item.optString("name")
+                if (!imgExts.any { name.lowercase().endsWith(it) }) continue
+                if (deleteFile(picsFolder, item)) imgDeleted++ else failed++
+                val doneImg = imgDeleted
+                runOnUiThread { setStatus("جاري حذف الصور... تم حذف $doneImg") }
+            }
+            for (item in listDir(jsonFolder)) {
+                if (item.optString("type") != "file") continue
+                if (!item.optString("name").lowercase().endsWith(".json")) continue
+                if (deleteFile(jsonFolder, item)) jsonDeleted++ else failed++
+                val doneJson = jsonDeleted
+                runOnUiThread { setStatus("جاري حذف ملفات JSON... تم حذف $doneJson") }
+            }
+            runOnUiThread {
+                clearBtn.isEnabled = true
+                setStatus("✅ تم حذف $imgDeleted صورة و $jsonDeleted ملف JSON" + if (failed > 0) " — فشل حذف $failed ملف" else "")
+            }
+        }.start()
     }
 
     private fun setStatus(msg: String) {
