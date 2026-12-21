@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "js/sheet-engine.js": {
-    "mtime": 1797893543.8184745,
-    "ast_hash": "75377d1a4e1533f5bef800da97da3f9e",
+    "mtime": 1797894029.538468,
+    "ast_hash": "89e723baca3b2381b5d3d8cd9b0e17d8",
     "semantic_hash": ""
   },
   "js/storage.js": {
@@ -115,8 +115,8 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797893543.6664746,
-    "ast_hash": "7e824838b60c94a696147bfa99c048de",
+    "mtime": 1797894029.538468,
+    "ast_hash": "6bbda9568b6574afcfb6a6115fd48243",
     "semantic_hash": ""
   },
   ".github/workflows/deploy-pages.yml": {

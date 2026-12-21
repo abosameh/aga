@@ -139,6 +139,8 @@ table.waffle tr.price-row td { background: #fdf6e3; }
   body { background: #fff; }
   .app { padding: 0; max-width: none; }
   table.waffle th.th-dept, table.waffle th.th-dept-final { background: #1565c0 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .paper-summary-table thead th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .paper-summary-table tr.grand td { background: #d9e2f3 !important; color: #000 !important; font-weight: 800; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .grid-container { border: none; }
 }
 

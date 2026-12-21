@@ -486,10 +486,10 @@ const SheetApp = (() => {
   .period { text-align: center; font-size: 10pt; margin-bottom: 10px; }
   table { border-collapse: collapse; width: 100%; font-size: 9pt; }
   th, td { border: 1px solid #333; padding: 4px 6px; text-align: center; }
-  th { background: #e3ecf7; }
+  th { background: #e3ecf7; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   td.lbl { text-align: right; font-weight: 700; background: #eef3f8; white-space: nowrap; }
-  tr.meal-total td { background: #d9e2f3; font-weight: 700; }
-  tr.grand td { background: #0d47a1; color: #fff; font-weight: 800; }
+  tr.meal-total td { background: #d9e2f3; font-weight: 700; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  tr.grand td { background: #d9e2f3; color: #000; font-weight: 800; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .signatures { display: flex; justify-content: space-around; margin-top: 44px; font-size: 10pt; }
   .signatures div { text-align: center; }
   .signatures .line { margin-top: 22px; }
