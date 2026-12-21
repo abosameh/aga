@@ -115,7 +115,7 @@
       <span><span class="legend-swatch yellow"></span> لم يتم استلام هذه الفواتير</span>
       <span><span class="legend-swatch green"></span> ✓ تم الصرف</span>
     </div>
-    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). الخلايا قابلة للتعديل: اكتب المبلغ الجديد ثم انقر خارج الخلية، وتُحفظ التعديلات هنا وتُستخدم في الإجمالي والصفحة العامة المنشورة. تُجلب القيم من إجمالي الفواتير المحفوظة (بيان الفاتورة) في الصفحات المعنية — آخر فاتورة محفوظة لكل فترة — وليس من خلايا الجداول مباشرة.</div>
+    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). الخلايا قابلة للتعديل: اكتب المبلغ الجديد ثم انقر خارج الخلية، وتُحفظ التعديلات هنا وتُستخدم في الإجمالي والصفحة العامة المنشورة، لكنها تُلغى تلقائياً عند وجود فاتورة محفوظة لتلك الفترة (قيمة الفاتورة المحفوظة هي المعتمدة). تُجلب القيم من إجمالي الفواتير المحفوظة (بيان الفاتورة) في الصفحات المعنية — آخر فاتورة محفوظة لكل فترة — وليس من خلايا الجداول مباشرة.</div>
   </div>
 
   <footer class="footer" role="contentinfo">
@@ -170,13 +170,10 @@
   }
   function effectiveVal(t, key) {
     if (!key || overrides[key] === undefined) return t.val;
+    if (t.ts) return t.val;
     const ov = overrides[key];
     if (typeof ov === 'number') return ov;
-    if (ov && typeof ov === 'object') {
-      if (t.ts && ov.at && t.ts > ov.at) return t.val;
-      return ov.val;
-    }
-    return t.val;
+    return ov && typeof ov === 'object' ? ov.val : t.val;
   }
 
   const $ = id => document.getElementById(id);
@@ -277,6 +274,17 @@
     lastPeriods = periods;
     lastReadable = readable;
     lastTotals = periods.map(p => readable.map(col => colTotals(col, p)));
+    let cleanedOverrides = false;
+    lastPeriods.forEach((p, pi) => {
+      lastReadable.forEach((col, ci) => {
+        const key = exclKey(col, p);
+        if (overrides[key] !== undefined && lastTotals[pi][ci].ts) {
+          delete overrides[key];
+          cleanedOverrides = true;
+        }
+      });
+    });
+    if (cleanedOverrides) saveOverrides();
     renderTable();
 
     const skipped = COLUMNS.filter(s => !readable.includes(s)).map(s => s.label);
