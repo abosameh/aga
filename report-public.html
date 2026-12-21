@@ -162,18 +162,22 @@
       return `<td><span class="val">${arNum(fmt(Math.round(sum * 100) / 100))}</span></td>`;
     }).join('');
 
+    let dueGrand = 0;
+    const dueCells = columns.map((c, ci) => {
+      if (startIdx === null) return '<td class="empty">—</td>';
+      let sum = 0;
+      periods.forEach((p, pi) => {
+        if (pi >= startIdx && !excludedSet.has(exclKey(pi, ci))) sum += ((totals[pi] || [])[ci] || {}).val || 0;
+      });
+      dueGrand += sum;
+      return `<td><span class="val">${arNum(fmt(Math.round(sum * 100) / 100))}</span></td>`;
+    }).join('');
+
     document.getElementById('reportFoot').innerHTML =
       `<tr><td>الإجمالي</td>${footCells}</tr>` +
       `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${arNum(fmt(Math.round(grand * 100) / 100))}</span></td></tr>` +
-      '<tr><td>القيمة المستحقة لدفع التامينات</td>' +
-      columns.map((c, ci) => {
-        if (startIdx === null) return '<td class="empty">—</td>';
-        let sum = 0;
-        periods.forEach((p, pi) => {
-          if (pi >= startIdx && !excludedSet.has(exclKey(pi, ci))) sum += ((totals[pi] || [])[ci] || {}).val || 0;
-        });
-        return `<td><span class="val">${arNum(fmt(Math.round(sum * 100) / 100))}</span></td>`;
-      }).join('') + '</tr>';
+      '<tr><td>القيمة المستحقة لدفع التامينات</td>' + dueCells + '</tr>' +
+      `<tr><td>إجمالي القيمة المستحقة لدفع التامينات</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round(dueGrand * 100) / 100))}</span></td></tr>`;
   }
 
   AppBootstrap.init(initPublic);

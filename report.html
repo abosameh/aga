@@ -335,6 +335,17 @@
       });
     });
 
+    let dueGrand = 0;
+    const dueCells = lastReadable.map((col, ci) => {
+      if (startIdx === null) return '<td class="empty">—</td>';
+      let val = 0;
+      lastPeriods.forEach((p, pi) => {
+        if (pi >= startIdx && !excluded[exclKey(col, p)]) val += effectiveVal(lastTotals[pi][ci], exclKey(col, p));
+      });
+      dueGrand += val;
+      return `<td><span class="val">${arNum(fmt(Math.round(val * 100) / 100))}</span></td>`;
+    }).join('');
+
     $('reportFoot').innerHTML = '<tr><td>الإجمالي</td>' +
       lastReadable.map((col, ci) => {
         const t = lastPeriods.reduce((acc, p, pi) => {
@@ -347,15 +358,8 @@
         return cellHtml(t, null);
       }).join('') + '</tr>' +
       `<tr><td>احمالي المديونية</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${arNum(fmt(Math.round(grandTotal * 100) / 100))}</span></td></tr>` +
-      '<tr><td>القيمة المستحقة لدفع التامينات</td>' +
-      lastReadable.map((col, ci) => {
-        if (startIdx === null) return '<td class="empty">—</td>';
-        let val = 0;
-        lastPeriods.forEach((p, pi) => {
-          if (pi >= startIdx && !excluded[exclKey(col, p)]) val += effectiveVal(lastTotals[pi][ci], exclKey(col, p));
-        });
-        return `<td><span class="val">${arNum(fmt(Math.round(val * 100) / 100))}</span></td>`;
-      }).join('') + '</tr>';
+      '<tr><td>القيمة المستحقة لدفع التامينات</td>' + dueCells + '</tr>' +
+      `<tr><td>إجمالي القيمة المستحقة لدفع التامينات</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round(dueGrand * 100) / 100))}</span></td></tr>`;
   }
 
   async function publishPublicReport() {
