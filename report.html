@@ -28,11 +28,14 @@
   .report-table .qty { font-weight:700; font-size:13px; }
   .report-table .val { display:block; font-size:11px; color:#0d47a1; font-weight:700; }
   .report-table tfoot td { background:#dbe7f3; font-weight:800; }
+  .report-table tfoot .val { color:#c62828; font-size:20px; font-weight:800; }
   .report-table td.empty { color:#94a3b8; }
   .report-table .cell-toggle { width:18px; height:18px; padding:0; margin-inline-start:6px; border:1.5px solid #445; background:#dbe7f3; cursor:pointer; font-size:11px; line-height:1; vertical-align:middle; }
   .report-table td.excluded { background:#dcfce7 !important; }
   .report-table td.excluded .val { color:#166534; text-decoration:line-through; }
   .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
+  .report-table td[contenteditable="true"] { cursor:text; }
+  .report-table td[contenteditable="true"]:focus { outline:2px solid #1565c0; outline-offset:-2px; background:#fffbe6; }
   .report-note { font-size:12px; color:#64748b; text-align:center; margin-top:10px; }
   @media print {
     .no-print, .topbar, .toolbar, .footer, .offline-indicator, .report-controls { display:none !important; }
@@ -97,7 +100,7 @@
         <tfoot id="reportFoot"></tfoot>
       </table>
     </div>
-    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). تُحسب القيم من أسعار الجداول المعرفة في النظام.</div>
+    <div class="report-note">كل صف فترة نصف شهرية من شهر البداية حتى الفترة الحالية، وكل عمود = إجمالي قيمة بيان الفاتورة لتلك الفترة من جدول الصفحة المعنية (الكلى مقسمة إلى نفقة وتأمين)، والإجمالي في الأسفل مجموع كل الفترات. اضغط المربع الصغير في أي خلية لاستبعادها من الإجمالي (تُحفظ الاستبعادات في هذا المتصفح). الخلايا قابلة للتعديل: اكتب المبلغ الجديد ثم انقر خارج الخلية، وتُحفظ التعديلات هنا وتُستخدم في الإجمالي والصفحة العامة المنشورة. تُحسب القيم من أسعار الجداول المعرفة في النظام.</div>
   </div>
 
   <footer class="footer" role="contentinfo">
@@ -145,9 +148,18 @@
   function saveExcluded() {
     try { localStorage.setItem('aga_report_excluded', JSON.stringify(excluded)); } catch (_) {}
   }
+  let overrides = {};
+  try { overrides = JSON.parse(localStorage.getItem('aga_report_overrides') || '{}'); } catch (_) { overrides = {}; }
+  function saveOverrides() {
+    try { localStorage.setItem('aga_report_overrides', JSON.stringify(overrides)); } catch (_) {}
+  }
+  function effectiveVal(t, key) {
+    return key && overrides[key] !== undefined ? overrides[key] : t.val;
+  }
 
   const $ = id => document.getElementById(id);
   const setStatus = msg => { const el = $('loadStatus'); if (el) el.textContent = msg; };
+  const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const sheetDef = id => SHEETS.find(s => s.id === id);
 
   function recordTs(r) {
@@ -301,8 +313,11 @@
         ? `<button type="button" class="cell-toggle" data-excl="${key}" title="استبعاد من الإجمالي / تضمين" aria-label="استبعاد من الإجمالي">${isExcl ? '✕' : '■'}</button>`
         : '';
       const sign = isExcl ? '<span class="ok-sign">✓</span>' : '';
-      if (!(t.qty || t.val)) return `<td${isExcl ? ' class="excluded"' : ' class="empty"'}><span class="val">—</span>${sign}${btn}</td>`;
-      return `<td${isExcl ? ' class="excluded"' : ''}><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span>${sign}${btn}</td>`;
+      const hasOv = !!(key && overrides[key] !== undefined);
+      const dispVal = hasOv ? overrides[key] : t.val;
+      const editable = key ? ` contenteditable="true" data-cell-key="${key}"` : '';
+      if (!(t.qty || t.val || hasOv)) return `<td${isExcl ? ' class="excluded"' : ' class="empty"'}${editable}><span class="val">—</span>${sign}${btn}</td>`;
+      return `<td${isExcl ? ' class="excluded"' : ''}${editable}><span class="val">${arNum(fmt(Math.round(dispVal * 100) / 100))}</span>${sign}${btn}</td>`;
     };
 
     $('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
@@ -315,7 +330,7 @@
     let grandTotal = 0;
     lastPeriods.forEach((p, pi) => {
       lastReadable.forEach((col, ci) => {
-        if (!excluded[exclKey(col, p)]) grandTotal += lastTotals[pi][ci].val;
+        if (!excluded[exclKey(col, p)]) grandTotal += effectiveVal(lastTotals[pi][ci], exclKey(col, p));
       });
     });
 
@@ -324,13 +339,13 @@
         const t = lastPeriods.reduce((acc, p, pi) => {
           if (!excluded[exclKey(col, p)]) {
             acc.qty += lastTotals[pi][ci].qty;
-            acc.val += lastTotals[pi][ci].val;
+            acc.val += effectiveVal(lastTotals[pi][ci], exclKey(col, p));
           }
           return acc;
         }, { qty: 0, val: 0 });
         return cellHtml(t, null);
       }).join('') + '</tr>' +
-      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${fmt(Math.round(grandTotal * 100) / 100)} ج</span></td></tr>`;
+      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${arNum(fmt(Math.round(grandTotal * 100) / 100))}</span></td></tr>`;
   }
 
   async function publishPublicReport() {
@@ -342,7 +357,7 @@
       generatedAt: new Date().toISOString(),
       periods: lastPeriods,
       columns: lastReadable.map(c => ({ id: c.id, label: c.label, dept: c.dept || null })),
-      totals: lastTotals,
+      totals: lastTotals.map((row, pi) => row.map((t, ci) => ({ qty: t.qty, val: effectiveVal(t, exclKey(lastReadable[ci], lastPeriods[pi])) }))),
       excluded: Object.keys(excluded)
     };
     const res = await Cloud.savePublicReport(payload);
@@ -414,13 +429,38 @@
     $('repYear').addEventListener('change', loadReport);
     $('printBtn').addEventListener('click', () => window.print());
     $('publishBtn').addEventListener('click', publishPublicReport);
+    const commitCellEdit = (td, key) => {
+      if (!td || !key) return;
+      const raw = normalizeDigits(td.textContent || '').replace(/[^\d.\-]/g, '');
+      const num = parseFloat(raw);
+      if (!raw || Number.isNaN(num)) delete overrides[key];
+      else overrides[key] = num;
+      saveOverrides();
+    };
     $('reportBody').addEventListener('click', e => {
       const btn = e.target.closest('.cell-toggle');
       if (!btn) return;
+      commitCellEdit(btn.closest('td'), btn.dataset.excl);
       const key = btn.dataset.excl;
       if (excluded[key]) delete excluded[key]; else excluded[key] = true;
       saveExcluded();
       renderTable();
+    });
+    $('reportBody').addEventListener('focusin', e => {
+      const td = e.target.closest('td[contenteditable="true"]');
+      if (!td) return;
+      const sel = window.getSelection();
+      if (sel) sel.selectAllChildren(td);
+    });
+    $('reportBody').addEventListener('focusout', e => {
+      const td = e.target.closest('td[contenteditable="true"]');
+      if (!td || (e.relatedTarget && td.contains(e.relatedTarget))) return;
+      commitCellEdit(td, td.dataset.cellKey);
+      renderTable();
+    });
+    $('reportBody').addEventListener('keydown', e => {
+      const td = e.target.closest('td[contenteditable="true"]');
+      if (td && e.key === 'Enter') { e.preventDefault(); td.blur(); }
     });
     $('clearLocalBtn').addEventListener('click', () => {
       if (!confirm('مسح جميع الجداول المحفوظة محلياً في هذا المتصفح/الجهاز؟ (لا يؤثر على البيانات السحابية)')) return;

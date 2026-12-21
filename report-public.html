@@ -24,6 +24,7 @@
   .report-table td.date-col { font-weight:700; background:#eef4fb; white-space:nowrap; }
   .report-table .val { font-weight:700; color:#0d47a1; }
   .report-table tfoot td { background:#dbe7f3; font-weight:800; }
+  .report-table tfoot .val { color:#c62828; font-size:20px; font-weight:800; }
   .report-table td.empty { color:#94a3b8; }
   .report-table td.public-excluded { background:#dcfce7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
@@ -92,6 +93,8 @@
 (function () {
   'use strict';
 
+  const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
   async function initPublic() {
     document.getElementById('currentYear').textContent = new Date().getFullYear();
     const data = await Cloud.getPublicReport();
@@ -119,7 +122,7 @@
       const isExcl = excludedSet.has(exclKey(pi, ci));
       const sign = isExcl ? '<span class="ok-sign">✓</span>' : '';
       if (!(t && (t.qty || t.val))) return `<td${isExcl ? ' class="public-excluded"' : ' class="empty"'}><span class="val">—</span>${sign}</td>`;
-      return `<td${isExcl ? ' class="public-excluded"' : ''}><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span>${sign}</td>`;
+      return `<td${isExcl ? ' class="public-excluded"' : ''}><span class="val">${arNum(fmt(Math.round(t.val * 100) / 100))}</span>${sign}</td>`;
     };
 
     document.getElementById('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
@@ -136,12 +139,12 @@
         if (!excludedSet.has(exclKey(pi, ci))) sum += ((totals[pi] || [])[ci] || {}).val || 0;
       });
       grand += sum;
-      return `<td><span class="val">${fmt(Math.round(sum * 100) / 100)} ج</span></td>`;
+      return `<td><span class="val">${arNum(fmt(Math.round(sum * 100) / 100))}</span></td>`;
     }).join('');
 
     document.getElementById('reportFoot').innerHTML =
       `<tr><td>الإجمالي</td>${footCells}</tr>` +
-      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${fmt(Math.round(grand * 100) / 100)} ج</span></td></tr>`;
+      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${arNum(fmt(Math.round(grand * 100) / 100))}</span></td></tr>`;
   }
 
   AppBootstrap.init(initPublic);
