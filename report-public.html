@@ -33,6 +33,7 @@
   .legend-swatch.green { background:#dcfce7; }
   .report-table td.public-excluded { background:#dcfce7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
+  .report-table tr.start-row td.date-col { background:#bfdbfe !important; }
   @media print {
     .no-print, .topbar, .footer, .offline-indicator { display:none !important; }
     .app { padding:0 !important; }
@@ -130,6 +131,8 @@
     const periods = data.periods;
     const totals = Array.isArray(data.totals) ? data.totals : [];
     const excludedSet = new Set(Array.isArray(data.excluded) ? data.excluded : []);
+    const startIdxFound = data.startKey ? periods.findIndex(p => `${p.y}-${p.m}-${p.period}` === data.startKey) : -1;
+    const startIdx = startIdxFound >= 0 ? startIdxFound : null;
     const exclKey = (pi, ci) => {
       const p = periods[pi], col = columns[ci];
       return `${col.id}|${col.dept || ''}|${p.y}-${p.m}-P${p.period}`;
@@ -146,7 +149,7 @@
       columns.map(c => `<th>${c.label}</th>`).join('') + '</tr>';
 
     document.getElementById('reportBody').innerHTML = periods.map((p, pi) =>
-      `<tr><td class="date-col">${p.label}</td>${columns.map((c, ci) => cellVal(pi, ci)).join('')}</tr>`
+      `<tr${pi === startIdx ? ' class="start-row"' : ''}><td class="date-col">${p.label}</td>${columns.map((c, ci) => cellVal(pi, ci)).join('')}</tr>`
     ).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
 
     let grand = 0;
@@ -161,7 +164,16 @@
 
     document.getElementById('reportFoot').innerHTML =
       `<tr><td>الإجمالي</td>${footCells}</tr>` +
-      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${arNum(fmt(Math.round(grand * 100) / 100))}</span></td></tr>`;
+      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${arNum(fmt(Math.round(grand * 100) / 100))}</span></td></tr>` +
+      '<tr><td>القيمة المستحقة لدفع التامينات</td>' +
+      columns.map((c, ci) => {
+        if (startIdx === null) return '<td class="empty">—</td>';
+        let sum = 0;
+        periods.forEach((p, pi) => {
+          if (pi >= startIdx && !excludedSet.has(exclKey(pi, ci))) sum += ((totals[pi] || [])[ci] || {}).val || 0;
+        });
+        return `<td><span class="val">${arNum(fmt(Math.round(sum * 100) / 100))}</span></td>`;
+      }).join('') + '</tr>';
   }
 
   AppBootstrap.init(initPublic);
