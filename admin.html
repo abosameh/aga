@@ -83,6 +83,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   </div>
   <div>
     <a href="index.html">الرئيسية</a>
+    <a href="report.html">📊 التقرير المجمع</a>
     <button id="adminPwdBtn" onclick="admin.changeOwnPassword()">🔑 كلمة المرور</button>
     <button onclick="Auth.signOut(); window.location.href='auth.html';">تسجيل الخروج</button>
   </div>
@@ -449,6 +450,13 @@ const admin = (() => {
     list.replaceChildren(ul);
   }
 
+  function reportTitle(r) {
+    const fallback = { page1: 'العاملين', page2: 'الكلى والوحدات', page3: 'مرضى المجاني', page4: 'مرضى التأمين', page5: 'مرضى النفقة' };
+    const short = String(r.sheetTitle || '').replace(/^جدول تفريغ وجبات\s*/, '').trim() || fallback[r.sheetId] || r.sheetId || '';
+    const range = r.periodLabel || r.periodKey || '';
+    return `فاتورة ${short}${range ? ' عن المدة ' + range : ''}`;
+  }
+
   function renderSavedReports(reports) {
     const list = $('savedDataList');
     if (!reports.length) {
@@ -463,8 +471,8 @@ const admin = (() => {
       li.style.cursor = 'default';
       li.innerHTML = `
         <div>
-          <div class="user-name">${esc(r.sheetTitle || r.sheetId || '')}</div>
-          <div class="user-meta">${esc(r.periodLabel || r.periodKey || '')}${r.userName ? ' • ' + esc(r.userName) : ''}${when ? ' • ' + esc(when) : ''}</div>
+          <div class="user-name">${esc(reportTitle(r))}</div>
+          <div class="user-meta">${r.userName ? esc(r.userName) : ''}${when ? (r.userName ? ' • ' : '') + esc(when) : ''}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <span style="font-weight:800;color:#0d47a1;background:#eaf2fb;border-radius:8px;padding:3px 10px;font-size:12px;">الإجمالي: ${esc(r.grandTotal ?? 0)}</span>
@@ -663,11 +671,11 @@ const admin = (() => {
     const head = w.document.createElement('div');
     head.className = 'header-top';
     head.innerHTML = `<div class="org-name">${esc(APP_CONFIG.invoiceOrgName)}</div>
-      <div class="sheet-subtitle">${esc(r.periodLabel || r.periodKey || '')}</div>`;
+      <div class="sheet-subtitle">${esc(r.userName || '')}${r.createdAt ? ' • ' + esc(formatDate(r.createdAt)) : ''}</div>`;
     w.document.body.appendChild(head);
 
     const title = w.document.createElement('h2');
-    title.textContent = 'فاتوره ' + (r.sheetTitle || r.sheetId || '');
+    title.textContent = reportTitle(r);
     w.document.body.appendChild(title);
 
     const table = w.document.createElement('table');
