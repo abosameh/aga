@@ -39,6 +39,7 @@
   .report-table td.excluded { background:#dcfce7 !important; }
   .report-table td.excluded .val { color:#166534; text-decoration:line-through; }
   .report-table .ok-sign { color:#15803d; font-weight:900; font-size:22px; margin-inline-start:6px; vertical-align:middle; }
+  .report-table .ovr-sign { color:#b45309; font-weight:800; margin-inline-start:4px; }
   .report-table td[contenteditable="true"] { cursor:text; }
   .report-table td[contenteditable="true"]:focus { outline:2px solid #1565c0; outline-offset:-2px; background:#fffbe6; }
   .report-note { font-size:12px; color:#64748b; text-align:center; margin-top:10px; }
@@ -293,8 +294,10 @@
       const dispVal = effectiveVal(t, key);
       const editable = key ? ` contenteditable="true" data-cell-key="${key}"` : '';
       if (!(t.qty || t.val || hasOv)) return `<td${isExcl ? ' class="excluded"' : ' class="empty"'}${editable}><span class="val">—</span>${sign}${btn}</td>`;
-      const titleAttr = t.ts ? ` title="آخر فاتورة محفوظة: ${new Date(t.ts).toLocaleString('ar-EG')}"` : '';
-      return `<td${isExcl ? ' class="excluded"' : ''}${editable}${titleAttr}><span class="val">${arNum(fmt(Math.round(dispVal * 100) / 100))}</span>${sign}${btn}</td>`;
+      const ovrActive = hasOv && dispVal !== t.val;
+      const ovrSign = ovrActive ? '<span class="ovr-sign" title="مبلغ معدّل يدوياً في هذا المتصفح">✎</span>' : '';
+      const titleAttr = (t.ts ? ` title="آخر فاتورة محفوظة: ${new Date(t.ts).toLocaleString('ar-EG')}${ovrActive ? ' • مبلغ معدّل يدوياً في هذا المتصفح' : ''}"` : '');
+      return `<td${isExcl ? ' class="excluded"' : ''}${editable}${titleAttr}><span class="val">${arNum(fmt(Math.round(dispVal * 100) / 100))}</span>${ovrSign}${sign}${btn}</td>`;
     };
 
     $('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
