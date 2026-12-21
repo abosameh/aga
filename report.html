@@ -228,8 +228,20 @@
       const key = `${rep.sheetId}|${rep.periodKey}`;
       if (rep.sheetId && rep.periodKey && !latestByKey.has(key)) latestByKey.set(key, rep);
     });
-    const colTotals = (col, p) =>
-      invoiceColumnTotal(latestByKey.get(`${col.id}|${buildPeriodKey(col.id, p.y, p.m, p.period)}`), col);
+    const colTotals = (col, p) => {
+      const periodKey = buildPeriodKey(col.id, p.y, p.m, p.period);
+      if (col.dept) {
+        const needle = col.dept === 'كلى نفقة' ? 'نفقة' : 'تامين';
+        const alt = col.dept === 'كلى نفقة' ? null : 'تأمين';
+        const rep = (reports || []).find(r => r.sheetId === col.id && r.periodKey === periodKey &&
+          (r.rows || []).some(row => {
+            const label = String(row.label || '');
+            return label.includes(needle) || (alt && label.includes(alt));
+          }));
+        return invoiceColumnTotal(rep, col);
+      }
+      return invoiceColumnTotal(latestByKey.get(`${col.id}|${periodKey}`), col);
+    };
 
     lastPeriods = periods;
     lastReadable = readable;

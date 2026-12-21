@@ -863,18 +863,33 @@ const SheetApp = (() => {
     });
   }
 
-  async function saveReportCloud() {
+  async function saveReportCloud(btn) {
     if (!can('save')) { setStatusEl('غير مسموح لك بحفظ الفاتوره'); return; }
     if (!FirebaseInit.isConfigured()) { setStatusEl('الوضع المحلي — لا يمكن حفظ الفاتوره أونلاين'); return; }
-    const rows = reportRows.map(r => {
+    const bodies = reportBodies();
+    const section = btn && btn.closest ? btn.closest('section.report') : null;
+    let rowIdx = reportRows.map((r, i) => i);
+    let sectionTitle = sheet.title;
+    if (section && bodies.length > 1) {
+      const secBody = section.querySelector('tbody[id^="reportBody"]');
+      const bodyIdx = bodies.indexOf(secBody);
+      if (bodyIdx >= 0) {
+        const perBody = Math.ceil(reportRows.length / bodies.length);
+        rowIdx = rowIdx.filter(i => Math.min(Math.floor(i / perBody), bodies.length - 1) === bodyIdx);
+        const h3 = (section.querySelector('.report-header h3')?.textContent || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/^بيان فاتوره\s*—\s*/, '').trim();
+        if (h3) sectionTitle = 'جدول تفريغ وجبات ' + h3;
+      }
+    }
+    const rows = rowIdx.map(i => {
+      const r = reportRows[i];
       const qty = sumPairs(r.pairs);
       return { label: r.label, price: r.price, qty, total: qty * r.price };
     });
-    const grand = toNum(document.getElementById('reportGrandVal')?.textContent || 0);
+    const grand = rows.reduce((s, r) => s + r.total, 0);
     setStatusEl('جاري حفظ الفاتوره...');
     const id = await Cloud.saveReport({
       sheetId: sheet.id,
-      sheetTitle: sheet.title,
+      sheetTitle: sectionTitle,
       periodKey: periodKey(),
       periodLabel: periodRangeLabel(getYear(), getMonth(), currentPeriod),
       rows,
@@ -1038,15 +1053,17 @@ const SheetApp = (() => {
     thead.innerHTML = '<tr><th>م</th><th class="name">البيان</th><th>الكمية</th><th>السعر</th><th class="total">الإجمالي</th></tr>';
     table.appendChild(thead);
     const tbody = w.document.createElement('tbody');
+    let printGrand = 0;
     reportRows.forEach((r, i) => {
       const qty = sumPairs(r.pairs);
+      printGrand += qty * r.price;
       const tr = w.document.createElement('tr');
       tr.innerHTML = `<td>${i + 1}</td><td class="name">${esc(r.label)}</td><td>${qty}</td><td>${r.price}</td><td class="total">${qty * r.price}</td>`;
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
     const tfoot = w.document.createElement('tfoot');
-    tfoot.innerHTML = `<tr><td colspan="4">إجمالي الفاتوره</td><td id="grand">${toNum(document.getElementById('reportGrandVal')?.textContent || 0)}</td></tr>`;
+    tfoot.innerHTML = `<tr><td colspan="4">إجمالي الفاتوره</td><td id="grand">${printGrand}</td></tr>`;
     table.appendChild(tfoot);
     w.document.body.appendChild(table);
 
@@ -1081,7 +1098,7 @@ const SheetApp = (() => {
           applyPeriod1: () => applyPeriod(1),
           applyPeriod2: () => applyPeriod(2)
         };
-        if (handlers[action]) handlers[action]();
+        if (handlers[action]) handlers[action](btn);
       });
     });
     const searchInput = document.getElementById('reportSearch');
