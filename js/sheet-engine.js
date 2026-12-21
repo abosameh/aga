@@ -243,10 +243,17 @@ const SheetApp = (() => {
         td.setAttribute('aria-label', `الصف ${r}، عمود ${colKeys[c]}`);
 
         const isFinalCol = sheet.depts.some(d => d.finalSum) && c === totalCols - 1;
-        if (isFinalCol) {
+        if (isFinalCol && !isFinal) {
           td.contentEditable = false;
           td.style.background = '#e3f2fd';
           td.style.fontWeight = 'bold';
+        }
+        if (isFinal && isFinalCol) {
+          td.contentEditable = true;
+          td.style.background = '#e3f2fd';
+          td.style.fontWeight = 'bold';
+          td.addEventListener('input', () => { td.dataset.manual = '1'; });
+          td.addEventListener('blur', () => cleanCell(td, /[^\d.\-]/g));
         }
         if (isPrice && !isFinalCol) {
           td.textContent = sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '';
@@ -309,7 +316,7 @@ const SheetApp = (() => {
     }
 
     const finalCell = finalRow.children[finalSumCol + 1];
-    if (finalCell && sheet.depts.some(d => d.finalSum)) {
+    if (finalCell && sheet.depts.some(d => d.finalSum) && !finalCell.dataset.manual) {
       let grand = 0;
       for (let c = 0; c < totalCols - 1; c++) grand += toNum(finalRow.children[c + 1]?.textContent);
       finalCell.textContent = grand ? fmt(grand) : '';
@@ -590,6 +597,8 @@ const SheetApp = (() => {
         data.price.push(priceRow.children[c + 1]?.textContent.trim() || '');
       }
     }
+    const finalCell = finalSumCol >= 0 ? rows[ROWS - 1]?.children[finalSumCol + 1] : null;
+    if (finalCell && finalCell.dataset.manual) data._finalManual = finalCell.textContent.trim();
     return data;
   }
 
@@ -621,6 +630,11 @@ const SheetApp = (() => {
       }
     }
     calculateTotals();
+    const finalManual = raw && typeof raw === 'object' ? raw._finalManual : undefined;
+    if (finalManual !== undefined && finalManual !== null && finalSumCol >= 0) {
+      const fc = rows[ROWS - 1]?.children[finalSumCol + 1];
+      if (fc) { fc.textContent = String(finalManual); fc.dataset.manual = '1'; }
+    }
     currentPeriod = detectPeriodFromDates();
     updateHeader();
   }
@@ -703,6 +717,8 @@ const SheetApp = (() => {
         priceRow.children[c + 1].textContent = sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '';
       }
     }
+    const finalCell = finalSumCol >= 0 ? grid.querySelectorAll('tbody tr')[ROWS - 1]?.children[finalSumCol + 1] : null;
+    if (finalCell) { delete finalCell.dataset.manual; finalCell.textContent = ''; }
     calculateTotals();
     setStatusEl('تم المسح');
   }
