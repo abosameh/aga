@@ -177,7 +177,8 @@
       `<tr><td>الإجمالي</td>${footCells}</tr>` +
       `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${arNum(fmt(Math.round(grand * 100) / 100))}</span></td></tr>` +
       '<tr><td>القيمة المستحقة لدفع التامينات</td>' + dueCells + '</tr>' +
-      `<tr><td>إجمالي القيمة المستحقة لدفع التامينات</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round(dueGrand * 100) / 100))}</span></td></tr>`;
+      `<tr><td>إجمالي القيمة المستحقة لدفع التامينات</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round(dueGrand * 100) / 100))}</span></td></tr>` +
+      `<tr><td>مبالغ قابلة للصرف</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round((grand - dueGrand) * 100) / 100))}</span></td></tr>`;
   }
 
   AppBootstrap.init(initPublic);

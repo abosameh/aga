@@ -360,7 +360,8 @@
       }).join('') + '</tr>' +
       `<tr><td>احمالي المديونية</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${arNum(fmt(Math.round(grandTotal * 100) / 100))}</span></td></tr>` +
       '<tr><td>القيمة المستحقة لدفع التامينات</td>' + dueCells + '</tr>' +
-      `<tr><td>إجمالي القيمة المستحقة لدفع التامينات</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round(dueGrand * 100) / 100))}</span></td></tr>`;
+      `<tr><td>إجمالي القيمة المستحقة لدفع التامينات</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round(dueGrand * 100) / 100))}</span></td></tr>` +
+      `<tr><td>مبالغ قابلة للصرف</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${startIdx === null ? '—' : arNum(fmt(Math.round((grandTotal - dueGrand) * 100) / 100))}</span></td></tr>`;
   }
 
   async function publishPublicReport() {
