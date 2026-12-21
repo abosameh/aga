@@ -39,6 +39,7 @@
       "ocr.html",
       "page*.html",
       "report.html",
+      "report-public.html",
       "50.jpg",
       "css/**/*",
       "js/**/*",

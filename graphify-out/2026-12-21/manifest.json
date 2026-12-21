@@ -1,0 +1,492 @@
+{
+  "deepseek.py": {
+    "mtime": 1797701720.2591877,
+    "ast_hash": "389064fdc1f2a7c7e75c2eb47d642d05",
+    "semantic_hash": ""
+  },
+  "electron/db.cjs": {
+    "mtime": 1797701720.2591877,
+    "ast_hash": "49ee83683355d86fba531ffb04794085",
+    "semantic_hash": ""
+  },
+  "electron/main.cjs": {
+    "mtime": 1797717732.2129223,
+    "ast_hash": "32cae293fe80b014b8c055ccf442f2b7",
+    "semantic_hash": ""
+  },
+  "electron/preload.cjs": {
+    "mtime": 1797701720.2596824,
+    "ast_hash": "308b371049aa7e1cfe8f778a02dd65a7",
+    "semantic_hash": ""
+  },
+  "firebase.json": {
+    "mtime": 1797701720.2596824,
+    "ast_hash": "60709cb67ffd242b735fd152c3d4c570",
+    "semantic_hash": ""
+  },
+  "js/app-bootstrap.js": {
+    "mtime": 1797701720.2609375,
+    "ast_hash": "ff55f6761ea13c8b9952792a3d30875a",
+    "semantic_hash": ""
+  },
+  "js/auth.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "39137cef2feb37c33a309d4e5cf458a3",
+    "semantic_hash": ""
+  },
+  "js/cells.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "081d5c057cc511058ecb77fc1961b3de",
+    "semantic_hash": ""
+  },
+  "js/cloud.js": {
+    "mtime": 1797861676.0589182,
+    "ast_hash": "73a23f1f6ed01d4a8b8bee0e56e094ea",
+    "semantic_hash": ""
+  },
+  "js/config.js": {
+    "mtime": 1797709505.757037,
+    "ast_hash": "ffa9a29ae7e8d4c05d554bfe5f62804e",
+    "semantic_hash": ""
+  },
+  "js/firebase-init.js": {
+    "mtime": 1797710901.2130175,
+    "ast_hash": "86fabe07939fa2d694e8e78c2179f7ef",
+    "semantic_hash": ""
+  },
+  "js/ocr-parser.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "8e51b47ed94790b99ed65bfc5e860387",
+    "semantic_hash": ""
+  },
+  "js/sheet-engine.js": {
+    "mtime": 1797711494.4690092,
+    "ast_hash": "2e8ccfa795dea9e4bff964e72dd46c41",
+    "semantic_hash": ""
+  },
+  "js/storage.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "54bc7ecef436846a10138f2814d065b0",
+    "semantic_hash": ""
+  },
+  "js/summary-engine.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "4b3d8aabe9149b9c5dc42770def30a79",
+    "semantic_hash": ""
+  },
+  "js/utils.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "182737d80e4716d2760e09ab36471c88",
+    "semantic_hash": ""
+  },
+  "js/work-engine.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "2fd7776576d217c95385660c0dd6f3b9",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1797792039.6598878,
+    "ast_hash": "00219d3c4e3bd3ec41940be0409c3d39",
+    "semantic_hash": ""
+  },
+  "pics/manifest.json": {
+    "mtime": 1797796557.367825,
+    "ast_hash": "e687ea373e58a8cd5dba525e956e0dbe",
+    "semantic_hash": ""
+  },
+  "scripts/backup.js": {
+    "mtime": 1797701720.2691453,
+    "ast_hash": "3673b2fa9cf8affa15f5ea280b26c7a0",
+    "semantic_hash": ""
+  },
+  "scripts/generate-pages.js": {
+    "mtime": 1797701720.2723405,
+    "ast_hash": "26c0874d431fc4a34227e855954b145a",
+    "semantic_hash": ""
+  },
+  "scripts/test-config.js": {
+    "mtime": 1797701720.2723405,
+    "ast_hash": "f0e91c4508fc73a14174809df36b11a5",
+    "semantic_hash": ""
+  },
+  "scripts/test-math.js": {
+    "mtime": 1797701720.2723405,
+    "ast_hash": "165f2e006db297037ffae8f2b45b705f",
+    "semantic_hash": ""
+  },
+  "sw.js": {
+    "mtime": 1797795536.127839,
+    "ast_hash": "28635baef4143aa7b6c46d095c3ce582",
+    "semantic_hash": ""
+  },
+  ".github/workflows/deploy-pages.yml": {
+    "mtime": 1797779054.9703724,
+    "ast_hash": "f0386de508a2a72b1d1d674d2d844e97",
+    "semantic_hash": ""
+  },
+  "DEPLOY.md": {
+    "mtime": 1797701720.2422993,
+    "ast_hash": "2beb7523e7b5bea42edc8512e3c26216",
+    "semantic_hash": ""
+  },
+  "MIGRATION-MODULAR-SDK.md": {
+    "mtime": 1797701720.2422993,
+    "ast_hash": "9b0b2fc115286b737c85aae6f9c6b276",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797721533.6958995,
+    "ast_hash": "c1a33e2f3e69e8ed61604f605de68140",
+    "semantic_hash": ""
+  },
+  "admin.html": {
+    "mtime": 1797793173.511872,
+    "ast_hash": "1234f3ca28729240e2cccc3e3ead8a2b",
+    "semantic_hash": ""
+  },
+  "auth.html": {
+    "mtime": 1797701720.2531455,
+    "ast_hash": "50faa8ebc322488b6d30899bae72d254",
+    "semantic_hash": ""
+  },
+  "code.html": {
+    "mtime": 1797701720.2531455,
+    "ast_hash": "395ad2eb1a3ce1fec2ced8be8b6eff4a",
+    "semantic_hash": ""
+  },
+  "deep.html": {
+    "mtime": 1797701720.2591877,
+    "ast_hash": "d7657e61729f69f59eb139c76521ac47",
+    "semantic_hash": ""
+  },
+  "f.html": {
+    "mtime": 1797701720.2596824,
+    "ast_hash": "b42b4e239cf99e3f64ac265956e29c11",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1797792039.6398878,
+    "ast_hash": "69efefd5ec3368881e1fb51f82e2cc42",
+    "semantic_hash": ""
+  },
+  "ocr.html": {
+    "mtime": 1797779054.9703724,
+    "ast_hash": "84e9adfe12ee05874b7c612ba22e331c",
+    "semantic_hash": ""
+  },
+  "page1.html": {
+    "mtime": 1797792040.4117124,
+    "ast_hash": "0603e236c3d2503246bea7ab0e126560",
+    "semantic_hash": ""
+  },
+  "page2.html": {
+    "mtime": 1797792040.4518878,
+    "ast_hash": "464e5966c10491c6b7e9ad3b8b301283",
+    "semantic_hash": ""
+  },
+  "page3.html": {
+    "mtime": 1797792040.4585183,
+    "ast_hash": "8a5ef0a9ff2daba336db93362cb02e17",
+    "semantic_hash": ""
+  },
+  "page4.html": {
+    "mtime": 1797792040.4606616,
+    "ast_hash": "fc6d8e06324910e9626796aa8e5de652",
+    "semantic_hash": ""
+  },
+  "page5.html": {
+    "mtime": 1797792040.4627671,
+    "ast_hash": "04f951f919cfae3b2f6c1bb867806b34",
+    "semantic_hash": ""
+  },
+  "page6.html": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "2690fac8fbec49255003d662456bd4cd",
+    "semantic_hash": ""
+  },
+  "page7.html": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "8bf65575805656912ad2643060b3ac14",
+    "semantic_hash": ""
+  },
+  "page8.html": {
+    "mtime": 1797792040.492318,
+    "ast_hash": "28c57b2136d979f135841916cc55ccd2",
+    "semantic_hash": ""
+  },
+  "pages/template-summary.html": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "26f671424542297730ec02f6a08b6928",
+    "semantic_hash": ""
+  },
+  "pages/template-work.html": {
+    "mtime": 1797701720.265323,
+    "ast_hash": "5f379d8c7a66abcb7870878d23e29fef",
+    "semantic_hash": ""
+  },
+  "pages/template.html": {
+    "mtime": 1797701720.265323,
+    "ast_hash": "04cdfa3ee94d1d5b6cfdb3ab482bf9a5",
+    "semantic_hash": ""
+  },
+  "setup.html": {
+    "mtime": 1797701720.2723405,
+    "ast_hash": "83df87470184c41bbb9325e721289c9f",
+    "semantic_hash": ""
+  },
+  "7.jpeg": {
+    "mtime": 1797701720.2422993,
+    "ast_hash": "c9c88493a8a3c735fa800edd05746b44",
+    "semantic_hash": ""
+  },
+  "icon-192.png": {
+    "mtime": 1797701720.2609375,
+    "ast_hash": "4ad267f47c308af243a8161ed91c016b",
+    "semantic_hash": ""
+  },
+  "icon-512.png": {
+    "mtime": 1797701720.2609375,
+    "ast_hash": "e0f27de4959ed04416b07dbbe7375921",
+    "semantic_hash": ""
+  },
+  "logo.png": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "ffaa31611755ff4b5226112ce234eb44",
+    "semantic_hash": ""
+  },
+  "pics/nvidia-proxy.js": {
+    "mtime": 1797701720.2691453,
+    "ast_hash": "b617e7e7969aa9a896acc1db1b67e108",
+    "semantic_hash": ""
+  },
+  "js/app-state.js": {
+    "mtime": 1797705782.7170887,
+    "ast_hash": "fbfb6810f9725da288391e0eba9cd354",
+    "semantic_hash": ""
+  },
+  "js/form-templates.js": {
+    "mtime": 1797777808.436086,
+    "ast_hash": "259ede1b05603e0a1ef2bd25e84d35b7",
+    "semantic_hash": ""
+  },
+  "nvidia-proxy.js": {
+    "mtime": 1797701720.2623332,
+    "ast_hash": "d3c9d386075b98cc666d011c8a7fc74a",
+    "semantic_hash": ""
+  },
+  "fix.html": {
+    "mtime": 1797703010.329254,
+    "ast_hash": "cf0b3fa5ca1199d8762bcc05d0ac6a8c",
+    "semantic_hash": ""
+  },
+  "1.pdf": {
+    "mtime": 1797701720.2422993,
+    "ast_hash": "2a994fec40ce5fcfa6e0ff4b1dc2b57d",
+    "semantic_hash": ""
+  },
+  "50.jpg": {
+    "mtime": 1797701720.2422993,
+    "ast_hash": "6230dbdad4ea886dbde3b18f60badec5",
+    "semantic_hash": ""
+  },
+  "signature.png": {
+    "mtime": 1797701720.2723405,
+    "ast_hash": "c71423f93c90b70a8163026a2bffdeb6",
+    "semantic_hash": ""
+  },
+  "scripts/generate-pics-manifest.js": {
+    "mtime": 1797717725.2649226,
+    "ast_hash": "4c4e93f0f10306a5a6efa5d387257fb9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/build.gradle.kts": {
+    "mtime": 1797778978.5480697,
+    "ast_hash": "5c0567619fa5e3be06c918c225d187f4",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/java/com/abosameh/cameraupload/MainActivity.kt": {
+    "mtime": 1797791235.6891744,
+    "ast_hash": "69cff3b9cefa8066d53c2d09625d35ae",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/build.gradle.kts": {
+    "mtime": 1797721534.2626,
+    "ast_hash": "324bacfb8224f6c1db0437494b9fc9b4",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/gradlew": {
+    "mtime": 1797721534.2651289,
+    "ast_hash": "f092910dfa8e47c5a37a452c3f6baf8a",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/settings.gradle.kts": {
+    "mtime": 1797721534.2655835,
+    "ast_hash": "837f38bc19cbc4e4d021d3f8148b1cee",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/README.md": {
+    "mtime": 1797791235.6891744,
+    "ast_hash": "a876a89f4bfc2ecb7ff60a08dddb9271",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1797791235.7078474,
+    "ast_hash": "df3e60997bf24c32b4959db2c7d60243",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1797791235.7081096,
+    "ast_hash": "d2e137d1e87c1014c4edd62f100a9bd2",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
+    "mtime": 1797791235.7081096,
+    "ast_hash": "df3e60997bf24c32b4959db2c7d60243",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1797791235.7081096,
+    "ast_hash": "29ff5f091897cbf8769042bdc56e238e",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1797791235.7086258,
+    "ast_hash": "abd5282902f956433f7bc4b31e525d8b",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
+    "mtime": 1797791235.7086258,
+    "ast_hash": "29ff5f091897cbf8769042bdc56e238e",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1797791235.7086258,
+    "ast_hash": "45e3a9cfebb57c89220981af5ee343eb",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797791235.709026,
+    "ast_hash": "8bee215a6ac15e72989411b93f77ab7d",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
+    "mtime": 1797791235.709026,
+    "ast_hash": "45e3a9cfebb57c89220981af5ee343eb",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1797791235.709026,
+    "ast_hash": "c3bc4146c32493259bcfdd5d61aed9ea",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797791235.7096329,
+    "ast_hash": "87e293c7eebfd945ed430b797095c32d",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
+    "mtime": 1797791235.7096329,
+    "ast_hash": "c3bc4146c32493259bcfdd5d61aed9ea",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1797791235.7096329,
+    "ast_hash": "99c83d3d8e0a7d10cdb5261cd79df8d9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797791235.7103448,
+    "ast_hash": "9427ce8b45e5dcd7c0e8e273c774a7de",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
+    "mtime": 1797791235.7103448,
+    "ast_hash": "99c83d3d8e0a7d10cdb5261cd79df8d9",
+    "semantic_hash": ""
+  },
+  "photo-upload-app/\u0627\u0633\u062a\u0645\u0627\u0631\u0629.png": {
+    "mtime": 1797791235.747899,
+    "ast_hash": "ffaa31611755ff4b5226112ce234eb44",
+    "semantic_hash": ""
+  },
+  "report.html": {
+    "mtime": 1797861690.9909182,
+    "ast_hash": "52c3da5af99f6f14bdd1192f7cd78c85",
+    "semantic_hash": ""
+  },
+  "json/16.9.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "9f96c09cd2a25b215a0ddb79c00cf734",
+    "semantic_hash": ""
+  },
+  "json/17.9.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "2f439b7a101bbc23c28819b10041241c",
+    "semantic_hash": ""
+  },
+  "json/18.9.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "9f4e1ffce0e38e5887595b6a258150f6",
+    "semantic_hash": ""
+  },
+  "json/19.9.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "719f94b7b84e078f62d0dca6d0a228b3",
+    "semantic_hash": ""
+  },
+  "json/20.9.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "101cdb6e145638231fab1f5e45ea2ced",
+    "semantic_hash": ""
+  },
+  "json/21.9.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "6e8ba572476dacd5271479283ec86f85",
+    "semantic_hash": ""
+  },
+  "json/22.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "f1f2983efcb25a6ba7e110f78971981d",
+    "semantic_hash": ""
+  },
+  "json/23.json": {
+    "mtime": 1797860929.777674,
+    "ast_hash": "4dca62670c9178530a89cc91a7a32948",
+    "semantic_hash": ""
+  },
+  "json/24.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "c67082b2a390cf6df81f1261fdd9f70f",
+    "semantic_hash": ""
+  },
+  "json/25.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "fd97d0319f09c5573c51aa7b902108ce",
+    "semantic_hash": ""
+  },
+  "json/26.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "85f362f45c63b1e553b87a7dd719e6b5",
+    "semantic_hash": ""
+  },
+  "json/27.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "478bf65982802226075afcec9bed6c05",
+    "semantic_hash": ""
+  },
+  "json/28.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "53f217a7f56c27396b8ee4db291a375c",
+    "semantic_hash": ""
+  },
+  "json/29.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "1bbc775b4c19042e9ed431507286a87f",
+    "semantic_hash": ""
+  },
+  "json/30.json": {
+    "mtime": 1797860929.7789288,
+    "ast_hash": "0bb3f0eef5bc20d29c82284a01964690",
+    "semantic_hash": ""
+  }
+}

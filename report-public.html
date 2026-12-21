@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="description" content="تقرير مجمع عام — إجماليات بيان الفاتورة حسب الفترة">
+<title>التقرير المجمع العام — نظام إدارة الوجبات</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  .report-wrap { background:#fff; border-radius:8px; padding:14px 16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .report-wrap h1 { font-size:20px; text-align:center; margin:2px 0 4px; }
+  .report-sub { text-align:center; font-size:13px; color:#475569; margin-bottom:12px; }
+  table.report-table { border-collapse:collapse; width:100%; table-layout:fixed; }
+  .report-table th, .report-table td { border:1.5px solid #445; padding:5px 4px; text-align:center; font-size:12.5px; }
+  .report-table th { background:#dbe7f3; font-weight:700; }
+  .report-table td.date-col { font-weight:700; background:#eef4fb; white-space:nowrap; }
+  .report-table .val { font-weight:700; color:#0d47a1; }
+  .report-table tfoot td { background:#dbe7f3; font-weight:800; }
+  .report-table td.empty { color:#94a3b8; }
+  @media print {
+    .topbar, .footer, .offline-indicator { display:none !important; }
+    .app { padding:0 !important; }
+    .report-wrap { box-shadow:none; padding:4px 6px; }
+    .report-table th, .report-table td { font-size:10.5px; padding:3px; }
+  }
+  @page { size: A4 landscape; margin: 12mm 8mm; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
+      <div>
+        <div class="org-name">وزارة الصحة والسكان</div>
+        <div class="org-name">مستشفى أجا النموذجي — قسم التغذية</div>
+      </div>
+    </div>
+    <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">🏠 الرئيسية</a>
+      <a href="page8.html">📋 الحركة اليومية</a>
+      <a href="report-public.html" class="active">📊 التقرير العام</a>
+    </nav>
+  </div>
+
+  <div class="report-wrap">
+    <h1>التقرير المجمع — إجماليات بيان الفاتورة حسب الفترة</h1>
+    <div class="report-sub" id="reportSub">جاري التحميل...</div>
+
+    <div style="overflow-x:auto;">
+      <table class="report-table" id="reportTable">
+        <thead id="reportHead"></thead>
+        <tbody id="reportBody"></tbody>
+        <tfoot id="reportFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة © <span id="currentYear"></span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث
+    </div>
+    <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+
+</div>
+
+<div class="offline-indicator">📴 أنت تعمل دون اتصال</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app-bootstrap.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  async function initPublic() {
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    const data = await Cloud.getPublicReport();
+    if (!data || !Array.isArray(data.periods) || !Array.isArray(data.columns)) {
+      document.getElementById('reportSub').textContent = 'لم يتم نشر تقرير عام بعد';
+      document.getElementById('reportBody').innerHTML = '<tr><td colspan="7">لا توجد بيانات منشورة</td></tr>';
+      return;
+    }
+
+    const when = data.generatedAt ? new Date(data.generatedAt) : null;
+    document.getElementById('reportSub').textContent = when && !Number.isNaN(when.getTime())
+      ? `آخر تحديث: ${when.toLocaleString('ar-EG')}`
+      : '';
+
+    const columns = data.columns;
+    const periods = data.periods;
+    const totals = Array.isArray(data.totals) ? data.totals : [];
+    const cellVal = (pi, ci) => {
+      const t = (totals[pi] || [])[ci];
+      return t && (t.qty || t.val)
+        ? `<td><span class="val">${fmt(Math.round(t.val * 100) / 100)} ج</span></td>`
+        : '<td class="empty">—</td>';
+    };
+
+    document.getElementById('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
+      columns.map(c => `<th>${c.label}</th>`).join('') + '</tr>';
+
+    document.getElementById('reportBody').innerHTML = periods.map((p, pi) =>
+      `<tr><td class="date-col">${p.label}</td>${columns.map((c, ci) => cellVal(pi, ci)).join('')}</tr>`
+    ).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
+
+    let grand = 0;
+    const footCells = columns.map((c, ci) => {
+      let sum = 0;
+      periods.forEach((p, pi) => { sum += ((totals[pi] || [])[ci] || {}).val || 0; });
+      grand += sum;
+      return `<td><span class="val">${fmt(Math.round(sum * 100) / 100)} ج</span></td>`;
+    }).join('');
+
+    document.getElementById('reportFoot').innerHTML =
+      `<tr><td>الإجمالي</td>${footCells}</tr>` +
+      `<tr><td>احمالي المديونية</td><td colspan="${Math.max(columns.length, 1)}"><span class="val">${fmt(Math.round(grand * 100) / 100)} ج</span></td></tr>`;
+  }
+
+  AppBootstrap.init(initPublic);
+})();
+</script>
+</body>
+</html>

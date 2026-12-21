@@ -96,6 +96,19 @@ const Cloud = (() => {
     }
   }
 
+  async function listGridsWithStatus() {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { docs: [], fetched: false };
+    try {
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'grids'), sdk.F.orderBy('updatedAt', 'desc'));
+      const fetchDocs = sdk.F.getDocsServer || sdk.F.getDocsFromServer || sdk.F.getDocs;
+      const snap = await fetchDocs(q);
+      return { docs: snap.docs.map(d => ({ id: d.id, ...d.data() })), fetched: true };
+    } catch (e) {
+      return { docs: [], fetched: false };
+    }
+  }
+
   async function getGrid(sheetId, periodKey) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return null;
@@ -238,6 +251,39 @@ const Cloud = (() => {
       const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
       const snap = await fetchDoc(sdk.F.doc(sdk.db, 'dailyForms', id));
       return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+    ]);
+  }
+
+  async function savePublicReport(data) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
+    try {
+      await withTimeout(sdk.F.setDoc(sdk.F.doc(sdk.db, 'system', 'publicReport'), {
+        ...data,
+        updatedAt: sdk.F.serverTimestamp()
+      }), 20000);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function getPublicReport() {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
+      const snap = await withTimeout(fetchDoc(sdk.F.doc(sdk.db, 'system', 'publicReport')), 10000);
+      return snap.exists() ? snap.data() : null;
     } catch (e) {
       return null;
     }
@@ -426,10 +472,11 @@ const Cloud = (() => {
 
   return {
     getCurrentUser, getUserDoc, listUsers, updateUser,
-    getGrid, getGridWithStatus, saveGrid, saveGridsBatch, listGrids, deleteGrid,
+    getGrid, getGridWithStatus, saveGrid, saveGridsBatch, listGrids, listGridsWithStatus, deleteGrid,
     listReports, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
+    savePublicReport, getPublicReport,
     exportAll, importAll,
     needsBootstrap, completeBootstrap
   };

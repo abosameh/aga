@@ -85,6 +85,7 @@
       <label>من شهر <select id="repMonth" aria-label="شهر البداية"></select></label>
       <label>من سنة <select id="repYear" aria-label="سنة البداية"></select></label>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
+      <button type="button" class="btn cloud" id="publishBtn">🌐 نشر صفحة عامة</button>
       <button type="button" class="btn danger" id="clearLocalBtn">🗑️ مسح البيانات المحلية</button>
       <span class="status" id="loadStatus" role="status" aria-live="polite"></span>
     </div>
@@ -161,6 +162,20 @@
     return r.savedAt ? Date.parse(r.savedAt) || 0 : 0;
   }
 
+  function pickSource(localRec, cloudRec, fetched) {
+    const onlineMode = FirebaseInit.isConfigured() && profile && !profile.isGuest;
+    if (onlineMode || fetched) {
+      return (localRec && cloudRec && recordTs(localRec) > recordTs(cloudRec) + 30000) ? localRec : cloudRec;
+    }
+    return localRec;
+  }
+
+  function cellsFromSrc(sheetId, src) {
+    if (!src) return {};
+    const cloned = JSON.parse(JSON.stringify(src.cells || src));
+    return CellCodec.upgrade(cloned, sheetDef(sheetId));
+  }
+
   async function loadSheetCells(sheetId, periodKey) {
     const localRec = Storage.getRecord(sheetId, periodKey);
     let cloudRec = null, fetched = false;
@@ -171,13 +186,39 @@
       cloudRec = res.rec;
       fetched = res.fetched;
     } catch (_) { /* local only */ }
-    const onlineMode = FirebaseInit.isConfigured() && profile && !profile.isGuest;
-    const src = onlineMode
-      ? (localRec && cloudRec && recordTs(localRec) > recordTs(cloudRec) + 30000 ? localRec : cloudRec)
-      : (fetched ? cloudRec : localRec);
-    if (!src) return {};
-    const cloned = JSON.parse(JSON.stringify(src.cells || src));
-    return CellCodec.upgrade(cloned, sheetDef(sheetId));
+    return cellsFromSrc(sheetId, pickSource(localRec, cloudRec, fetched));
+  }
+
+  async function fetchAllCells(sheetIds, periods) {
+    const cache = {};
+    let cloudMap = null, fetched = false;
+    if (Cloud.listGridsWithStatus) {
+      try {
+        const r = await Cloud.listGridsWithStatus();
+        fetched = r.fetched;
+        if (fetched) cloudMap = new Map(r.docs.map(d => [d.id, d]));
+      } catch (_) { /* fall back to per-doc fetches */ }
+    }
+    if (fetched && cloudMap) {
+      for (const id of sheetIds) {
+        for (const p of periods) {
+          const periodKey = buildPeriodKey(id, p.y, p.m, p.period);
+          const localRec = Storage.getRecord(id, periodKey);
+          cache[`${id}|${periodKey}`] = cellsFromSrc(id, pickSource(localRec, cloudMap.get(periodKey) || null, true));
+        }
+      }
+      return cache;
+    }
+    const jobs = [];
+    sheetIds.forEach(id => periods.forEach(p => jobs.push([id, p])));
+    for (let i = 0; i < jobs.length; i += 8) {
+      const chunk = jobs.slice(i, i + 8);
+      await Promise.all(chunk.map(async ([id, p]) => {
+        const periodKey = buildPeriodKey(id, p.y, p.m, p.period);
+        cache[`${id}|${periodKey}`] = await loadSheetCells(id, periodKey);
+      }));
+    }
+    return cache;
   }
 
   function sheetPeriodTotals(sheet, cells, deptName) {
@@ -212,11 +253,13 @@
     const cy = now.getFullYear(), cm = now.getMonth() + 1;
     const list = [];
     let y = startYear, m = startMonth;
+    const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    const fmtDate = (d, mm, yy) => `${arNum(yy)}/${arNum(mm)}/${arNum(d)}`;
     while (y < cy || (y === cy && m <= cm)) {
       const isCurrent = y === cy && m === cm;
-      list.push({ y, m, period: 1, label: `${MONTH_NAMES[m - 1]} ${y} — من ١ إلى ١٥` });
+      list.push({ y, m, period: 1, label: `من ${fmtDate(1, m, y)} إلى ${fmtDate(15, m, y)}` });
       if (!isCurrent || now.getDate() >= 16) {
-        list.push({ y, m, period: 2, label: `${MONTH_NAMES[m - 1]} ${y} — من ١٦ إلى نهاية الشهر` });
+        list.push({ y, m, period: 2, label: `من ${fmtDate(16, m, y)} إلى ${fmtDate(daysInMonth(y, m), m, y)}` });
       }
       if (isCurrent) break;
       m++;
@@ -238,13 +281,7 @@
 
     const readable = COLUMNS.filter(s => Auth.can(profile, s.id, 'read'));
     const sheetIds = [...new Set(readable.map(s => s.id))];
-    const cellsCache = {};
-    for (const id of sheetIds) {
-      for (const p of periods) {
-        const periodKey = buildPeriodKey(id, p.y, p.m, p.period);
-        cellsCache[`${id}|${periodKey}`] = await loadSheetCells(id, periodKey);
-      }
-    }
+    const cellsCache = await fetchAllCells(sheetIds, periods);
     const colTotals = (col, p) =>
       sheetPeriodTotals(sheetDef(col.id), cellsCache[`${col.id}|${buildPeriodKey(col.id, p.y, p.m, p.period)}`], col.dept);
 
@@ -296,6 +333,24 @@
       `<tr><td>احمالي المديونية</td><td colspan="${Math.max(lastReadable.length, 1)}"><span class="val">${fmt(Math.round(grandTotal * 100) / 100)} ج</span></td></tr>`;
   }
 
+  async function publishPublicReport() {
+    if (!lastPeriods.length) { setStatus('حمّل التقرير أولاً قبل النشر'); return; }
+    const btn = $('publishBtn');
+    btn.disabled = true;
+    setStatus('جاري نشر الصفحة العامة...');
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      periods: lastPeriods,
+      columns: lastReadable.map(c => ({ id: c.id, label: c.label, dept: c.dept || null })),
+      totals: lastTotals
+    };
+    const ok = await Cloud.savePublicReport(payload);
+    btn.disabled = false;
+    setStatus(ok
+      ? '✅ تم نشر الصفحة العامة — report-public.html متاحة للجميع بدون تسجيل دخول وبدون أزرار الاستبعاد'
+      : '❌ فشل النشر أو انتهت المهلة: تحقق من الاتصال والصلاحيات ثم حاول مرة أخرى');
+  }
+
   function forbiddenHtml() {
     return `
       <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
@@ -315,7 +370,7 @@
       window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
       return;
     }
-    if (!Auth.can(profile, 'page3', 'read')) {
+    if (!profile || profile.role !== 'admin' || !Auth.can(profile, 'page3', 'read')) {
       document.body.innerHTML = forbiddenHtml();
       return;
     }
@@ -357,6 +412,7 @@
     $('repMonth').addEventListener('change', loadReport);
     $('repYear').addEventListener('change', loadReport);
     $('printBtn').addEventListener('click', () => window.print());
+    $('publishBtn').addEventListener('click', publishPublicReport);
     $('reportBody').addEventListener('click', e => {
       const btn = e.target.closest('.cell-toggle');
       if (!btn) return;

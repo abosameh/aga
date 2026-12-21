@@ -97,6 +97,13 @@ service cloud.firestore {
         );
     }
 
+    /* ---------- public report snapshot (published by admin from report.html) ---------- */
+
+    match /system/publicReport {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     /* ---------- users ---------- */
 
     match /users/{userId} {
