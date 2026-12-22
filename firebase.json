@@ -7,9 +7,15 @@
     "ignore": [
       "firebase.json",
       "**/.*",
+      ".git/**",
       "**/node_modules/**",
       "scripts/**",
-      "pages/**"
+      "pages/**",
+      "aga-local/**",
+      "work/**",
+      "dist/**",
+      "graphify-out/**",
+      "photo-upload-app/**"
     ],
     "headers": [
       {
