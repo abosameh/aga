@@ -816,7 +816,7 @@ const SheetApp = (() => {
     }
     const list = document.createElement('ul');
     list.className = 'saved-reports-list';
-    savedReports.forEach(rep => {
+    [...savedReports].sort(compareReportsByPeriod).forEach(rep => {
       const li = document.createElement('li');
       const title = esc(`${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}`);
       const meta = esc(rep.userName || '');

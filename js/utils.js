@@ -78,3 +78,32 @@ function periodRangeLabel(year, month, period) {
   const end = period === 1 ? 15 : daysInMonth(year, month);
   return `من ${start}/${month}/${year} إلى ${end}/${month}/${year}`;
 }
+
+/** Parse a periodKey like page1_2026_12_P1 → { year, month, period } or null. */
+function parsePeriodKey(key) {
+  const m = normalizeDigits(String(key || '')).match(/_(\d{4})_(\d{1,2})_P([12])$/);
+  return m ? { year: Number(m[1]), month: Number(m[2]), period: Number(m[3]) } : null;
+}
+
+function periodOfReport(r) {
+  const p = parsePeriodKey(r && r.periodKey) || parsePeriodKey(r && r.id);
+  if (p) return p;
+  const m = normalizeDigits(String((r && r.periodLabel) || '')).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? { year: Number(m[3]), month: Number(m[2]), period: Number(m[1]) >= 16 ? 2 : 1 }
+    : { year: 0, month: 0, period: 0 };
+}
+
+function timestampOf(v) {
+  if (!v) return 0;
+  if (typeof v.toDate === 'function') return v.toDate().getTime();
+  if (v.seconds) return v.seconds * 1000 + (v.nanoseconds ? v.nanoseconds / 1e6 : 0);
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/** Newest period first; saving date only breaks ties within the same period. */
+function compareReportsByPeriod(a, b) {
+  const pa = periodOfReport(a), pb = periodOfReport(b);
+  return (pb.year - pa.year) || (pb.month - pa.month) || (pb.period - pa.period) ||
+    (timestampOf(b && b.createdAt) - timestampOf(a && a.createdAt));
+}
