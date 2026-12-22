@@ -105,6 +105,7 @@ body {
 
   const params = new URLSearchParams(window.location.search);
   const returnUrl = safeReturnUrl(params.get('return'));
+  const hasReturn = !!params.get('return');
 
   function showError(msg) { errorEl.textContent = msg; errorEl.style.display = 'block'; }
   function hideError() { errorEl.style.display = 'none'; }
@@ -153,7 +154,8 @@ body {
       resetBtn();
       return;
     }
-    const dest = profile.role === 'admin' ? 'admin.html' : returnUrl;
+    const dest = profile.role === 'admin' ? 'admin.html'
+      : (!hasReturn && Auth.can(profile, 'page9', 'read') ? 'page9.html' : returnUrl);
     window.location.href = dest;
   }
 
