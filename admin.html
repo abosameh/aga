@@ -403,13 +403,44 @@ const admin = (() => {
     }
   }
 
+  const FormRequests = {
+    async list() {
+      if (typeof Cloud.listDailyFormRequests === 'function') return Cloud.listDailyFormRequests();
+      const sdk = await FirebaseInit.ready();
+      if (!sdk) return [];
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'dailyFormRequests'), sdk.F.orderBy('dateKey', 'desc'), sdk.F.limit(200));
+      const snap = await sdk.F.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    },
+    async remove(id) {
+      if (typeof Cloud.deleteDailyFormRequest === 'function') return Cloud.deleteDailyFormRequest(id);
+      const sdk = await FirebaseInit.ready();
+      if (!sdk) return false;
+      try { await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id)); return true; } catch (e) { return false; }
+    },
+    async approve(r) {
+      if (typeof Cloud.approveDailyFormRequest === 'function') return Cloud.approveDailyFormRequest(r);
+      const sdk = await FirebaseInit.ready();
+      if (!sdk || !r || !r.dateKey) return false;
+      try {
+        await sdk.F.setDoc(sdk.F.doc(sdk.db, 'dailyForms', 'page8_' + r.dateKey), {
+          dateKey: r.dateKey, year: r.year, month: r.month, day: r.day,
+          weekday: r.weekday, cells: r.cells || {}, uid: r.uid,
+          userName: r.userName || '', cellsCount: r.cellsCount || 0,
+          updatedAt: sdk.F.serverTimestamp()
+        });
+        return await FormRequests.remove(r.id);
+      } catch (e) { return false; }
+    }
+  };
+
   async function showDailyFormRequests() {
     hideDeptFilters();
     $('savedDataCard').style.display = 'block';
     $('savedDataTitle').textContent = 'طلبات الإستمارات (بانتظار الاعتماد)';
     setDataStatus('جاري التحميل...');
     try {
-      const requests = await Cloud.listDailyFormRequests();
+      const requests = await FormRequests.list();
       renderDailyFormRequests(requests);
       setDataStatus(requests.length ? `${requests.length} طلب بانتظار الاعتماد` : 'لا توجد طلبات معلقة');
     } catch (e) {
@@ -450,7 +481,7 @@ const admin = (() => {
 
   async function approveFormRequest(r) {
     confirmDialog('اعتماد هذه الإستمارة وإضافتها للإستمارات المحفوظة؟', async () => {
-      const ok = await Cloud.approveDailyFormRequest(r);
+      const ok = await FormRequests.approve(r);
       setDataStatus(ok ? '✅ تم اعتماد الإستمارة' : '❌ فشل الاعتماد');
       showDailyFormRequests();
     });
@@ -458,7 +489,7 @@ const admin = (() => {
 
   async function rejectFormRequest(id) {
     confirmDialog('رفض وحذف هذا الطلب؟', async () => {
-      const ok = await Cloud.deleteDailyFormRequest(id);
+      const ok = await FormRequests.remove(id);
       setDataStatus(ok ? 'تم رفض الطلب وحذفه' : '❌ فشل الحذف');
       showDailyFormRequests();
     });

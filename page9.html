@@ -443,6 +443,27 @@ initPage9Auth();
     if (milkRow && milkRow.children[2]) milkRow.children[2].dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  async function saveDailyFormRequest(data) {
+    if (typeof Cloud.saveDailyFormRequest === 'function') return Cloud.saveDailyFormRequest(data);
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const id = `${data.uid}_${data.dateKey}`;
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id), { ...data, status: 'pending', createdAt: sdk.F.serverTimestamp() });
+      return id;
+    } catch (e) { return null; }
+  }
+
+  async function getDailyFormRequest(id) {
+    if (typeof Cloud.getDailyFormRequest === 'function') return Cloud.getDailyFormRequest(id);
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id));
+      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    } catch (e) { return null; }
+  }
+
   function setSelect(id, v) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -463,7 +484,7 @@ initPage9Auth();
     const user = sdk.auth.currentUser;
     const uid = (profile && (profile.uid || profile.id)) || (user && user.uid) || 'local';
     const dateKey = `${year}-${pad(month)}-${pad(day)}`;
-    const id = await Cloud.saveDailyFormRequest({
+    const id = await saveDailyFormRequest({
       dateKey, year, month, day,
       weekday: WEEKDAYS[new Date(year, month - 1, day).getDay()],
       cells, uid,
@@ -481,7 +502,7 @@ initPage9Auth();
   const reqId = new URLSearchParams(window.location.search).get('request');
   if (reqId) {
     (async () => {
-      const req = await Cloud.getDailyFormRequest(reqId);
+      const req = await getDailyFormRequest(reqId);
       if (!req) { setStatus('تعذر تحميل الإستمارة المطلوبة'); return; }
       if (req.year) setSelect('fdYear', req.year);
       if (req.month) setSelect('fdMonth', req.month);
