@@ -154,8 +154,9 @@ body {
       resetBtn();
       return;
     }
+    const indexReturn = !hasReturn || returnUrl === '/' || /(^|\/)index(\.html)?$/.test(returnUrl.split('?')[0]);
     const dest = profile.role === 'admin' ? 'admin.html'
-      : (!hasReturn && Auth.can(profile, 'page9', 'read') ? 'page9.html' : returnUrl);
+      : (indexReturn && Auth.can(profile, 'page9', 'read') ? 'page9.html' : returnUrl);
     window.location.href = dest;
   }
 

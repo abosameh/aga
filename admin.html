@@ -949,7 +949,7 @@ const admin = (() => {
       const { uid } = await Auth.createUserAsAdmin(email, password, name);
       const perms = role === 'admin'
         ? Auth.fullPerms()
-        : (() => { const p = Auth.emptyPerms(); SHEETS.forEach(s => { p[s.id].read = true; }); return p; })();
+        : (() => { const p = Auth.emptyPerms(); SHEETS.forEach(s => { p[s.id].read = true; }); p.page9 = p.page9 || {}; p.page9.read = true; p.page9.save = true; return p; })();
       const s = await FirebaseInit.ready();
       await s.F.setDoc(s.F.doc(s.db, 'users', uid), {
         uid, name, email, role, status: 'active', permissions: perms,

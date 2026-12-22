@@ -132,6 +132,10 @@ AppBootstrap.init(async () => {
   if (FirebaseInit.isConfigured()) {
     if (await Auth.guardBootstrap()) return;
     profile = await Auth.currentProfile();
+    if (profile && profile.role !== 'admin' && Auth.can(profile, 'page9', 'read')) {
+      window.location.href = 'page9.html';
+      return;
+    }
     if (profile) {
       authArea.innerHTML = `<a href="auth.html" id="logoutLink" style="color:#d32f2f;">تسجيل الخروج (${escapeHtml(profile.name)})</a>`;
       document.getElementById('logoutLink').addEventListener('click', async e => {
