@@ -357,9 +357,76 @@ const Cloud = (() => {
     }
   }
 
+  /* ---------------- daily form requests (page9 submissions, pending approval) ---------------- */
+
+  async function saveDailyFormRequest(data) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const id = `${data.uid}_${data.dateKey}`;
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id), {
+        ...data, status: 'pending', createdAt: sdk.F.serverTimestamp()
+      });
+      return id;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function listDailyFormRequests(limit = 200) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return [];
+    try {
+      const q = sdk.F.query(sdk.F.collection(sdk.db, 'dailyFormRequests'), sdk.F.orderBy('dateKey', 'desc'), sdk.F.limit(limit));
+      const snap = await sdk.F.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function getDailyFormRequest(id) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id));
+      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function deleteDailyFormRequest(id) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
+    try {
+      await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function approveDailyFormRequest(req) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk || !req || !req.dateKey) return false;
+    try {
+      await saveDailyForm('page8_' + req.dateKey, {
+        dateKey: req.dateKey, year: req.year, month: req.month, day: req.day,
+        weekday: req.weekday, cells: req.cells || {}, uid: req.uid,
+        userName: req.userName || '', cellsCount: req.cellsCount || 0,
+        updatedAt: sdk.F.serverTimestamp()
+      });
+      await deleteDailyFormRequest(req.id);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /* ---------------- backup / restore (admin) ---------------- */
 
-  const BACKUP_COLLECTIONS = ['grids', 'reports', 'dailyForms', 'users', 'messages'];
+  const BACKUP_COLLECTIONS = ['grids', 'reports', 'dailyForms', 'dailyFormRequests', 'users', 'messages'];
   const ALLOWED_IMPORT_COLLECTIONS = new Set(BACKUP_COLLECTIONS); // 'system' excluded — bootstrap state must not be importable
 
   function packValue(v) {
@@ -522,6 +589,7 @@ const Cloud = (() => {
     listReports, listReportsWithStatus, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
+    saveDailyFormRequest, listDailyFormRequests, getDailyFormRequest, deleteDailyFormRequest, approveDailyFormRequest,
     savePublicReport, getPublicReport,
     exportAll, importAll,
     needsBootstrap, completeBootstrap

@@ -94,6 +94,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
   <button class="btn" id="showReportsBtn" onclick="admin.showSavedReports()">📄 الفاتورات المحفوظة</button>
   <button class="btn" id="showMessagesBtn" onclick="admin.showMessages()">📨 الرسائل</button>
   <button class="btn" id="showDailyFormsBtn" onclick="admin.showDailyForms()">📋 الإستمارات المحفوظة</button>
+  <button class="btn" id="showFormRequestsBtn" onclick="admin.showDailyFormRequests()">📥 طلبات الإستمارات</button>
   <button class="btn" id="exportAllBtn" onclick="admin.exportAllData()">📦 تصدير كل البيانات</button>
   <button class="btn" id="importBtn" onclick="admin.importData()">📥 استيراد بيانات</button>
   <span class="status" id="dataStatus" style="font-size:12px;color:#64748b;align-self:center;"></span>
@@ -273,11 +274,22 @@ const admin = (() => {
       item.innerHTML = inner;
       grid.appendChild(item);
     });
+    const p9 = document.createElement('div');
+    p9.className = 'perm-item';
+    const p9Titles = { create: 'إنشاء (Create)', read: 'عرض (Read)', update: 'تعديل (Update)', delete: 'حذف (Delete)', save: 'حفظ/إرسال (Save)', search: 'بحث (Search)' };
+    let p9inner = '<h4>صفحة إستمارة اليومية الجديدة (page9)</h4>';
+    Auth.PERMISSIONS.forEach(p => {
+      const checked = perms.page9 && perms.page9[p] ? 'checked' : '';
+      p9inner += `<label><input type="checkbox" class="perm-chk" data-perm="${p}" data-sheet="page9" ${checked}> ${p9Titles[p] || p}</label>`;
+    });
+    p9.innerHTML = p9inner;
+    grid.appendChild(p9);
   }
 
   function collectPerms() {
     const perms = {};
     SHEETS.forEach(s => { perms[s.id] = {}; });
+    perms.page9 = {};
     document.querySelectorAll('.perm-chk').forEach(chk => {
       perms[chk.dataset.sheet][chk.dataset.perm] = chk.checked;
     });
@@ -389,6 +401,67 @@ const admin = (() => {
     } catch (e) {
       setDataStatus('فشل التحميل: ' + e.message);
     }
+  }
+
+  async function showDailyFormRequests() {
+    hideDeptFilters();
+    $('savedDataCard').style.display = 'block';
+    $('savedDataTitle').textContent = 'طلبات الإستمارات (بانتظار الاعتماد)';
+    setDataStatus('جاري التحميل...');
+    try {
+      const requests = await Cloud.listDailyFormRequests();
+      renderDailyFormRequests(requests);
+      setDataStatus(requests.length ? `${requests.length} طلب بانتظار الاعتماد` : 'لا توجد طلبات معلقة');
+    } catch (e) {
+      setDataStatus('فشل التحميل: ' + e.message);
+    }
+  }
+
+  function renderDailyFormRequests(requests) {
+    const list = $('savedDataList');
+    if (!requests.length) {
+      list.innerHTML = '<div class="empty">لا توجد طلبات إستمارات بانتظار الاعتماد.</div>';
+      return;
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'user-list';
+    requests.forEach(r => {
+      const when = r.createdAt ? formatDate(r.createdAt) : '';
+      const dateLabel = r.year ? `${r.weekday || ''} ${r.day}/${r.month}/${r.year}`.trim() : (r.dateKey || r.id);
+      const li = document.createElement('li');
+      li.style.cursor = 'default';
+      li.innerHTML = `
+        <div>
+          <div class="user-name">${esc(dateLabel)}</div>
+          <div class="user-meta">${esc(r.userName || '')}${when ? ' • ' + esc(when) : ''}${r.cellsCount ? ' • ' + esc(r.cellsCount) + ' خلية' : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-sm" data-view="${esc(r.id)}">👁️ عرض</button>
+          <button class="btn btn-sm" data-approve="${esc(r.id)}">✅ اعتماد</button>
+          <button class="btn btn-sm btn-danger" data-del="${esc(r.id)}">🗑️ رفض</button>
+        </div>`;
+      li.querySelector('[data-view]').onclick = () => window.open('page9.html?request=' + encodeURIComponent(r.id), '_blank');
+      li.querySelector('[data-approve]').onclick = () => approveFormRequest(r);
+      li.querySelector('[data-del]').onclick = () => rejectFormRequest(r.id);
+      ul.appendChild(li);
+    });
+    list.replaceChildren(ul);
+  }
+
+  async function approveFormRequest(r) {
+    confirmDialog('اعتماد هذه الإستمارة وإضافتها للإستمارات المحفوظة؟', async () => {
+      const ok = await Cloud.approveDailyFormRequest(r);
+      setDataStatus(ok ? '✅ تم اعتماد الإستمارة' : '❌ فشل الاعتماد');
+      showDailyFormRequests();
+    });
+  }
+
+  async function rejectFormRequest(id) {
+    confirmDialog('رفض وحذف هذا الطلب؟', async () => {
+      const ok = await Cloud.deleteDailyFormRequest(id);
+      setDataStatus(ok ? 'تم رفض الطلب وحذفه' : '❌ فشل الحذف');
+      showDailyFormRequests();
+    });
   }
 
   function renderDailyForms(forms) {
@@ -962,7 +1035,7 @@ const admin = (() => {
     input.click();
   }
 
-  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages, showDailyForms, exportAllData, importData };
+  return { loadUsers, renderUserList, createUser, saveUser, deleteUser, cancelEdit, openEditor, showLoading, showMsg, $, showSavedGrids, showSavedReports, closeSavedData, initSavedDataSearch, viewGrid, viewReport, changeOwnPassword, showMessages, showDailyForms, showDailyFormRequests, exportAllData, importData };
 })();
 
 (async () => {

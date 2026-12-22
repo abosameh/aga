@@ -176,6 +176,30 @@ service cloud.firestore {
           && hasPerm('delete', 'page3'));
     }
 
+    /* ---------- dailyFormRequests (page9 submissions, pending admin approval) ---------- */
+    /* Grant access with the dedicated 'page9' permission in the user
+     * profile: read = open page9, save = submit a form for approval.
+     * Admins approve by copying the request into dailyForms (page8)
+     * and deleting the request — both covered by the dailyForms rules
+     * above (admin write) and isAdmin() delete here. */
+
+    match /dailyFormRequests/{requestId} {
+      allow read: if isAdmin()
+        || (isActiveUser() && request.auth.uid == resource.data.uid);
+      allow create: if isAdmin()
+        || (isActiveUser()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && hasPerm('read', 'page9')
+          && hasPerm('save', 'page9'));
+      allow update: if isAdmin()
+        || (isActiveUser()
+          && request.auth.uid == resource.data.uid
+          && hasPerm('save', 'page9'));
+      allow delete: if isActiveUser()
+        && (isAdmin() || request.auth.uid == resource.data.uid);
+    }
+
     /* ---------- messages (contact form) ---------- */
     /* Bounds match the client-side slices in cloud.js saveMessage().
      * Rules cannot rate-limit; App Check is the spam fix (see plan). */

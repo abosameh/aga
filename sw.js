@@ -12,7 +12,7 @@
  * ============================================================ */
 'use strict';
 
-const VERSION = 'v94';
+const VERSION = 'v95';
 const CACHE_NAME = `aga-meal-${VERSION}`;
 
 /* Everything the app needs to run fully offline */
@@ -33,6 +33,7 @@ const PRECACHE = [
   './page6.html',
   './page7.html',
   './page8.html',
+  './page9.html',
   './report.html',
   './report-public.html',
   './ocr.html',

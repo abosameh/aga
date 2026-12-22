@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="description" content="إستمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى والعاملين">
+<title>إستمارة الحركة اليومية</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#0d47a1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  .daily-form { background:#fff; padding:14px 16px; }
+  .daily-form .form-head { display:flex; justify-content:space-between; align-items:flex-start; }
+  .daily-form h1 { font-size:21px; text-align:center; margin:2px 0 8px; }
+  .daily-form .form-date { text-align:center; font-size:14px; margin-bottom:10px; }
+  .daily-form .blank-line { display:inline-block; min-width:130px; border-bottom:1px solid #333; text-align:center; }
+  .daily-form .date-picker { display:inline-flex; gap:6px; align-items:center; margin-inline-start:14px; font-size:13px; }
+  .daily-form .date-picker select { padding:3px 6px; font-size:13px; }
+  .daily-form table { border-collapse:collapse; width:100%; table-layout:fixed; margin-bottom:14px; }
+  .daily-form th, .daily-form td { border:1.5px solid #445; padding:4px 2px; text-align:center; font-size:12.5px; height:30px; }
+  .daily-form th { background:#dbe7f3; font-weight:700; }
+  .daily-form td.grp, .daily-form th.grp { background:#cfe3c3; font-weight:700; white-space:nowrap; }
+  .daily-form td.lbl { background:#dbe7f3; font-weight:700; text-align:right; padding-right:6px; }
+  .daily-form table:first-of-type tbody tr:nth-child(3n) td { border-bottom:3px solid #223; }
+  .daily-form table:first-of-type thead th { white-space:nowrap; font-size:11px; }
+  .daily-form td[contenteditable="true"] { cursor:text; }
+  .daily-form td[contenteditable="true"]:focus { outline:2px solid #0d47a1; outline-offset:-2px; background:#fffbe6; }
+  .daily-form .cell-val { font-weight:700; display:block; font-size:11px; line-height:1.1; }
+  .daily-form .cell-word { font-size:8px; display:block; line-height:1.05; color:#334155; }
+  .daily-form .sub-tables { display:flex; gap:14px; align-items:flex-start; }
+  .daily-form .sub-tables table { flex:1; }
+  .daily-form .sign-line { border-bottom:1px solid #333; display:inline-block; min-width:120px; }
+  .daily-form .receipt { font-weight:700; font-size:13.5px; margin:6px 0 12px; }
+  .daily-form .sigs { display:flex; justify-content:space-between; font-size:13px; margin-top:18px; }
+  @media print {
+    .no-print, .topbar, .toolbar, .footer, .offline-indicator { display:none !important; }
+    .app { padding:0 !important; }
+    .daily-form { padding:4px 6px; }
+    .daily-form h1 { font-size:16px; margin:0 0 2px; }
+    .daily-form .form-date { font-size:12px; margin-bottom:5px; }
+    .daily-form table { margin-bottom:7px; }
+    .daily-form th, .daily-form td { height:21px; padding:1px 2px; font-size:10.5px; }
+    .daily-form table:first-of-type thead th { font-size:10px; }
+    .daily-form .receipt { font-size:12px; margin:3px 0 7px; }
+    .daily-form .sigs { font-size:12px; margin-top:8px; }
+    .daily-form .cell-val { font-size:10px; }
+    .daily-form .cell-word { font-size:7.5px; }
+    .daily-form .print-header { display:block !important; text-align:right; font-size:11px; font-weight:700; line-height:1.5; margin-bottom:4px; color:#000; }
+  }
+  @page { size: A4 landscape; margin: 12mm 6mm; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
+      <div>
+        <div class="org-name">وزارة الصحة والسكان</div>
+        <div class="org-name">مستشفى أجا النموذجي — قسم التغذية</div>
+      </div>
+    </div>
+    <span id="userChip" class="user-chip"></span>
+    <button id="logoutBtn" class="btn btn-sm" style="display:none;">تسجيل الخروج</button>
+  </div>
+
+  <div class="daily-form">
+    <div class="no-print-bar no-print" style="flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
+      <button type="button" class="btn primary" id="submitBtn">📤 حفظ وإرسال للاعتماد</button>
+      <span class="status" id="saveStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    <div class="form-head">
+      <div class="print-header" style="display:none;">
+        <div>وزارة الصحة والسكان</div>
+        <div>مستشفى أجا النموذجي — قسم التغذية</div>
+      </div>
+      <div style="min-width:180px;"></div>
+    </div>
+
+    <h1>إستمارة الحركة اليومية لحصر الوجبات اليومية المنصرفة للمرضى و العاملين</h1>
+    <div class="form-date">
+      عن يوم <span class="blank-line" id="formWeekday">&nbsp;</span>
+      الموافق <span class="blank-line" id="formDateText" style="min-width:120px;">&nbsp;</span> م
+      <span class="no-print date-picker">
+        <label>اليوم <select id="fdDay" aria-label="اليوم"></select></label>
+        <label>الشهر <select id="fdMonth" aria-label="الشهر"></select></label>
+        <label>السنة <select id="fdYear" aria-label="السنة"></select></label>
+      </span>
+    </div>
+
+    <!-- المرضى -->
+    <table>
+      <thead>
+        <tr>
+          <th class="grp" rowspan="2" colspan="2" style="width:13%">الوجبات المنصرفة</th>
+          <th style="width:5%">اعتيادي</th><th style="width:6.5%">درن و عالى</th><th style="width:3.8%">صدر</th><th style="width:3.8%">ضغط</th>
+          <th style="width:4.5%">سكرى</th><th style="width:4.5%">كبدى</th><th style="width:7%">ت سكرى</th><th style="width:4.5%">كلوي</th><th style="width:4.5%">سوائل</th>
+          <th style="width:3.8%">رايل</th><th style="width:5%">رايل ت</th><th style="width:6.5%">سهل البلع</th><th style="width:8%">كلوي سكرى</th><th style="width:3.8%">حمي</th>
+          <th colspan="7" style="width:24%">الأطفال</th>
+        </tr>
+        <tr>
+          <th colspan="2"></th><th colspan="3"></th><th colspan="3"></th><th colspan="3"></th>
+          <th colspan="3"></th>
+          <th>شهور</th><th>١ : ٢</th><th>٢ : ٤</th><th>٤ : ٨</th><th>٨ : ١٢</th><th>مراهق</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="grp" rowspan="3">مجاني</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">التأمين</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="grp" rowspan="3">نفقة الدولة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <!-- العاملين -->
+    <table>
+      <thead>
+        <tr>
+          <th class="grp" style="width:5%"></th>
+          <th style="width:5%"></th>
+          <th>أطباء</th><th>تمريض</th><th>عمال</th><th>معمل</th><th>بنك دم</th>
+          <th>كاتب استقبال</th><th>تخدير</th><th>ماكينة</th><th>طوارئ</th><th>صيدلي طوارئ</th>
+          <th>صيانة</th><th>فني اشعة</th><th>عمال غاز</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="grp" rowspan="3">الوجبة</td><td class="lbl">فطار</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">غداء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="lbl">عشاء</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <!-- جداول فرعية -->
+    <div class="sub-tables">
+      <table>
+        <thead>
+          <tr><th colspan="4">الغسيل الكلوي</th></tr>
+          <tr><th style="width:24%"></th><th>الشفت الأول</th><th>الشفت الثاني</th><th>الشفت الثالث</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="grp">نفقة دولة</td><td></td><td></td><td></td></tr>
+          <tr><td class="grp">تأمين صحي</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <!-- الفئة: last row removed -->
+      <table>
+        <thead>
+          <tr><th class="grp" style="width:20%">الفئة</th><th>بلهارسيا</th><th>ناقلات</th><th>ملاريا</th><th>وحدات</th><th>أشعة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="grp">العدد</td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <!-- لبن تعقيم: last row removed -->
+      <table>
+        <thead>
+          <tr><th colspan="4">لبن تعقيم</th></tr>
+          <tr><th>مغسلة</th><th>تعقيم</th><th>الأشعة</th><th>الإجمالي</th></tr>
+        </thead>
+        <tbody>
+          <tr><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="receipt">محضر إستلام : تم إستلام أصناف الأغذية الموردة لتجهيز الوجبات المطلوب إعدادها بمعرفة اللجنة</p>
+
+    <div class="sigs">
+      <span>اللجنة <span class="sign-line">&nbsp;</span></span>
+      <span>رئيس اللجنة <span class="sign-line">&nbsp;</span></span>
+      <span>المدير المالي والإداري <span class="sign-line">&nbsp;</span></span>
+      <span>مدير المستشفى <span class="sign-line">&nbsp;</span></span>
+    </div>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
+    <div class="footer-sub">
+      جميع الحقوق محفوظة © <span id="currentYear"></span>
+      <span class="footer-sep">|</span>
+      تم التطوير بواسطة محمد الثلث
+    </div>
+    <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>
+  </footer>
+
+</div>
+
+<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app-bootstrap.js"></script>
+<script>
+/* Quantity cells are directly editable (typed values print with the form). */
+const AR_ONES = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة',
+  'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+const AR_TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+const AR_HUNDREDS = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+
+function page8ArabicWord(val) {
+  const n = Number(val);
+  if (!Number.isInteger(n) || n < 0 || n > 999) return '';
+  if (n === 0) return 'صفر';
+  const h = Math.floor(n / 100);
+  const rem = n % 100;
+  let tail = '';
+  if (rem > 0 && rem < 20) tail = AR_ONES[rem];
+  else if (rem >= 20) {
+    const u = rem % 10, t = Math.floor(rem / 10);
+    tail = u ? `${AR_ONES[u]} و${AR_TENS[t]}` : AR_TENS[t];
+  }
+  if (h && tail) return `${AR_HUNDREDS[h]} و${tail}`;
+  return h ? AR_HUNDREDS[h] : tail;
+}
+
+function page8CleanCell(val) {
+  return normalizeDigits(String(val ?? '')).replace(/[^\d.\-]/g, '');
+}
+
+function page8RenderCell(td, val) {
+  const clean = page8CleanCell(val);
+  td.dataset.val = clean;
+  if (!clean) { td.innerHTML = ''; return; }
+  const word = page8ArabicWord(clean);
+  td.innerHTML = `<span class="cell-val">${clean}</span>` + (word ? `<span class="cell-word">${word}</span>` : '');
+}
+
+const editableCells = document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)');
+editableCells.forEach((td, i) => {
+  td.contentEditable = 'true';
+  td.spellcheck = false;
+  td.dataset.cellKey = 'c' + i;
+  td.addEventListener('focus', () => {
+    td.textContent = td.dataset.val || '';
+    const sel = window.getSelection();
+    if (sel) sel.selectAllChildren(td);
+  });
+  td.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); td.blur(); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); moveToNextCell(td); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault(); moveCell(e.key, td);
+    }
+  });
+  td.addEventListener('blur', () => {
+    page8RenderCell(td, td.textContent);
+  });
+});
+
+function moveToNextCell(current) {
+  const cells = Array.from(editableCells);
+  const idx = cells.indexOf(current);
+  if (idx >= 0 && idx + 1 < cells.length) cells[idx + 1].focus();
+}
+
+function moveCell(dir, current) {
+  const cells = Array.from(editableCells);
+  const idx = cells.indexOf(current);
+  if (idx < 0) return;
+  const table = current.closest('table');
+  const row = current.closest('tr');
+  const rowCells = Array.from(row.querySelectorAll('td:not(.grp):not(.lbl)'));
+  const cellIdx = rowCells.indexOf(current);
+
+  if (dir === 'ArrowRight') {
+    if (cellIdx + 1 < rowCells.length) rowCells[cellIdx + 1].focus();
+    else moveToNextCell(current);
+  } else if (dir === 'ArrowLeft') {
+    if (cellIdx > 0) rowCells[cellIdx - 1].focus();
+    else {
+      const prevRow = row.previousElementSibling;
+      if (prevRow) {
+        const prevCells = Array.from(prevRow.querySelectorAll('td:not(.grp):not(.lbl)'));
+        if (prevCells.length) prevCells[prevCells.length - 1].focus();
+      }
+    }
+  } else if (dir === 'ArrowDown') {
+    const nextRow = row.nextElementSibling;
+    if (nextRow) {
+      const nextCells = Array.from(nextRow.querySelectorAll('td:not(.grp):not(.lbl)'));
+      if (cellIdx < nextCells.length) nextCells[cellIdx].focus();
+      else if (nextCells.length) nextCells[nextCells.length - 1].focus();
+    }
+  } else if (dir === 'ArrowUp') {
+    const prevRow = row.previousElementSibling;
+    if (prevRow) {
+      const prevCells = Array.from(prevRow.querySelectorAll('td:not(.grp):not(.lbl)'));
+      if (cellIdx < prevCells.length) prevCells[cellIdx].focus();
+      else if (prevCells.length) prevCells[prevCells.length - 1].focus();
+    }
+  }
+}
+
+
+/* Page9 auth/profile init — dedicated page9 permission, submit-only */
+window.__page9Profile = null;
+
+function forbiddenHtml() {
+  return `
+    <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
+      <h2 style="color:#c62828">غير مسموح لك بعرض هذه الصفحة</h2>
+      <p style="color:#64748b;margin:12px 0 24px">يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p>
+      <a href="index.html" style="padding:10px 22px;background:#1565c0;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">العودة للرئيسية</a>
+    </div>`;
+}
+
+async function initPage9Auth() {
+  if (await Auth.guardBootstrap()) return;
+  const sdk = await FirebaseInit.ready();
+  const fbUser = sdk ? await FirebaseInit.currentUser() : null;
+  const profile = await Auth.currentProfile();
+
+  if (sdk && !fbUser) {
+    window.location.href = `auth.html?return=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+
+  if (!Auth.can(profile, 'page9', 'read')) {
+    document.body.innerHTML = forbiddenHtml();
+    return;
+  }
+
+  window.__page9Profile = profile;
+
+  const canSave = Auth.can(profile, 'page9', 'save');
+  if (!canSave) editableCells.forEach(td => td.removeAttribute('contenteditable'));
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) submitBtn.disabled = !canSave;
+
+  const userChipEl = document.getElementById('userChip');
+  if (userChipEl) userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+
+  const isOnline = FirebaseInit.isConfigured() && !profile.isGuest;
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.style.display = isOnline ? '' : 'none';
+    logoutBtn.addEventListener('click', async () => {
+      await Auth.signOut();
+      window.location.href = 'auth.html';
+    });
+  }
+
+  document.getElementById('currentYear').textContent = new Date().getFullYear();
+}
+
+initPage9Auth();
+
+
+/* لبن تعقيم: keep the الإجمالي cell summed live from its 3 columns. */
+(function () {
+  const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
+  if (!milkRow) return;
+  const totalCell = milkRow.children[3];
+  const recalc = () => {
+    let sum = 0;
+    [0, 1, 2].forEach(k => { sum += toNum(milkRow.children[k]?.textContent); });
+    page8RenderCell(totalCell, sum ? String(sum) : '');
+  };
+  [0, 1, 2].forEach(k => {
+    milkRow.children[k].addEventListener('input', recalc);
+    milkRow.children[k].addEventListener('blur', recalc);
+  });
+})();
+/* Date picker → «عن يوم … الموافق …/…/… م» (weekday derived from the date). */
+(function () {
+  const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const daySel = document.getElementById('fdDay');
+  const monthSel = document.getElementById('fdMonth');
+  const yearSel = document.getElementById('fdYear');
+  const today = new Date();
+  let selYear = today.getFullYear();
+  let selMonth = today.getMonth() + 1;
+  let selDay = today.getDate();
+
+  function fillDays() {
+    const max = daysInMonth(selYear, selMonth);
+    selDay = Math.min(Math.max(selDay || 1, 1), max);
+    populateSelect(daySel, Array.from({ length: max }, (_, i) => i + 1), selDay);
+  }
+
+  function renderDateText() {
+    const dt = new Date(selYear, selMonth - 1, selDay);
+    const valid = dt.getFullYear() === selYear && dt.getMonth() === selMonth - 1 && dt.getDate() === selDay;
+    document.getElementById('formWeekday').textContent = valid ? WEEKDAYS[dt.getDay()] : '';
+    document.getElementById('formDateText').textContent = `${selDay} / ${selMonth} / ${selYear}`;
+  }
+
+  populateSelect(monthSel, Array.from({ length: 12 }, (_, i) => i + 1), selMonth);
+  populateSelect(yearSel, Array.from({ length: 11 }, (_, i) => selYear - 5 + i), selYear);
+  fillDays();
+  renderDateText();
+
+  daySel.addEventListener('change', () => { selDay = Number(daySel.value); renderDateText(); });
+  monthSel.addEventListener('change', () => { selMonth = Number(monthSel.value); fillDays(); renderDateText(); });
+  yearSel.addEventListener('change', () => { selYear = Number(yearSel.value); fillDays(); renderDateText(); });
+})();
+
+/* ---- Submit for approval: saved as a pending request, goes nowhere until an admin approves ---- */
+(function () {
+  const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const statusEl = document.getElementById('saveStatus');
+  const setStatus = msg => { if (statusEl) statusEl.textContent = msg; };
+  const pad = n => String(n).padStart(2, '0');
+
+  function readDate() {
+    return {
+      year: Number(document.getElementById('fdYear').value),
+      month: Number(document.getElementById('fdMonth').value),
+      day: Number(document.getElementById('fdDay').value)
+    };
+  }
+
+  function collectCells() {
+    const cells = {};
+    editableCells.forEach(td => {
+      const v = page8CleanCell(td.textContent || '');
+      if (v) cells[td.dataset.cellKey] = v;
+    });
+    return cells;
+  }
+
+  function applyCells(cells) {
+    editableCells.forEach(td => page8RenderCell(td, (cells && cells[td.dataset.cellKey]) || ''));
+    const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
+    if (milkRow && milkRow.children[2]) milkRow.children[2].dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function setSelect(id, v) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = String(v);
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  async function submitForm() {
+    const profile = window.__page9Profile || await Auth.currentProfile();
+    if (!Auth.can(profile, 'page9', 'save')) { setStatus('غير مسموح لك بإرسال الإستمارة'); return; }
+    const { year, month, day } = readDate();
+    if (!year || !month || !day) { setStatus('اختر التاريخ أولاً'); return; }
+    const cells = collectCells();
+    if (!Object.keys(cells).length) { setStatus('لا توجد كميات مُدخلة للإرسال'); return; }
+    if (!confirm(`إرسال إستمارة يوم ${day} / ${month} / ${year} للمراجعة والاعتماد؟`)) return;
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) { setStatus('الوضع المحلي — لا يمكن إرسال الإستمارة'); return; }
+    const user = sdk.auth.currentUser;
+    const uid = (profile && (profile.uid || profile.id)) || (user && user.uid) || 'local';
+    const dateKey = `${year}-${pad(month)}-${pad(day)}`;
+    const id = await Cloud.saveDailyFormRequest({
+      dateKey, year, month, day,
+      weekday: WEEKDAYS[new Date(year, month - 1, day).getDay()],
+      cells, uid,
+      userName: (profile && profile.name) || (user ? (user.displayName || user.email || '') : ''),
+      cellsCount: Object.keys(cells).length
+    });
+    if (!id) { setStatus('❌ فشل إرسال الإستمارة — تحقق من الاتصال'); return; }
+    editableCells.forEach(td => page8RenderCell(td, ''));
+    setStatus(`✅ تم إرسال إستمارة ${day} / ${month} / ${year} للمراجعة — ستظهر بعد اعتماد المسؤول`);
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', submitForm);
+
+  /* Admin review view: ?request=<id> shows a pending submission read-only */
+  const reqId = new URLSearchParams(window.location.search).get('request');
+  if (reqId) {
+    (async () => {
+      const req = await Cloud.getDailyFormRequest(reqId);
+      if (!req) { setStatus('تعذر تحميل الإستمارة المطلوبة'); return; }
+      if (req.year) setSelect('fdYear', req.year);
+      if (req.month) setSelect('fdMonth', req.month);
+      if (req.day) setSelect('fdDay', req.day);
+      applyCells(req.cells || {});
+      editableCells.forEach(td => td.removeAttribute('contenteditable'));
+      const btn = document.getElementById('submitBtn');
+      if (btn) btn.style.display = 'none';
+      setStatus(`عرض إستمارة مُرسلة — ${req.day}/${req.month}/${req.year} — ${req.userName || ''} (بانتظار الاعتماد)`);
+    })();
+  }
+})();
+
+function printForm() {
+  if (window.electronAPI && window.electronAPI.print) {
+    window.electronAPI.print({ silent: false, printBackground: true });
+  } else {
+    window.focus();
+    window.print();
+  }
+}
+
+AppBootstrap.init(() => initPage9Auth());
+</script>
+</body>
+</html>

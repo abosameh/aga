@@ -21,6 +21,8 @@ const Auth = (() => {
       perms[s.id] = {};
       PERMISSIONS.forEach(p => { perms[s.id][p] = true; });
     });
+    perms.page9 = {};
+    PERMISSIONS.forEach(p => { perms.page9[p] = true; });
     return perms;
   }
 
@@ -30,6 +32,8 @@ const Auth = (() => {
       perms[s.id] = {};
       PERMISSIONS.forEach(p => { perms[s.id][p] = false; });
     });
+    perms.page9 = {};
+    PERMISSIONS.forEach(p => { perms.page9[p] = false; });
     return perms;
   }
 
