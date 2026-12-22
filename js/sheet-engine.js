@@ -807,6 +807,18 @@ const SheetApp = (() => {
     ));
   }
 
+  const byReportPeriod = typeof compareReportsByPeriod === 'function' ? compareReportsByPeriod : (a, b) => {
+    const per = r => {
+      const m = String(r && (r.periodKey || r.id) || '').match(/(\d{4})_(\d{1,2})_P([12])/);
+      if (m) return [+m[1], +m[2], +m[3]];
+      const d = String(r && r.periodLabel || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      return d ? [+d[3], +d[2], +d[1] >= 16 ? 2 : 1] : [0, 0, 0];
+    };
+    const ts = r => { const v = r && r.createdAt; return !v ? 0 : typeof v.toDate === 'function' ? v.toDate().getTime() : v.seconds ? v.seconds * 1000 : (Date.parse(v) || 0); };
+    const pa = per(a), pb = per(b);
+    return (pb[0] - pa[0]) || (pb[1] - pa[1]) || (pb[2] - pa[2]) || (ts(b) - ts(a));
+  };
+
   function renderSavedReports() {
     const wrap = document.getElementById('savedReports');
     if (!wrap) return;
@@ -816,7 +828,7 @@ const SheetApp = (() => {
     }
     const list = document.createElement('ul');
     list.className = 'saved-reports-list';
-    [...savedReports].sort(compareReportsByPeriod).forEach(rep => {
+    [...savedReports].sort(byReportPeriod).forEach(rep => {
       const li = document.createElement('li');
       const title = esc(`${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}`);
       const meta = esc(rep.userName || '');
