@@ -412,14 +412,16 @@ const admin = (() => {
       const snap = await sdk.F.getDocs(q);
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     },
-    async remove(id) {
-      if (typeof Cloud.deleteDailyFormRequest === 'function') return Cloud.deleteDailyFormRequest(id);
+    async setStatus(id, status) {
+      if (typeof Cloud.setDailyFormRequestStatus === 'function') return Cloud.setDailyFormRequestStatus(id, status);
       const sdk = await FirebaseInit.ready();
       if (!sdk) return false;
-      try { await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id)); return true; } catch (e) { return false; }
+      try {
+        await sdk.F.updateDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id), { status, reviewedAt: sdk.F.serverTimestamp() });
+        return true;
+      } catch (e) { return false; }
     },
     async approve(r) {
-      if (typeof Cloud.approveDailyFormRequest === 'function') return Cloud.approveDailyFormRequest(r);
       const sdk = await FirebaseInit.ready();
       if (!sdk || !r || !r.dateKey) return false;
       try {
@@ -429,20 +431,24 @@ const admin = (() => {
           userName: r.userName || '', cellsCount: r.cellsCount || 0,
           updatedAt: sdk.F.serverTimestamp()
         });
-        return await FormRequests.remove(r.id);
+        return await FormRequests.setStatus(r.id, 'approved');
       } catch (e) { return false; }
+    },
+    async deny(r) {
+      return FormRequests.setStatus(r.id, 'denied');
     }
   };
 
   async function showDailyFormRequests() {
     hideDeptFilters();
     $('savedDataCard').style.display = 'block';
-    $('savedDataTitle').textContent = 'طلبات الإستمارات (بانتظار الاعتماد)';
+    $('savedDataTitle').textContent = 'طلبات الإستمارات';
     setDataStatus('جاري التحميل...');
     try {
       const requests = await FormRequests.list();
       renderDailyFormRequests(requests);
-      setDataStatus(requests.length ? `${requests.length} طلب بانتظار الاعتماد` : 'لا توجد طلبات معلقة');
+      const pending = requests.filter(r => !r.status || r.status === 'pending').length;
+      setDataStatus(requests.length ? `${requests.length} طلب${pending ? ` — ${pending} بانتظار الاعتماد` : ''}` : 'لا توجد طلبات إستمارات');
     } catch (e) {
       setDataStatus('فشل التحميل: ' + e.message);
     }
@@ -451,12 +457,22 @@ const admin = (() => {
   function renderDailyFormRequests(requests) {
     const list = $('savedDataList');
     if (!requests.length) {
-      list.innerHTML = '<div class="empty">لا توجد طلبات إستمارات بانتظار الاعتماد.</div>';
+      list.innerHTML = '<div class="empty">لا توجد طلبات إستمارات بعد.</div>';
       return;
     }
+    const statusOf = r => r.status === 'approved' || r.status === 'denied' ? r.status : 'pending';
+    const statusLabel = {
+      pending: '⏳ بانتظار الاعتماد',
+      approved: '✅ معتمدة — محفوظة كإستمارة',
+      denied: '❌ مرفوضة'
+    };
+    const sorted = [...requests].sort((a, b) =>
+      ((statusOf(a) === 'pending' ? 0 : 1) - (statusOf(b) === 'pending' ? 0 : 1)) ||
+      String(b.dateKey || '').localeCompare(String(a.dateKey || '')));
     const ul = document.createElement('ul');
     ul.className = 'user-list';
-    requests.forEach(r => {
+    sorted.forEach(r => {
+      const status = statusOf(r);
       const when = r.createdAt ? formatDate(r.createdAt) : '';
       const dateLabel = r.year ? `${r.weekday || ''} ${r.day}/${r.month}/${r.year}`.trim() : (r.dateKey || r.id);
       const li = document.createElement('li');
@@ -464,35 +480,29 @@ const admin = (() => {
       li.innerHTML = `
         <div>
           <div class="user-name">${esc(dateLabel)}</div>
-          <div class="user-meta">${esc(r.userName || '')}${when ? ' • ' + esc(when) : ''}${r.cellsCount ? ' • ' + esc(r.cellsCount) + ' خلية' : ''}</div>
+          <div class="user-meta">${esc(r.userName || '')}${when ? ' • ' + esc(when) : ''}${r.cellsCount ? ' • ' + esc(r.cellsCount) + ' خلية' : ''} • ${esc(statusLabel[status])}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <button class="btn btn-sm" data-view="${esc(r.id)}">👁️ عرض</button>
-          <button class="btn btn-sm" data-approve="${esc(r.id)}">✅ اعتماد</button>
-          <button class="btn btn-sm btn-danger" data-del="${esc(r.id)}">🗑️ رفض</button>
+          ${status === 'pending' ? `<button class="btn btn-sm" data-approve="${esc(r.id)}">✅ اعتماد</button>
+          <button class="btn btn-sm btn-danger" data-deny="${esc(r.id)}">❌ رفض</button>` : ''}
         </div>`;
       li.querySelector('[data-view]').onclick = () => window.open('page9.html?request=' + encodeURIComponent(r.id), '_blank');
-      li.querySelector('[data-approve]').onclick = () => approveFormRequest(r);
-      li.querySelector('[data-del]').onclick = () => rejectFormRequest(r.id);
+      const approveBtn = li.querySelector('[data-approve]');
+      if (approveBtn) approveBtn.onclick = async () => {
+        const ok = await FormRequests.approve(r);
+        setDataStatus(ok ? '✅ تم اعتماد الإستمارة وحفظها' : '❌ فشل الاعتماد');
+        if (ok) showDailyFormRequests();
+      };
+      const denyBtn = li.querySelector('[data-deny]');
+      if (denyBtn) denyBtn.onclick = async () => {
+        const ok = await FormRequests.deny(r);
+        setDataStatus(ok ? '❌ تم رفض الإستمارة' : '❌ فشل الرفض');
+        if (ok) showDailyFormRequests();
+      };
       ul.appendChild(li);
     });
     list.replaceChildren(ul);
-  }
-
-  async function approveFormRequest(r) {
-    confirmDialog('اعتماد هذه الإستمارة وإضافتها للإستمارات المحفوظة؟', async () => {
-      const ok = await FormRequests.approve(r);
-      setDataStatus(ok ? '✅ تم اعتماد الإستمارة' : '❌ فشل الاعتماد');
-      showDailyFormRequests();
-    });
-  }
-
-  async function rejectFormRequest(id) {
-    confirmDialog('رفض وحذف هذا الطلب؟', async () => {
-      const ok = await FormRequests.remove(id);
-      setDataStatus(ok ? 'تم رفض الطلب وحذفه' : '❌ فشل الحذف');
-      showDailyFormRequests();
-    });
   }
 
   function renderDailyForms(forms) {

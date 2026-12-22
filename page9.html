@@ -511,7 +511,8 @@ initPage9Auth();
       editableCells.forEach(td => td.removeAttribute('contenteditable'));
       const btn = document.getElementById('submitBtn');
       if (btn) btn.style.display = 'none';
-      setStatus(`عرض إستمارة مُرسلة — ${req.day}/${req.month}/${req.year} — ${req.userName || ''} (بانتظار الاعتماد)`);
+      const st = req.status === 'approved' ? '✅ معتمدة — محفوظة كإستمارة' : req.status === 'denied' ? '❌ مرفوضة' : '⏳ بانتظار الاعتماد';
+      setStatus(`عرض إستمارة مُرسلة — ${req.day}/${req.month}/${req.year} — ${req.userName || ''} (${st})`);
     })();
   }
 })();

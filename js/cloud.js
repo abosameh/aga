@@ -407,6 +407,19 @@ const Cloud = (() => {
     }
   }
 
+  async function setDailyFormRequestStatus(id, status) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return false;
+    try {
+      await sdk.F.updateDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id), {
+        status, reviewedAt: sdk.F.serverTimestamp()
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function approveDailyFormRequest(req) {
     const sdk = await FirebaseInit.ready();
     if (!sdk || !req || !req.dateKey) return false;
@@ -417,8 +430,7 @@ const Cloud = (() => {
         userName: req.userName || '', cellsCount: req.cellsCount || 0,
         updatedAt: sdk.F.serverTimestamp()
       });
-      await deleteDailyFormRequest(req.id);
-      return true;
+      return await setDailyFormRequestStatus(req.id, 'approved');
     } catch (e) {
       return false;
     }
@@ -589,7 +601,7 @@ const Cloud = (() => {
     listReports, listReportsWithStatus, saveReport, deleteReport,
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
-    saveDailyFormRequest, listDailyFormRequests, getDailyFormRequest, deleteDailyFormRequest, approveDailyFormRequest,
+    saveDailyFormRequest, listDailyFormRequests, getDailyFormRequest, deleteDailyFormRequest, approveDailyFormRequest, setDailyFormRequestStatus,
     savePublicReport, getPublicReport,
     exportAll, importAll,
     needsBootstrap, completeBootstrap
