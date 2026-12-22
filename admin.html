@@ -149,6 +149,7 @@ body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #1e293b; di
 
   <div class="card" id="savedDataCard" style="display:none;">
     <h3 id="savedDataTitle">الجداول المحفوظة</h3>
+    <div id="reportDeptFilters" style="display:none;gap:8px;margin-bottom:12px;flex-wrap:wrap;"></div>
     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
       <input type="search" id="savedDataSearch" placeholder="🔍 بحث..." style="padding:8px 12px;border:1px solid #c4c7c5;border-radius:8px;font-family:inherit;flex:1;min-width:180px;">
       <button class="btn btn-secondary btn-sm" onclick="admin.closeSavedData()">إغلاق</button>
@@ -170,6 +171,7 @@ let auth = null, db = null, sdk = null;
 const admin = (() => {
   let users = [];
   let currentEditUid = null;
+  let reportSheetFilter = '';
 
   const $ = id => document.getElementById(id);
 
@@ -333,7 +335,14 @@ const admin = (() => {
     if (el) el.textContent = text;
   }
 
+  function hideDeptFilters() {
+    const wrap = $('reportDeptFilters');
+    if (wrap) wrap.style.display = 'none';
+    reportSheetFilter = '';
+  }
+
   async function showSavedGrids() {
+    hideDeptFilters();
     $('savedDataCard').style.display = 'block';
     $('savedDataTitle').textContent = 'الجداول المحفوظة';
     setDataStatus('جاري التحميل...');
@@ -347,6 +356,7 @@ const admin = (() => {
   }
 
   async function showSavedReports() {
+    reportSheetFilter = '';
     $('savedDataCard').style.display = 'block';
     $('savedDataTitle').textContent = 'الفاتورات المحفوظة';
     setDataStatus('جاري التحميل...');
@@ -360,6 +370,7 @@ const admin = (() => {
   }
 
   async function showDailyForms() {
+    hideDeptFilters();
     $('savedDataCard').style.display = 'block';
     $('savedDataTitle').textContent = 'الإستمارات المحفوظة';
     setDataStatus('جاري التحميل...');
@@ -469,8 +480,39 @@ const admin = (() => {
     return (pb[0] - pa[0]) || (pb[1] - pa[1]) || (pb[2] - pa[2]) || (ts(b) - ts(a));
   };
 
+  function deptLabel(sheet) {
+    return String(sheet.title || sheet.id).replace(/^جدول تفريغ وجبات\s*/, '').trim() || sheet.id;
+  }
+
+  function renderDeptFilters(reports) {
+    const wrap = $('reportDeptFilters');
+    if (!wrap) return;
+    const counts = {};
+    reports.forEach(r => { if (r.sheetId) counts[r.sheetId] = (counts[r.sheetId] || 0) + 1; });
+    wrap.replaceChildren();
+    const mk = (id, label, count) => {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm' + (reportSheetFilter === id ? '' : ' btn-secondary');
+      b.textContent = `${label} (${count})`;
+      b.onclick = () => { reportSheetFilter = id; renderDeptFilters(reports); applySavedDataVisibility(); };
+      wrap.appendChild(b);
+    };
+    mk('', 'الكل', reports.length);
+    SHEETS.forEach(s => mk(s.id, deptLabel(s), counts[s.id] || 0));
+    wrap.style.display = reports.length ? 'flex' : 'none';
+  }
+
+  function applySavedDataVisibility() {
+    const q = ($('savedDataSearch') && $('savedDataSearch').value || '').trim();
+    document.querySelectorAll('#savedDataList li').forEach(li => {
+      const sheetOk = !reportSheetFilter || li.dataset.sheetId === reportSheetFilter;
+      li.style.display = sheetOk && (!q || li.textContent.includes(q)) ? '' : 'none';
+    });
+  }
+
   function renderSavedReports(reports) {
     reports = [...reports].sort(byReportPeriod);
+    renderDeptFilters(reports);
     const list = $('savedDataList');
     if (!reports.length) {
       list.innerHTML = '<div class="empty">لا توجد فاتورات محفوظة بعد.</div>';
@@ -482,6 +524,7 @@ const admin = (() => {
       const when = r.createdAt ? formatDate(r.createdAt) : '';
       const li = document.createElement('li');
       li.style.cursor = 'default';
+      li.dataset.sheetId = r.sheetId || '';
       li.innerHTML = `
         <div>
           <div class="user-name">${esc(reportTitle(r))}</div>
@@ -776,6 +819,7 @@ const admin = (() => {
   }
 
   function closeSavedData() {
+    hideDeptFilters();
     $('savedDataCard').style.display = 'none';
     setDataStatus('');
   }
@@ -784,13 +828,7 @@ const admin = (() => {
   function initSavedDataSearch() {
     const input = $('savedDataSearch');
     if (!input) return;
-    input.addEventListener('input', () => {
-      const q = input.value.trim();
-      Array.from($('savedDataList').querySelectorAll('li')).forEach(li => {
-        const show = !q || li.textContent.includes(q);
-        li.style.display = show ? '' : 'none';
-      });
-    });
+    input.addEventListener('input', applySavedDataVisibility);
   }
 
   async function createUser() {
@@ -833,6 +871,7 @@ const admin = (() => {
   }
 
   async function showMessages() {
+    hideDeptFilters();
     $('savedDataCard').style.display = 'block';
     $('savedDataTitle').textContent = 'الرسائل الواردة';
     setDataStatus('جاري التحميل...');
