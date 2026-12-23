@@ -142,7 +142,7 @@
       const isExcl = excludedSet.has(exclKey(pi, ci));
       const sign = isExcl ? '<span class="ok-sign">✓</span><span class="disbursed-label">تم الصرف</span>' : '';
       if (!(t && (t.qty || t.val))) return `<td${isExcl ? ' class="public-excluded"' : ' class="empty"'}><span class="val">—</span>${sign}</td>`;
-      return `<td${isExcl ? ' class="public-excluded"' : ''}><span class="val">${arNum(fmt(Math.round(t.val * 100) / 100))}</span>${sign}</td>`;
+      return `<td${isExcl ? ' class="public-excluded"' : ''}>${isExcl ? '' : `<span class="val">${arNum(fmt(Math.round(t.val * 100) / 100))}</span>`}${sign}</td>`;
     };
 
     document.getElementById('reportHead').innerHTML = '<tr><th style="width:24%">الفترة</th>' +
