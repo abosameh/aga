@@ -33,6 +33,7 @@ const WorkApp = (() => {
   let invoiceBody = null;
   let invoiceFoot = null;
   let invoiceData = null;
+  let invoiceManual = {}; // row index -> { qty, price, total }
 
   /* generator-mode state */
   let genQty = [];
@@ -312,6 +313,10 @@ const WorkApp = (() => {
     head.innerHTML = `<h3>بيان فاتوره — ${esc(sheet.title)}</h3>
       <div class="report-controls">
         <span class="inv-period">الفترة: ${rangeText()}</span>
+        <select class="inv-period-sel">
+          <option value="">اختر فاتورة محفوظة</option>
+        </select>
+        <button type="button" class="btn" data-save-invoice>💾 حفظ الفاتورة</button>
         <button type="button" class="btn" data-print>🖨️ طباعة البيان</button>
       </div>`;
     section.appendChild(head);
@@ -337,37 +342,194 @@ const WorkApp = (() => {
     section.appendChild(body);
     head.querySelector('[data-print]').addEventListener('click', printInvoice);
 
+    const sel = head.querySelector('.inv-period-sel');
+    populateInvoicePeriodSel(sel);
+    sel.addEventListener('change', () => {
+      if (sel.value) loadInvoicePeriod(sel.value);
+    });
+    head.querySelector('[data-save-invoice]').addEventListener('click', () => saveInvoice());
+
     invoiceBody = table.querySelector('tbody');
     invoiceFoot = table.querySelector('tfoot');
+    invoiceBody.addEventListener('input', onInvoiceCellInput);
     document.getElementById('invoice').replaceChildren(section);
+  }
+
+  function updateInvoiceFooter() {
+    const tbody = invoiceBody;
+    if (!tbody) return;
+    const manual = invoiceManual || {};
+    let grandQty = 0, grandTotal = 0;
+    tbody.querySelectorAll('tr').forEach((tr, i) => {
+      const m = manual[i] || {};
+      const qty = m.qty || 0;
+      const price = m.price || 0;
+      const total = m.total !== undefined ? m.total : qty * price;
+      grandQty += qty; grandTotal += total;
+    });
+    const foot = invoiceFoot;
+    if (foot) {
+      foot.querySelector('.inv-qty').textContent = grandQty;
+      foot.querySelector('.inv-grand').textContent = grandTotal;
+    }
   }
 
   function updateInvoice() {
     if (!invoiceBody) return;
     const rows = reportRows();
+    const manual = invoiceManual || {};
     let grandQty = 0, grandTotal = 0;
     const out = [];
     invoiceBody.replaceChildren();
     rows.forEach((r, i) => {
-      let qty = 0;
-      r.pairs.forEach(p => {
-        const di = sheet.depts.findIndex(d => d.name === p.dept);
-        const mi = SHIFT[p.shift];
-        if (di >= 0 && mi !== undefined) {
-          const col = deptOffset[di] + mi;
-          if (col < totalCols) qty += counts[col] || 0;
-        }
-      });
-      const total = qty * r.price;
+      let qty, price, total;
+      if (manual[i]) {
+        qty = manual[i].qty; price = manual[i].price; total = manual[i].total;
+      } else {
+        qty = 0;
+        r.pairs.forEach(p => {
+          const di = sheet.depts.findIndex(d => d.name === p.dept);
+          const mi = SHIFT[p.shift];
+          if (di >= 0 && mi !== undefined) {
+            const col = deptOffset[di] + mi;
+            if (col < totalCols) qty += counts[col] || 0;
+          }
+        });
+        price = r.price;
+        total = qty * price;
+      }
       grandQty += qty; grandTotal += total;
       out.push({ label: r.label, qty, price: r.price, total });
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${i + 1}</td><td class="report-name">${esc(r.label)}</td><td>${qty}</td><td>${r.price}</td><td class="report-total">${total}</td>`;
+      tr.innerHTML = `<td>${i + 1}</td><td class="report-name">${esc(r.label)}</td>
+        <td contenteditable="true" data-inv-cell="qty" data-inv-row="${i}">${qty}</td>
+        <td contenteditable="true" data-inv-cell="price" data-inv-row="${i}">${price}</td>
+        <td contenteditable="true" data-inv-cell="total" data-inv-row="${i}" class="report-total">${total}</td>`;
       invoiceBody.appendChild(tr);
     });
     invoiceFoot.querySelector('.inv-qty').textContent = grandQty;
     invoiceFoot.querySelector('.inv-grand').textContent = grandTotal;
     invoiceData = { rows: out, grandTotal };
+  }
+
+  function onInvoiceCellInput(e) {
+    const cell = e.target.closest('[data-inv-cell]');
+    if (!cell) return;
+    const row = Number(cell.dataset.invRow);
+    const field = cell.dataset.invCell;
+    const tr = cell.closest('tr');
+    const qtyCell = tr.querySelector('[data-inv-cell="qty"]');
+    const priceCell = tr.querySelector('[data-inv-cell="price"]');
+    const totalCell = tr.querySelector('[data-inv-cell="total"]');
+    const qty = toNum(qtyCell ? qtyCell.textContent : '');
+    const price = toNum(priceCell ? priceCell.textContent : '');
+    let total = toNum(totalCell ? totalCell.textContent : '');
+    if (field === 'qty' || field === 'price') {
+      total = qty * price;
+      if (totalCell) totalCell.textContent = total;
+    }
+    invoiceManual[row] = { qty, price, total };
+    updateInvoiceFooter();
+  }
+
+  async function populateInvoicePeriodSel(sel) {
+    sel.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = 'اختر فاتورة محفوظة';
+    sel.appendChild(ph);
+    const byKey = new Map();
+    try {
+      const reports = await Cloud.listReports();
+      reports.filter(r => r.sheetId === SHEET_ID && r.periodKey).forEach(r => {
+        if (!byKey.has(r.periodKey)) byKey.set(r.periodKey, { source: 'cloud', data: r });
+      });
+    } catch (_) { /* ignore */ }
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      Object.entries(local[SHEET_ID] || {}).forEach(([key, rec]) => {
+        if (key && !byKey.has(key)) byKey.set(key, { source: 'local', data: rec });
+      });
+    } catch (_) { /* ignore */ }
+    Array.from(byKey.keys()).sort().reverse().forEach(key => {
+      const p = parsePeriodKey(key);
+      const b = byKey.get(key);
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = (p ? periodRangeLabel(p.year, p.month, p.period) : key) +
+        (b.source === 'cloud' ? ' ☁️' : ' 📄');
+      sel.appendChild(opt);
+    });
+  }
+
+  async function loadInvoicePeriod(periodKey) {
+    const p = parsePeriodKey(periodKey);
+    if (!p) return;
+    let rec = null;
+    try {
+      const reports = await Cloud.listReports();
+      rec = reports.find(r => r.sheetId === SHEET_ID && r.periodKey === periodKey);
+    } catch (_) { /* fall through to local */ }
+    if (!rec) {
+      try {
+        const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+        rec = (local[SHEET_ID] || {})[periodKey];
+      } catch (_) { rec = null; }
+    }
+    if (!rec || !Array.isArray(rec.rows)) {
+      setStatus('تعذر تحميل الفاتورة المحفوظة');
+      return;
+    }
+    invoiceManual = {};
+    rec.rows.forEach((r, i) => {
+      invoiceManual[i] = { qty: toNum(r.qty), price: toNum(r.price), total: toNum(r.total) };
+    });
+    workYear = p.year; workMonth = p.month; workPeriod = p.period;
+    updateInvoicePeriod();
+    updateInvoice();
+    setStatus('تم تحميل الفاتورة المحفوظة — ' + rangeText());
+  }
+
+  async function saveInvoice() {
+    const rows = reportRows();
+    const out = [];
+    let grandQty = 0, grandTotal = 0;
+    rows.forEach((r, i) => {
+      const m = invoiceManual[i] || {};
+      const qty = m.qty || 0;
+      const price = m.price || 0;
+      const total = m.total !== undefined ? m.total : qty * price;
+      grandQty += qty; grandTotal += total;
+      out.push({ label: r.label, qty, price, total });
+    });
+    const periodKey = `${SHEET_ID}_${workYear}_${workMonth}_P${workPeriod}`;
+    const payload = {
+      sheetId: SHEET_ID,
+      periodKey,
+      year: workYear,
+      month: workMonth,
+      period: workPeriod,
+      rows: out,
+      grandQty,
+      grandTotal,
+      savedAt: new Date().toISOString()
+    };
+    let ok = false;
+    try { ok = await Cloud.saveReport(payload); } catch (_) { ok = false; }
+    try {
+      const all = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      all[SHEET_ID] = all[SHEET_ID] || {};
+      all[SHEET_ID][periodKey] = { ...payload, id: periodKey };
+      localStorage.setItem('aga_v2_reports', JSON.stringify(all));
+      ok = true;
+    } catch (_) { /* ignore */ }
+    if (ok) {
+      setStatus('✅ تم حفظ الفاتورة — ' + rangeText());
+      const sel = document.querySelector('.inv-period-sel');
+      if (sel) populateInvoicePeriodSel(sel);
+    } else {
+      setStatus('❌ فشل حفظ الفاتورة');
+    }
   }
 
   function printInvoice() {
@@ -481,6 +643,11 @@ const WorkApp = (() => {
 
   function genStatus(msg) {
     const el = document.getElementById('genGridStatus');
+    if (el) el.textContent = msg;
+  }
+
+  function setStatus(msg) {
+    const el = document.getElementById('status');
     if (el) el.textContent = msg;
   }
 

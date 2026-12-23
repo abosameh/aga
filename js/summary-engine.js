@@ -33,6 +33,7 @@ const SummaryApp = (() => {
   const invoiceBodyOf = {};
   const invoiceFootOf = {};
   const invoiceData = {};
+  const invoiceManual = {}; // type -> { [rowIdx]: { qty, price, total } }
 
   let profile = null;
   let generatorSheet = null;
@@ -311,6 +312,10 @@ const SummaryApp = (() => {
     head.innerHTML = `<h3>بيان فاتوره — ${t.label}</h3>
       <div class="report-controls">
         <span class="inv-period" data-type="${t.key}">الفترة: ${rangeText(toolYear, toolMonth, toolPeriod)}</span>
+        <select class="inv-period-sel" data-type="${t.key}">
+          <option value="">اختر فاتورة محفوظة</option>
+        </select>
+        <button type="button" class="btn" data-save-invoice="${t.key}">💾 حفظ الفاتورة</button>
         <button type="button" class="btn" data-print="${t.key}">🖨️ طباعة البيان</button>
       </div>`;
     section.appendChild(head);
@@ -336,9 +341,163 @@ const SummaryApp = (() => {
     section.appendChild(body);
     head.querySelector('[data-print]').addEventListener('click', () => printInvoice(t));
 
+    const sel = head.querySelector('.inv-period-sel');
+    populateInvoicePeriodSel(sel, t.key);
+    sel.addEventListener('change', () => {
+      if (sel.value) loadInvoicePeriod(t.key, sel.value);
+    });
+    head.querySelector('[data-save-invoice]').addEventListener('click', () => saveInvoice(t.key));
+
     invoiceBodyOf[t.key] = table.querySelector('tbody');
     invoiceFootOf[t.key] = table.querySelector('tfoot');
+    invoiceBodyOf[t.key].addEventListener('input', onInvoiceCellInput);
     return section;
+  }
+
+  async function populateInvoicePeriodSel(sel, type) {
+    sel.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = 'اختر فاتورة محفوظة';
+    sel.appendChild(ph);
+    const byKey = new Map(); // periodKey -> {source, data}
+    try {
+      const reports = await Cloud.listReports();
+      reports.filter(r => r.sheetId === type && r.periodKey).forEach(r => {
+        if (!byKey.has(r.periodKey)) byKey.set(r.periodKey, { source: 'cloud', data: r });
+      });
+    } catch (_) { /* ignore */ }
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      Object.entries(local[type] || {}).forEach(([key, rec]) => {
+        if (key && !byKey.has(key)) byKey.set(key, { source: 'local', data: rec });
+      });
+    } catch (_) { /* ignore */ }
+    const keys = Array.from(byKey.keys()).sort().reverse();
+    keys.forEach(key => {
+      const p = parsePeriodKey(key);
+      const b = byKey.get(key);
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = (p ? periodRangeLabel(p.year, p.month, p.period) : key) +
+        (b.source === 'cloud' ? ' ☁️' : ' 📄');
+      sel.appendChild(opt);
+    });
+  }
+
+  async function loadInvoicePeriod(type, periodKey) {
+    const p = parsePeriodKey(periodKey);
+    if (!p) return;
+    let rec = null;
+    try {
+      const reports = await Cloud.listReports();
+      rec = reports.find(r => r.sheetId === type && r.periodKey === periodKey);
+    } catch (_) { /* fall through to local */ }
+    if (!rec) {
+      try {
+        const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+        rec = (local[type] || {})[periodKey];
+      } catch (_) { rec = null; }
+    }
+    if (!rec || !Array.isArray(rec.rows)) {
+      setStatus('تعذر تحميل الفاتورة المحفوظة');
+      return;
+    }
+    invoiceManual[type] = {};
+    rec.rows.forEach((r, i) => {
+      invoiceManual[type][i] = {
+        qty: toNum(r.qty),
+        price: toNum(r.price),
+        total: toNum(r.total)
+      };
+    });
+    toolYear = p.year; toolMonth = p.month; toolPeriod = p.period;
+    updateInvoicePeriods();
+    refreshTool(type);
+    setStatus('تم تحميل الفاتورة المحفوظة — ' + rangeText(p.year, p.month, p.period));
+  }
+
+  async function saveInvoice(type) {
+    const rows = reportRows(type);
+    const out = [];
+    let grandQty = 0, grandTotal = 0;
+    rows.forEach((r, i) => {
+      const m = (invoiceManual[type] && invoiceManual[type][i]) || {};
+      const qty = m.qty || 0;
+      const price = m.price || 0;
+      const total = m.total !== undefined ? m.total : qty * price;
+      grandQty += qty; grandTotal += total;
+      out.push({ label: r.label, qty, price, total });
+    });
+    const periodKey = `${type}_${toolYear}_${toolMonth}_P${toolPeriod}`;
+    const payload = {
+      sheetId: type,
+      periodKey,
+      year: toolYear,
+      month: toolMonth,
+      period: toolPeriod,
+      rows: out,
+      grandQty,
+      grandTotal,
+      savedAt: new Date().toISOString()
+    };
+    let ok = false;
+    try { ok = await Cloud.saveReport(payload); } catch (_) { ok = false; }
+    try {
+      const all = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      all[type] = all[type] || {};
+      all[type][periodKey] = { ...payload, id: periodKey };
+      localStorage.setItem('aga_v2_reports', JSON.stringify(all));
+      ok = true;
+    } catch (_) { /* ignore */ }
+    if (ok) {
+      setStatus('✅ تم حفظ الفاتورة — ' + rangeText(toolYear, toolMonth, toolPeriod));
+      const sel = document.querySelector('.inv-period-sel[data-type="' + type + '"]');
+      if (sel) populateInvoicePeriodSel(sel, type);
+    } else {
+      setStatus('❌ فشل حفظ الفاتورة');
+    }
+  }
+
+  function onInvoiceCellInput(e) {
+    const cell = e.target.closest('[data-inv-cell]');
+    if (!cell) return;
+    const type = cell.dataset.invType;
+    const row = Number(cell.dataset.invRow);
+    const field = cell.dataset.invCell;
+    const tr = cell.closest('tr');
+    const qtyCell = tr.querySelector('[data-inv-cell="qty"]');
+    const priceCell = tr.querySelector('[data-inv-cell="price"]');
+    const totalCell = tr.querySelector('[data-inv-cell="total"]');
+    const qty = toNum(qtyCell ? qtyCell.textContent : '');
+    const price = toNum(priceCell ? priceCell.textContent : '');
+    let total = toNum(totalCell ? totalCell.textContent : '');
+    if (field === 'qty' || field === 'price') {
+      total = qty * price;
+      if (totalCell) totalCell.textContent = total;
+    }
+    if (!invoiceManual[type]) invoiceManual[type] = {};
+    invoiceManual[type][row] = { qty, price, total };
+    updateInvoiceFooter(type);
+  }
+
+  function updateInvoiceFooter(type) {
+    const tbody = invoiceBodyOf[type];
+    if (!tbody) return;
+    const manual = invoiceManual[type] || {};
+    let grandQty = 0, grandTotal = 0;
+    tbody.querySelectorAll('tr').forEach((tr, i) => {
+      const m = manual[i] || {};
+      const qty = m.qty || 0;
+      const price = m.price || 0;
+      const total = m.total !== undefined ? m.total : qty * price;
+      grandQty += qty; grandTotal += total;
+    });
+    const foot = invoiceFootOf[type];
+    if (foot) {
+      foot.querySelector('.inv-qty').textContent = grandQty;
+      foot.querySelector('.inv-grand').textContent = grandTotal;
+    }
   }
 
   function updateInvoice(type) {
@@ -346,21 +505,31 @@ const SummaryApp = (() => {
     if (!tbody) return;
     const rows = reportRows(type);
     const cats = catsOf[type];
+    const manual = invoiceManual[type] || {};
     let grandQty = 0, grandTotal = 0;
     const out = [];
     tbody.replaceChildren();
     rows.forEach((r, i) => {
-      let qty = 0;
-      r.pairs.forEach(p => {
-        const ci = cats.indexOf(p.dept);
-        const mi = SHIFT[p.shift];
-        if (ci >= 0 && mi !== undefined) qty += countsOf[type][mi][ci];
-      });
-      const total = qty * r.price;
+      let qty, price, total;
+      if (manual[i]) {
+        qty = manual[i].qty; price = manual[i].price; total = manual[i].total;
+      } else {
+        qty = 0;
+        r.pairs.forEach(p => {
+          const ci = cats.indexOf(p.dept);
+          const mi = SHIFT[p.shift];
+          if (ci >= 0 && mi !== undefined) qty += countsOf[type][mi][ci];
+        });
+        price = r.price;
+        total = qty * price;
+      }
       grandQty += qty; grandTotal += total;
-      out.push({ label: r.label, qty, price: r.price, total });
+      out.push({ label: r.label, qty, price, total });
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${i + 1}</td><td class="report-name">${esc(r.label)}</td><td>${qty}</td><td>${r.price}</td><td class="report-total">${total}</td>`;
+      tr.innerHTML = `<td>${i + 1}</td><td class="report-name">${esc(r.label)}</td>
+        <td contenteditable="true" data-inv-cell="qty" data-inv-type="${type}" data-inv-row="${i}">${qty}</td>
+        <td contenteditable="true" data-inv-cell="price" data-inv-type="${type}" data-inv-row="${i}">${price}</td>
+        <td contenteditable="true" data-inv-cell="total" data-inv-type="${type}" data-inv-row="${i}" class="report-total">${total}</td>`;
       tbody.appendChild(tr);
     });
     const foot = invoiceFootOf[type];

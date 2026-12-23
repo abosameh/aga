@@ -181,15 +181,21 @@ AppBootstrap.init(async () => {
       </div>`).join('') + `
       <div class="service-card">
         <div class="service-icon">🧾</div>
-        <h3>بيان فاتوره</h3>
+        <h3>فواتير المرضي</h3>
         <p>إدخال أعداد الوجبات (المجاني/التأمين/النفقة) وإنشاء الفاتوره آلياً.</p>
         <a href="page6.html" class="btn btn-outline">فتح</a>
       </div>
       <div class="service-card">
         <div class="service-icon">🧾</div>
-        <h3>فاتوره العاملين</h3>
+        <h3>فواتير العاملين</h3>
         <p>إدخال أعداد وجبات العاملين وإنشاء الفاتوره آلياً.</p>
         <a href="page7.html" class="btn btn-outline">فتح</a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🧾</div>
+        <h3>فواتير الكلى والوحدات</h3>
+        <p>إدخال أعداد وجبات الكلى (نفقة/تأمين) وإنشاء الفاتوره آلياً مع تحميل وحفظ الفواتير المحفوظة.</p>
+        <a href="page10.html" class="btn btn-outline">فتح</a>
       </div>`;
   }
 
@@ -198,7 +204,7 @@ AppBootstrap.init(async () => {
     const file = card.querySelector('a.btn')?.getAttribute('href');
     if (!file || !file.startsWith('page')) return;
     const sheetId = file.replace('.html', '');
-    const permId = sheetId === 'page6' || sheetId === 'page8' ? 'page3' : (sheetId === 'page7' ? 'page1' : sheetId);
+    const permId = sheetId === 'page6' || sheetId === 'page8' ? 'page3' : (sheetId === 'page7' ? 'page1' : (sheetId === 'page10' ? 'page2' : sheetId));
     const allowed = profile
       ? Auth.can(profile, permId, 'read')
       : true; /* local mode: everyone */
