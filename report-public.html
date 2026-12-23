@@ -28,6 +28,8 @@
   .report-table td.empty { color:#854d0e; background:#fef9c3 !important; }
   .report-table .disbursed-label { font-size:11px; font-weight:700; color:#166534; margin-inline-start:4px; }
   .report-legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12px; margin-top:8px; }
+  .public-legend { display:flex; gap:24px; flex-wrap:wrap; font-size:15px; font-weight:800; color:#000; }
+  .public-legend .legend-swatch { width:16px; height:16px; }
   .legend-swatch { display:inline-block; width:14px; height:14px; border:1.5px solid #445; vertical-align:middle; }
   .legend-swatch.yellow { background:#fef9c3; }
   .legend-swatch.green { background:#dcfce7; }
@@ -67,8 +69,12 @@
   <div class="report-wrap">
     <h1>التقرير المجمع — إجماليات بيان الفاتورة حسب الفترة</h1>
     <div class="report-sub" id="reportSub">جاري التحميل...</div>
-    <div class="no-print" style="text-align:center;margin-bottom:12px;">
+    <div class="no-print" style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;">
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
+      <div class="report-legend public-legend">
+        <span><span class="legend-swatch yellow"></span> لم يتم استلام هذه الفواتير</span>
+        <span><span class="legend-swatch green"></span> ✓ تم الصرف</span>
+      </div>
     </div>
 
     <div style="overflow-x:auto;">
@@ -77,10 +83,6 @@
         <tbody id="reportBody"></tbody>
         <tfoot id="reportFoot"></tfoot>
       </table>
-    </div>
-    <div class="report-legend">
-      <span><span class="legend-swatch yellow"></span> لم يتم استلام هذه الفواتير</span>
-      <span><span class="legend-swatch green"></span> ✓ تم الصرف</span>
     </div>
   </div>
 
