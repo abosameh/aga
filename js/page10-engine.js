@@ -115,6 +115,7 @@ const Page10App = (() => {
       buildToolbar();
       buildGrid();
       INV_TYPES.forEach(t => buildInvoiceSection(t));
+      await loadGridForPeriod();
       refresh();
     } catch (e) {
       showError('خطأ في تحميل الصفحة: ' + String(e.message || e));
@@ -134,8 +135,8 @@ const Page10App = (() => {
     const ySel = document.createElement('select');
     ySel.setAttribute('aria-label', 'السنة');
     populateSelect(ySel, Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - 5 + i), workYear);
-    mSel.addEventListener('change', () => { workMonth = Number(mSel.value); refresh(); });
-    ySel.addEventListener('change', () => { workYear = Number(ySel.value); refresh(); });
+    mSel.addEventListener('change', () => { workMonth = Number(mSel.value); applyPeriod(); });
+    ySel.addEventListener('change', () => { workYear = Number(ySel.value); applyPeriod(); });
     tb.appendChild(mSel);
     tb.appendChild(document.createTextNode('/'));
     tb.appendChild(ySel);
@@ -152,7 +153,7 @@ const Page10App = (() => {
         Array.from(tb.querySelectorAll('[data-period]')).forEach(x => {
           x.className = 'btn' + (Number(x.dataset.period) === workPeriod ? ' primary' : '');
         });
-        refresh();
+        applyPeriod();
       });
       tb.appendChild(b);
     });
@@ -225,6 +226,42 @@ const Page10App = (() => {
     if (cleaned !== td.textContent) td.textContent = cleaned;
     counts[Number(td.dataset.col)] = toNum(td.textContent);
     refresh();
+  }
+
+  async function applyPeriod() {
+    await loadGridForPeriod();
+    refresh();
+  }
+
+  async function loadGridForPeriod() {
+    const key = buildPeriodKey(SHEET_ID, workYear, workMonth, workPeriod);
+    let cells = null;
+    try {
+      const g = await Cloud.getGrid(SHEET_ID, key);
+      if (g) cells = g.cells;
+    } catch (_) { /* fall through to local */ }
+    if (!cells) {
+      try {
+        const r = Storage.getRecord(SHEET_ID, key);
+        if (r) cells = r.cells || r;
+      } catch (_) { cells = null; }
+    }
+    const sums = new Array(totalCols).fill(0);
+    if (cells) {
+      const data = CellCodec.upgrade(cells, sheet);
+      const dataRows = Math.max(0, sheet.rows - 3);
+      sheet.depts.forEach((d, di) => {
+        if (d.finalSum) return;
+        for (let s = 0; s < d.span; s++) {
+          let sum = 0;
+          for (let r = 1; r <= dataRows; r++) sum += toNum(CellCodec.get(data, deptOffset[di] + s + 1, r));
+          sums[deptOffset[di] + s] = sum;
+        }
+      });
+    }
+    counts = sums;
+    INV_TYPES.forEach(t => { invoiceManual[t.key] = {}; loadedId[t.key] = null; });
+    return !!cells;
   }
 
   function refresh() {
