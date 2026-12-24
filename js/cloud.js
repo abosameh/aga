@@ -335,6 +335,54 @@ const Cloud = (() => {
     }
   }
 
+  async function saveDeepReport(data) {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return { ok: false, error: 'SDK غير متاح' };
+    const payload = { ...data, updatedAt: new Date().toISOString() };
+    const user = sdk.auth && sdk.auth.currentUser;
+    if (user && typeof user.getIdToken === 'function') {
+      try {
+        const idToken = await withTimeout(user.getIdToken(), 10000);
+        const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/system/deepReport`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 20000);
+        const resp = await fetch(url, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: encodeFsValue(payload).mapValue.fields }),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (resp.ok) return { ok: true };
+        const bodyText = await resp.text().catch(() => '');
+        return { ok: false, error: `HTTP ${resp.status} ${bodyText.slice(0, 250)}` };
+      } catch (e) {
+        return { ok: false, error: String(e && e.message || e).slice(0, 250) };
+      }
+    }
+    try {
+      await withTimeout(sdk.F.setDoc(sdk.F.doc(sdk.db, 'system', 'deepReport'), {
+        ...data,
+        updatedAt: sdk.F.serverTimestamp()
+      }), 20000);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: String(e && e.message || e).slice(0, 250) };
+    }
+  }
+
+  async function getDeepReport() {
+    const sdk = await FirebaseInit.ready();
+    if (!sdk) return null;
+    try {
+      const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
+      const snap = await withTimeout(fetchDoc(sdk.F.doc(sdk.db, 'system', 'deepReport')), 10000);
+      return snap.exists() ? snap.data() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function saveDailyForm(id, data) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return false;
@@ -602,7 +650,7 @@ const Cloud = (() => {
     saveMessage, listMessages, deleteMessage,
     listDailyForms, getDailyForm, saveDailyForm, deleteDailyForm,
     saveDailyFormRequest, listDailyFormRequests, getDailyFormRequest, deleteDailyFormRequest, approveDailyFormRequest, setDailyFormRequestStatus,
-    savePublicReport, getPublicReport,
+    savePublicReport, getPublicReport, saveDeepReport, getDeepReport,
     exportAll, importAll,
     needsBootstrap, completeBootstrap
   };

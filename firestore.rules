@@ -104,6 +104,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    /* ---------- deep report snapshot (published by admin from deep.html) ---------- */
+
+    match /system/deepReport {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     /* ---------- users ---------- */
 
     match /users/{userId} {

@@ -129,6 +129,7 @@
       <button type="button" class="btn" id="refreshBtn">🔄 تحديث</button>
       <button type="button" class="btn" id="csvBtn">⬇️ تصدير CSV</button>
       <button type="button" class="btn primary" id="printBtn">🖨️ طباعة التقرير</button>
+      <button type="button" class="btn cloud" id="publishBtn" style="display:none;">🌐 نشر التقرير العام</button>
       <span class="status" id="loadStatus" role="status" aria-live="polite"></span>
     </div>
 
@@ -261,6 +262,9 @@
   let cells = {}; // periodKey -> { colKey -> { qty, val, ts, filled, rowsByLabel } }
   let chartMetric = 'qty';
   let usedInvoices = 0;
+  let isLive = false;
+  let publishedStart = null;
+  let snapshotGeneratedAt = null;
 
   const $ = id => document.getElementById(id);
   const setStatus = msg => { const el = $('loadStatus'); if (el) el.textContent = msg; };
@@ -681,6 +685,61 @@
     buildCells();
   }
 
+  async function fetchPublicSnapshot() {
+    setStatus('جاري التحميل...');
+    const data = await Cloud.getDeepReport().catch(() => null);
+    cells = {};
+    usedInvoices = 0;
+    publishedStart = null;
+    snapshotGeneratedAt = null;
+    if (!data) { setStatus('لم يتم نشر تقرير عام بعد'); return false; }
+    const cols = Array.isArray(data.columns) && data.columns.length
+      ? COLUMNS.filter(c => data.columns.includes(c.key))
+      : COLUMNS;
+    readable = cols.length ? cols : COLUMNS;
+    if (data.cells && typeof data.cells === 'object') {
+      Object.entries(data.cells).forEach(([pk, colsMap]) => {
+        cells[pk] = {};
+        readable.forEach(c => {
+          const v = colsMap && colsMap[c.key];
+          cells[pk][c.key] = v ? {
+            qty: toNum(v.qty), val: toNum(v.val), ts: toNum(v.ts),
+            filled: !!v.filled, rowsByLabel: v.rowsByLabel || {}
+          } : emptyCell();
+        });
+      });
+    }
+    usedInvoices = toNum(data.usedInvoices);
+    snapshotGeneratedAt = data.generatedAt || null;
+    if (data.startYear && data.startMonth) publishedStart = { y: Number(data.startYear), m: Number(data.startMonth) };
+    return true;
+  }
+
+  async function refreshData() {
+    if (isLive) await fetchReports();
+    else await fetchPublicSnapshot();
+  }
+
+  async function publishDeep() {
+    const btn = $('publishBtn');
+    if (btn) btn.disabled = true;
+    setStatus('جاري نشر التقرير العام...');
+    const first = earliestPeriod() || { y: Number($('repYear').value), m: Number($('repMonth').value) };
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      columns: readable.map(c => c.key),
+      startYear: first.y,
+      startMonth: first.m,
+      usedInvoices,
+      cells
+    };
+    const res = await Cloud.saveDeepReport(payload);
+    if (btn) btn.disabled = false;
+    setStatus(res && res.ok
+      ? '✅ تم نشر التقرير العام — deep.html متاحة الآن للجميع بدون تسجيل دخول'
+      : `❌ فشل النشر: ${(res && res.error) || 'تحقق من الاتصال والصلاحيات'}`);
+  }
+
   function earliestPeriod() {
     let best = null;
     rawReports.forEach(rep => {
@@ -688,38 +747,28 @@
       if (!pp) return;
       if (!best || pp.y < best.y || (pp.y === best.y && (pp.m < best.m || (pp.m === best.m && pp.p < best.p)))) best = pp;
     });
+    if (!best) {
+      Object.keys(cells).forEach(pk => {
+        const parts = pk.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return;
+        const pp = { y: parts[0], m: parts[1], p: parts[2] };
+        if (!best || pp.y < best.y || (pp.y === best.y && (pp.m < best.m || (pp.m === best.m && pp.p < best.p)))) best = pp;
+      });
+    }
     return best;
   }
 
-  function forbiddenHtml() {
-    return `
-      <div style="text-align:center;padding:80px 20px;font-family:'Cairo',sans-serif;direction:rtl">
-        <h2 style="color:#c62828">غير مسموح لك بعرض هذه الصفحة</h2>
-        <p style="color:#64748b;margin:12px 0 24px">يرجى التواصل مع المسؤول لمنحك صلاحية الوصول.</p>
-        <a href="index.html" style="padding:10px 22px;background:#1565c0;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">العودة للرئيسية</a>
-      </div>`;
-  }
-
   async function init() {
-    if (await Auth.guardBootstrap()) return;
     const sdk = await FirebaseInit.ready();
-    const fbUser = sdk ? await FirebaseInit.currentUser() : null;
     profile = await Auth.currentProfile();
-
-    if (sdk && !fbUser) {
-      window.location.href = 'auth.html?return=' + encodeURIComponent(window.location.pathname);
-      return;
-    }
-    if (!profile || profile.role !== 'admin' || !Auth.can(profile, 'page3', 'read')) {
-      document.body.innerHTML = forbiddenHtml();
-      return;
-    }
+    isLive = !!(profile && profile.role === 'admin' && Auth.can(profile, 'page3', 'read'));
+    if (isLive && await Auth.guardBootstrap()) return;
 
     const userChipEl = $('userChip');
-    if (userChipEl) userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+    if (userChipEl) userChipEl.textContent = profile ? (profile.name || (profile.isGuest ? 'وضع محلي' : '')) : '';
     const adminLink = $('adminLink');
-    if (adminLink) adminLink.style.display = profile.role === 'admin' ? '' : 'none';
-    const isOnline = FirebaseInit.isConfigured() && !profile.isGuest;
+    if (adminLink) adminLink.style.display = (profile && profile.role === 'admin') ? '' : 'none';
+    const isOnline = !!(profile && FirebaseInit.isConfigured() && !profile.isGuest);
     const logoutBtn = $('logoutBtn');
     if (logoutBtn) {
       logoutBtn.style.display = isOnline ? '' : 'none';
@@ -732,7 +781,7 @@
     if (pwdBtn) {
       pwdBtn.style.display = isOnline ? '' : 'none';
       pwdBtn.addEventListener('click', async () => {
-        if (!FirebaseInit.isConfigured() || profile.isGuest) return;
+        if (!profile || !FirebaseInit.isConfigured() || profile.isGuest) return;
         const cur = prompt('كلمة المرور الحالية:');
         if (!cur) return;
         const nw = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):');
@@ -742,13 +791,13 @@
       });
     }
 
-    readable = COLUMNS.filter(c => Auth.can(profile, c.sheetId, 'read'));
+    readable = isLive ? COLUMNS.filter(c => Auth.can(profile, c.sheetId, 'read')) : COLUMNS;
     $('currentYear').textContent = new Date().getFullYear();
 
-    await fetchReports();
+    await refreshData();
 
     const today = new Date();
-    const first = earliestPeriod() || { y: today.getFullYear(), m: today.getMonth() + 1 };
+    const first = publishedStart || earliestPeriod() || { y: today.getFullYear(), m: today.getMonth() + 1 };
     const yearFrom = Math.min(first.y, today.getFullYear() - 5);
     const yearTo = today.getFullYear() + 2;
     populateSelect($('repMonth'), Array.from({ length: 12 }, (_, i) => i + 1), first.m);
@@ -756,17 +805,29 @@
 
     $('repMonth').addEventListener('change', renderAll);
     $('repYear').addEventListener('change', renderAll);
-    $('refreshBtn').addEventListener('click', async () => { await fetchReports(); renderAll(); setStatus('تم التحميل — ' + arNum(usedInvoices) + ' فاتورة مستخدمة'); });
-    document.addEventListener('visibilitychange', async () => { if (!document.hidden) { await fetchReports(); renderAll(); } });
+    $('refreshBtn').addEventListener('click', async () => { await refreshData(); renderAll(); setStatus('تم التحميل — ' + arNum(usedInvoices) + ' فاتورة مستخدمة'); });
+    document.addEventListener('visibilitychange', async () => { if (!document.hidden) { await refreshData(); renderAll(); } });
     $('printBtn').addEventListener('click', () => window.print());
+    const publishBtn = $('publishBtn');
+    if (publishBtn) {
+      publishBtn.style.display = isLive ? '' : 'none';
+      publishBtn.addEventListener('click', publishDeep);
+    }
     $('csvBtn').addEventListener('click', exportCsv);
     $('drillDept').addEventListener('change', renderDrill);
     $('chartQtyBtn').addEventListener('click', () => { chartMetric = 'qty'; renderChart(); });
     $('chartValBtn').addEventListener('click', () => { chartMetric = 'val'; renderChart(); });
 
     renderAll();
-    const skipped = COLUMNS.filter(c => !readable.includes(c)).map(c => c.label);
-    setStatus('تم التحميل — ' + arNum(usedInvoices) + ' فاتورة مستخدمة' + (skipped.length ? ` — غير متاح لصلاحياتك: ${skipped.join('، ')}` : ''));
+    if (isLive) {
+      const skipped = COLUMNS.filter(c => !readable.includes(c)).map(c => c.label);
+      setStatus('تم التحميل — ' + arNum(usedInvoices) + ' فاتورة مستخدمة' + (skipped.length ? ` — غير متاح لصلاحياتك: ${skipped.join('، ')}` : ''));
+    } else if (snapshotGeneratedAt) {
+      const when = new Date(snapshotGeneratedAt);
+      setStatus('نسخة عامة منشورة' + (!Number.isNaN(when.getTime()) ? ' — آخر تحديث: ' + when.toLocaleString('ar-EG') : ''));
+    } else {
+      setStatus('لم يتم نشر تقرير عام بعد — يظهر هنا بعد نشر المسؤول للتقرير من الوضع المباشر');
+    }
   }
 
   AppBootstrap.init(init);
