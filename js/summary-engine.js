@@ -34,6 +34,8 @@ const SummaryApp = (() => {
   const invoiceFootOf = {};
   const invoiceData = {};
   const invoiceManual = {}; // type -> { [rowIdx]: { qty, price, total } }
+  const savedByValue = {}; // dropdown value -> saved invoice record
+  const loadedId = {}; // type -> cloud doc id of loaded invoice (update-on-save)
 
   let profile = null;
   let generatorSheet = null;
@@ -354,95 +356,141 @@ const SummaryApp = (() => {
     return section;
   }
 
+  function periodOfRecord(rec, fallbackKey) {
+    const p = parsePeriodKey(rec.periodKey || fallbackKey || rec.id || '');
+    if (p) return p;
+    if (rec.year && rec.month && rec.period) return { sheetId: rec.sheetId, year: Number(rec.year), month: Number(rec.month), period: Number(rec.period) };
+    return null;
+  }
+
   async function populateInvoicePeriodSel(sel, type) {
     sel.replaceChildren();
     const ph = document.createElement('option');
     ph.value = '';
     ph.textContent = 'اختر فاتورة محفوظة';
     sel.appendChild(ph);
-    const byKey = new Map(); // periodKey -> {source, data}
+    const entries = [];
+    const seenPeriod = new Set(); // normalized y-m-p; newest record per period wins
     try {
-      const reports = await Cloud.listReports();
-      reports.filter(r => r.sheetId === type && r.periodKey).forEach(r => {
-        if (!byKey.has(r.periodKey)) byKey.set(r.periodKey, { source: 'cloud', data: r });
+      const reports = await Cloud.listReports(500);
+      reports.filter(r => r.sheetId === type).forEach(r => {
+        const p = periodOfRecord(r);
+        const pk = p ? `${p.year}-${p.month}-${p.period}` : (r.periodKey || r.id || '');
+        if (pk && seenPeriod.has(pk)) return;
+        if (pk) seenPeriod.add(pk);
+        const value = r.id || r.periodKey;
+        if (!value || savedByValue[value]) return;
+        savedByValue[value] = { ...r, _source: 'cloud' };
+        entries.push({ value, p, source: 'cloud', data: r });
       });
     } catch (_) { /* ignore */ }
     try {
       const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
       Object.entries(local[type] || {}).forEach(([key, rec]) => {
-        if (key && !byKey.has(key)) byKey.set(key, { source: 'local', data: rec });
+        if (!key) return;
+        const p = periodOfRecord(rec, key);
+        const pk = p ? `${p.year}-${p.month}-${p.period}` : key;
+        if (seenPeriod.has(pk)) return;
+        seenPeriod.add(pk);
+        const value = 'local:' + key;
+        savedByValue[value] = { ...rec, _source: 'local', id: key };
+        entries.push({ value, p, source: 'local', data: rec });
       });
     } catch (_) { /* ignore */ }
-    const keys = Array.from(byKey.keys()).sort().reverse();
-    keys.forEach(key => {
-      const p = parsePeriodKey(key);
-      const b = byKey.get(key);
+    entries.sort((a, b) => {
+      const pa = a.p || { year: 0, month: 0, period: 0 };
+      const pb = b.p || { year: 0, month: 0, period: 0 };
+      return (pb.year - pa.year) || (pb.month - pa.month) || (pb.period - pa.period);
+    });
+    entries.forEach(e => {
       const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = (p ? periodRangeLabel(p.year, p.month, p.period) : key) +
-        (b.source === 'cloud' ? ' ☁️' : ' 📄');
+      opt.value = e.value;
+      opt.textContent = (e.data.periodLabel || (e.p ? periodRangeLabel(e.p.year, e.p.month, e.p.period) : e.value)) +
+        (e.source === 'cloud' ? ' ☁️' : ' 📄');
       sel.appendChild(opt);
     });
   }
 
-  async function loadInvoicePeriod(type, periodKey) {
-    const p = parsePeriodKey(periodKey);
-    if (!p) return;
-    let rec = null;
-    try {
-      const reports = await Cloud.listReports();
-      rec = reports.find(r => r.sheetId === type && r.periodKey === periodKey);
-    } catch (_) { /* fall through to local */ }
+  async function loadInvoicePeriod(type, value) {
+    let rec = savedByValue[value] || null;
+    if (!rec) {
+      try {
+        const reports = await Cloud.listReports(500);
+        rec = reports.find(r => r.id === value) ||
+          reports.find(r => r.sheetId === type && r.periodKey === value);
+      } catch (_) { /* fall through to local */ }
+    }
     if (!rec) {
       try {
         const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
-        rec = (local[type] || {})[periodKey];
+        const key = String(value).startsWith('local:') ? String(value).slice(6) : value;
+        rec = (local[type] || {})[key];
       } catch (_) { rec = null; }
     }
     if (!rec || !Array.isArray(rec.rows)) {
       setStatus('تعذر تحميل الفاتورة المحفوظة');
       return;
     }
+    const p = periodOfRecord(rec, value);
+    const rows = reportRows(type);
+    const byLabel = {};
+    rec.rows.forEach(r => { byLabel[String(r.label || '').trim()] = r; });
+    const foundAny = rows.some(r => byLabel[String(r.label || '').trim()]);
     invoiceManual[type] = {};
-    rec.rows.forEach((r, i) => {
-      invoiceManual[type][i] = {
-        qty: toNum(r.qty),
-        price: toNum(r.price),
-        total: toNum(r.total)
-      };
+    rows.forEach((r, i) => {
+      const src = byLabel[String(r.label || '').trim()] || (foundAny ? null : rec.rows[i]);
+      if (src) {
+        invoiceManual[type][i] = {
+          qty: toNum(src.qty),
+          price: toNum(src.price),
+          total: toNum(src.total)
+        };
+      }
     });
-    toolYear = p.year; toolMonth = p.month; toolPeriod = p.period;
+    loadedId[type] = (rec._source === 'local' || String(value).startsWith('local:')) ? null : (rec.id || null);
+    if (p) { toolYear = p.year; toolMonth = p.month; toolPeriod = p.period; }
     updateInvoicePeriods();
     refreshTool(type);
-    setStatus('تم تحميل الفاتورة المحفوظة — ' + rangeText(p.year, p.month, p.period));
+    setStatus('تم تحميل الفاتورة المحفوظة — ' + rangeText(toolYear, toolMonth, toolPeriod));
+  }
+
+  async function updateCloudReport(id, payload) {
+    if (!id) return false;
+    try {
+      const sdk = await FirebaseInit.ready();
+      if (!sdk || !sdk.F || typeof sdk.F.setDoc !== 'function') return false;
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'reports', id), {
+        ...payload,
+        updatedAt: sdk.F.serverTimestamp()
+      }, { merge: true });
+      return true;
+    } catch (_) { return false; }
   }
 
   async function saveInvoice(type) {
-    const rows = reportRows(type);
-    const out = [];
-    let grandQty = 0, grandTotal = 0;
-    rows.forEach((r, i) => {
-      const m = (invoiceManual[type] && invoiceManual[type][i]) || {};
-      const qty = m.qty || 0;
-      const price = m.price || 0;
-      const total = m.total !== undefined ? m.total : qty * price;
-      grandQty += qty; grandTotal += total;
-      out.push({ label: r.label, qty, price, total });
-    });
-    const periodKey = `${type}_${toolYear}_${toolMonth}_P${toolPeriod}`;
+    const { rows: computed, grandTotal } = computeInvoiceRows(type);
+    const sheet = sheetOf[type];
+    const periodKey = buildPeriodKey(type, toolYear, toolMonth, toolPeriod);
     const payload = {
       sheetId: type,
+      sheetTitle: sheet ? sheet.title : type,
       periodKey,
-      year: toolYear,
-      month: toolMonth,
-      period: toolPeriod,
-      rows: out,
-      grandQty,
+      periodLabel: rangeText(toolYear, toolMonth, toolPeriod),
+      rows: computed.map(r => ({ label: r.label, price: r.price, qty: r.qty, total: r.total })),
       grandTotal,
-      savedAt: new Date().toISOString()
+      uid: profile ? profile.uid : '',
+      userName: profile ? (profile.name || profile.email || '') : ''
     };
     let ok = false;
-    try { ok = await Cloud.saveReport(payload); } catch (_) { ok = false; }
+    let savedId = loadedId[type] || null;
+    if (savedId) ok = await updateCloudReport(savedId, payload);
+    if (!ok) {
+      try {
+        const id = await Cloud.saveReport(payload);
+        ok = !!id;
+        if (id) savedId = id;
+      } catch (_) { ok = false; }
+    }
     try {
       const all = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
       all[type] = all[type] || {};
@@ -451,6 +499,7 @@ const SummaryApp = (() => {
       ok = true;
     } catch (_) { /* ignore */ }
     if (ok) {
+      loadedId[type] = savedId;
       setStatus('✅ تم حفظ الفاتورة — ' + rangeText(toolYear, toolMonth, toolPeriod));
       const sel = document.querySelector('.inv-period-sel[data-type="' + type + '"]');
       if (sel) populateInvoicePeriodSel(sel, type);
@@ -481,23 +530,38 @@ const SummaryApp = (() => {
     updateInvoiceFooter(type);
   }
 
-  function updateInvoiceFooter(type) {
-    const tbody = invoiceBodyOf[type];
-    if (!tbody) return;
+  function computeInvoiceRows(type) {
+    const rows = reportRows(type);
+    const cats = catsOf[type] || [];
     const manual = invoiceManual[type] || {};
     let grandQty = 0, grandTotal = 0;
-    tbody.querySelectorAll('tr').forEach((tr, i) => {
-      const m = manual[i] || {};
-      const qty = m.qty || 0;
-      const price = m.price || 0;
-      const total = m.total !== undefined ? m.total : qty * price;
+    const out = [];
+    rows.forEach((r, i) => {
+      let qty, price, total;
+      if (manual[i]) {
+        qty = manual[i].qty; price = manual[i].price; total = manual[i].total;
+      } else {
+        qty = 0;
+        r.pairs.forEach(p => {
+          const ci = cats.indexOf(p.dept);
+          const mi = SHIFT[p.shift];
+          if (ci >= 0 && mi !== undefined) qty += countsOf[type][mi][ci];
+        });
+        price = r.price;
+        total = qty * price;
+      }
       grandQty += qty; grandTotal += total;
+      out.push({ label: r.label, qty, price, total });
     });
+    return { rows: out, grandQty, grandTotal };
+  }
+
+  function updateInvoiceFooter(type) {
     const foot = invoiceFootOf[type];
-    if (foot) {
-      foot.querySelector('.inv-qty').textContent = grandQty;
-      foot.querySelector('.inv-grand').textContent = grandTotal;
-    }
+    if (!foot) return;
+    const { grandQty, grandTotal } = computeInvoiceRows(type);
+    foot.querySelector('.inv-qty').textContent = grandQty;
+    foot.querySelector('.inv-grand').textContent = grandTotal;
   }
 
   function updateInvoice(type) {
