@@ -19,16 +19,34 @@
 </style>
 
 <style id="disbStyles">
-  .disb-sheet { background:#fff; padding:6px; font-family:'Amiri','Traditional Arabic',serif; }
-  .disb-pic { position:relative; max-width:840px; margin:0 auto 96px; container-type:inline-size; }
-  .disb-sign-row { position:absolute; left:0; right:0; top:100%; }
-  .disb-pic img { width:100%; display:block; }
-  .disb-field { position:absolute; background:transparent; border:none; color:#000; text-align:center; font-family:inherit; font-size:13px; font-size:2cqw; line-height:1.15; padding:0 2px; cursor:text; min-width:14px; }
-  .disb-field.cell { border-bottom:none; }
-  .disb-field:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
-  @media print { .disb-field { border-bottom:none; } }
-  .disb-field.prefilled { color:#0a3a8a; font-weight:700; transform:translateY(-38%); }
-  .disb-total { cursor:default; font-weight:700; color:#0a3a8a; }
+  /* Invoice form styles (from code_artifact.html) */
+  .invoice-form { font-family:'Cairo','Amiri','Traditional Arabic',serif; background:#fff; color:#000; padding:24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .invoice-header { text-align:right; font-size:17px; font-weight:800; line-height:1.4; margin-bottom:6px; }
+  .invoice-title { text-align:center; font-size:20px; font-weight:800; margin-bottom:6px; }
+  .invoice-subtitle { text-align:center; font-size:16px; font-weight:700; margin-bottom:10px; white-space:nowrap; }
+  .invoice-subtitle .subtitle-org { margin-left: 1.5em; }
+  .invoice-subtitle .subtitle-dept { margin-left: 1.5em; }
+  .invoice-subtitle #invoicePeriod { margin-left: 1.5em; }
+  .invoice-table { width:100%; border-collapse:collapse; direction:rtl; background-color:#fff; border:2.5px solid #000; }
+  .invoice-table th, .invoice-table td { border:2.5px solid #000; text-align:center; vertical-align:middle; padding:6px 8px; line-height:1.35; }
+  .invoice-table thead th { font-size:16px; font-weight:800; padding:8px 6px; background-color:#fff; }
+  .invoice-table tbody td { font-size:14px; font-weight:700; }
+  .col-desc { width:45%; text-align:right; padding-right:12px; }
+  .col-qty { width:15%; }
+  .col-price { width:15%; }
+  .col-total { width:25%; }
+  .desc-long { font-size:12.5px !important; font-weight:700; line-height:1.3 !important; }
+  .total-row td { font-size:16px; font-weight:800; padding:8px 8px; }
+  @media print {
+    .invoice-form { font-size:20px; line-height:2.4; }
+    @page { size: A4 portrait; margin: 20mm; }
+  }
+  @media screen and (max-width: 820px) {
+    .invoice-form { padding:16px; }
+    .invoice-subtitle { white-space:normal; font-size:14px; }
+    .invoice-table th, .invoice-table td { padding:5px 4px; font-size:12px; }
+    .desc-long { font-size:11px !important; }
+  }
 </style>
 
 <style id="tasmeehStyles">
@@ -159,86 +177,87 @@
 
   <section class="report" id="disbursementFormSectionMagani">
     <div class="report-header">
-      <h3>📄 استمارة لإعتماد الصرف (٥٠ «ع.ح»)</h3>
-      <div class="report-controls"></div>
+      <h3>📄 استمارة إعتماد الصرف — بيان فاتورة</h3>
+      <div class="report-controls">
+      </div>
     </div>
     <div class="report-body">
-      <div class="disb-sheet">
-        <div class="disb-pic">
-          <img src="50.jpg" alt="استمارة لإعتماد الصرف رقم ٥٠ ع.ح">
-          <span class="disb-field" contenteditable="true" style="left:84.5%;width:9%;top:16.2%;height:2.4%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:84%;width:9%;top:26.7%;height:2.4%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:85.5%;width:6.5%;top:30.4%;height:2.4%;"></span>
-          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:14.7%;height:2.4%;font-size:1.55cqw;">مستشفى أجا النموذجي</span>
-          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:16.8%;height:2.4%;font-size:1.55cqw;">التموين الطبي</span>
-          <span class="disb-field prefilled" contenteditable="true" style="left:16%;width:33%;top:18.4%;height:2.4%;font-size:1.55cqw;">جهاز مستقبل مصر</span>
-          <span class="disb-field" contenteditable="true" style="left:18%;width:30%;top:20.1%;height:2.4%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:28%;width:23%;top:24.6%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:28%;width:21%;top:26.1%;height:2.2%;"></span>
-          <span class="disb-field prefilled" contenteditable="true" style="left:18%;width:20%;top:28.9%;height:2.2%;font-size:1.4cqw;transform:translateY(-12%);">جهاز مستقبل مصر</span>
-          <span class="disb-field" contenteditable="true" style="left:18%;width:27%;top:30.4%;height:2.2%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:57%;width:5.5%;top:17%;height:13.8%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:62.5%;width:5.5%;top:17%;height:13.8%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:68%;width:6%;top:17%;height:13.8%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:74%;width:5%;top:17%;height:13.8%;"></span>
-          <span class="disb-field disb-total" id="disbTotalGenihMagani" style="left:68.3%;width:5.4%;top:30.2%;height:2%;font-size:1.5cqw;" aria-label="إجمالي الفاتوره بالجنيه"></span>
-          <span class="disb-field disb-total" id="disbTotalQirshMagani" style="left:74.3%;width:4.4%;top:30.2%;height:2%;font-size:1.5cqw;" aria-label="إجمالي الفاتوره بالقرش"></span>
-          <span class="disb-field" contenteditable="true" style="left:63%;width:21%;top:33.9%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:36%;width:20%;top:33.9%;height:2.3%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:13%;width:6%;top:39%;height:7.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:19%;width:27%;top:41%;height:5.5%;font-size:1.65cqw;line-height:1.5;color:#0a3a8a;font-weight:700;">توريد وجبات مطهية للمستشفى عن<br>الفترة من&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;إلى&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;/</span>
-          <span class="disb-field cell" contenteditable="true" style="left:58%;width:8%;top:41%;height:5.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:52%;width:6%;top:41%;height:5.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:48.5%;width:3.5%;top:41%;height:5.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:45%;width:3.5%;top:41%;height:5.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:42%;width:3%;top:41%;height:5.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:39%;width:3%;top:41%;height:5.5%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:58%;width:8%;top:46.5%;height:2.2%;"></span>
-          <span class="disb-field cell" contenteditable="true" style="left:52%;width:6%;top:46.5%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:75%;width:10%;top:46.8%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:36%;width:8%;top:51.8%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:28%;width:7%;top:51.8%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:19.5%;width:6%;top:51.8%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:10%;width:23%;top:57.8%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:53%;width:7%;top:56.6%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:62%;width:7%;top:56.6%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:10%;width:13%;top:59.7%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:44%;width:9%;top:60.8%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:62%;width:16%;top:61.9%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:38%;width:13%;top:61.9%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:27%;width:9%;top:61.9%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:13%;width:11%;top:61.9%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:52%;width:10%;top:65.6%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:18%;width:21%;top:65.6%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:69%;width:7%;top:68.2%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:42%;width:11%;top:70.2%;height:2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:42%;width:11%;top:71.6%;height:2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:82%;width:15%;top:75.3%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:54%;width:17%;top:75.3%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:57%;width:6%;top:75.9%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:30%;width:14%;top:75.9%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:13%;width:20%;top:77.7%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:38%;width:22%;top:79.1%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:81.3%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:81.3%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:83.8%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:83.8%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:52%;width:6%;top:86.3%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:22%;width:18%;top:86.3%;height:2.2%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:29%;width:19%;top:89.1%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:61%;width:9%;top:89.1%;height:2.3%;"></span>
-          <span class="disb-field" contenteditable="true" style="left:23%;width:9%;top:89.1%;height:2.3%;"></span>
-          <div class="disb-sign-row" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-top:20px;">
-              <div class="sig" style="text-align:center; width:45%;">
-                <strong>وكيل الحسابات</strong><br>
-                <span class="blank wide" contenteditable="true" style="min-width:150px;"></span>
-              </div>
-              <div class="sig" style="text-align:center; width:45%;">
-                <strong>مدير أو رئيس الحسابات</strong><br>
-                <span class="blank wide" contenteditable="true" style="min-width:150px;"></span>
-              </div>
-            </div>
+      <div class="invoice-form" id="invoiceFormMagani">
+        <!-- Header -->
+        <div class="invoice-header">
+          جهاز مستقبل مصر<br>
+          للتنمية المستدامة
         </div>
+
+        <!-- Main Title -->
+        <div class="invoice-title">
+          بيان فاتورة
+        </div>
+
+        <!-- Subtitle with dynamic period -->
+        <div class="invoice-subtitle" id="invoiceSubtitleMagani">
+          <span class="subtitle-org">مستشفي أجا النموذجي</span>
+          <span class="subtitle-dept">مرضى المجاني</span>
+          <span id="invoicePeriodMagani"></span>
+        </div>
+
+        <!-- Invoice Table -->
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th class="col-desc">البيان</th>
+              <th class="col-qty">الكمية</th>
+              <th class="col-price">السعر</th>
+              <th class="col-total">الأجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-dept="اعتيادي" data-shift="فطار"><td>فطار اعتيادى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="اعتيادي" data-shift="غداء"><td>غداء اعتيادى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="اعتيادي" data-shift="عشاء"><td>عشاء اعتيادى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سوائل" data-shift="فطار"><td>فطار سوائل</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سوائل" data-shift="غداء"><td>غداء سوائل</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سوائل" data-shift="عشاء"><td>عشاء سوائل</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="درن و عالى البروتين" data-shift="فطار"><td>فطار درن و عالى البروتين</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="درن و عالى البروتين" data-shift="غداء"><td>غداء درن و عالى البروتين</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="درن و عالى البروتين" data-shift="عشاء"><td>عشاء درن و عالى البروتين</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="مراهق" data-shift="فطار"><td>فطار مراهق</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="مراهق" data-shift="غداء"><td>غداء مراهق</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="مراهق" data-shift="عشاء"><td>عشاء مراهق</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="صدر" data-shift="فطار"><td>فطار صدر</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="صدر" data-shift="غداء"><td>غداء صدر</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="صدر" data-shift="عشاء"><td>عشاء صدر</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="ضغط" data-shift="فطار"><td>فطار ضغط</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="ضغط" data-shift="غداء"><td>غداء ضغط</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="ضغط" data-shift="عشاء"><td>عشاء ضغط</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سكرى" data-shift="فطار"><td>فطار سكرى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سكرى" data-shift="غداء"><td>غداء سكرى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سكرى" data-shift="عشاء"><td>عشاء سكرى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سهل البلع" data-shift="فطار"><td>فطار سهل البلع</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سهل البلع" data-shift="غداء"><td>غداء سهل البلع</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="سهل البلع" data-shift="عشاء"><td>عشاء سهل البلع</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="اطفال" data-shift="فطار"><td>فطار أطفال</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="اطفال" data-shift="غداء"><td>غداء أطفال</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="اطفال" data-shift="عشاء"><td>عشاء أطفال</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="كبدى" data-shift="فطار"><td>فطار كبدى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="كبدى" data-shift="غداء"><td>غداء كبدى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="كبدى" data-shift="عشاء"><td>عشاء كبدى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="ت سكرى" data-shift="فطار"><td>فطار تليف سكرى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="ت سكرى" data-shift="غداء"><td>غداء تليف سكرى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="ت سكرى" data-shift="عشاء"><td>عشاء تليف سكرى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="رايل" data-shift="فطار"><td>فطار رايل</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="رايل" data-shift="غداء"><td>غداء رايل</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="رايل" data-shift="عشاء"><td>عشاء رايل</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="كلوي" data-shift="فطار"><td>فطار كلوى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="كلوي" data-shift="غداء"><td>غداء كلوى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <tr data-dept="كلوي" data-shift="عشاء"><td>عشاء كلوى</td><td class="invoice-qty"></td><td class="invoice-price"></td><td class="invoice-total"></td></tr>
+            <!-- Total Row -->
+            <tr class="total-row">
+              <td colspan="3">الاجمــــــــــــــالى</td>
+              <td id="invoiceGrandTotalMagani" class="invoice-grand-total">0</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -316,41 +335,128 @@
 <script src="js/app-bootstrap.js"></script>
 <script>
 AppBootstrap.init(() => SheetApp.init('page3'));
-const disbNum = v => { const n = parseFloat(String(v ?? '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : 0; };
-function syncDisbSection(bodyId, qtyId, valId, genihId, qirshId) {
-  const body = document.getElementById(bodyId);
-  if (!body) return;
-  let qty = 0, total = 0;
-  Array.from(body.children).forEach(tr => {
-    qty += disbNum(tr.children[2]?.textContent);
-    total += disbNum(tr.children[4]?.textContent);
+
+// ===== Sync Invoice Form directly from Grid (Page 3) =====
+const grandVal = document.getElementById('reportGrandVal');
+const invoicePeriod = document.getElementById('invoicePeriodMagani');
+const invoiceGrandTotal = document.getElementById('invoiceGrandTotalMagani');
+const invoiceRows = document.querySelectorAll('#invoiceFormMagani tbody tr:not(.total-row)');
+
+// Page3 grid structure: 17 depts × 3 shifts = 51 columns + 1 final sum
+const DEPT_ORDER = [
+  'اعتيادي', 'سوائل', 'درن و عالى البروتين', 'مراهق', 'صدر', 'ضغط', 
+  'سكرى', 'سهل البلع', 'اطفال', 'كبدى', 'ت سكرى', 'رايل', 
+  'كلوي', 'متنوع', 'رايل ت', 'كلوي سكرى', 'حمي'
+];
+
+// Sheet prices from config.js SHEETS[2].prices (51 values = 17 depts × 3 shifts)
+// Order: [اعتيادي-فطار, اعتيادي-غداء, اعتيادي-عشاء, سوائل-فطار, سوائل-غداء, سوائل-عشاء, ...]
+const SHEET_PRICES = [
+  50, 150, 50, 30, 35, 30, 30, 35, 30, 30, 35, 30, 40, 145, 40,
+  40, 145, 40, 40, 145, 40, 40, 145, 40, 30, 30, 30, 30, 40, 30,
+  30, 40, 30, 30, 40, 30, 30, 40, 30, 0, 0, 0, 30, 40, 30, 30, 40, 30, 30, 40, 30, 0
+];
+
+function getCol(dept, shift) {
+  const deptIndex = DEPT_ORDER.indexOf(dept);
+  if (deptIndex === -1) return -1;
+  const shiftOffset = { 'فطار': 0, 'غداء': 1, 'عشاء': 2 }[shift] ?? 0;
+  return deptIndex * 3 + shiftOffset;
+}
+
+function readGridTotal(col) {
+  const gridTable = document.querySelector('#grid table.waffle');
+  if (!gridTable) return 0;
+  const rows = gridTable.querySelectorAll('tbody tr');
+  const ROWS = 19;
+  if (rows.length < ROWS) return 0;
+  const totalRow = rows[ROWS - 3];
+  if (!totalRow) return 0;
+  const cell = totalRow.children[col + 1];
+  if (!cell) return 0;
+  const txt = cell.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
+  return parseFloat(txt) || 0;
+}
+
+function readGridPrice(col) {
+  // Primary: Use SHEET_PRICES array directly (from config.js sheet prices)
+  if (col >= 0 && col < SHEET_PRICES.length) {
+    return SHEET_PRICES[col] || 0;
+  }
+  return 0;
+}
+
+function toArabicDigits(n) {
+  return String(n).replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
+}
+
+function fmtArabic(n) {
+  return toArabicDigits(n);
+}
+
+function syncInvoiceForm() {
+  if (!grandVal) return;
+
+  const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
+  const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
+  const period = (typeof window.currentPeriod !== 'undefined') ? window.currentPeriod : 1;
+  const start = period === 1 ? 1 : 16;
+  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
+  if (invoicePeriod) {
+    invoicePeriod.textContent = `${toArabicDigits(start)} / ${toArabicDigits(month)} / ${toArabicDigits(year)}   الى   ${toArabicDigits(end)} / ${toArabicDigits(month)} / ${toArabicDigits(year)}`;
+  }
+
+  const raw = grandVal.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
+  const grandTotal = parseFloat(raw) || 0;
+
+  const table = document.querySelector('#invoiceFormMagani table.invoice-table');
+  if (!table) return;
+  
+  const rows = table.querySelectorAll('tr[data-dept]');
+  if (rows.length === 0) return;
+  
+  rows.forEach(row => {
+    const dept = row.dataset.dept;
+    const shift = row.dataset.shift;
+    const col = getCol(dept, shift);
+    if (col === -1) return;
+
+    const qty = readGridTotal(col);
+    const price = readGridPrice(col);
+    const total = qty * price;
+
+    const qtyEl = row.querySelector('.invoice-qty');
+    const priceEl = row.querySelector('.invoice-price');
+    const totalEl = row.querySelector('.invoice-total');
+    if (qtyEl) qtyEl.textContent = qty ? fmtArabic(qty) : '';
+    if (priceEl) priceEl.textContent = price ? fmtArabic(Math.round(price)) : '';
+    if (totalEl) totalEl.textContent = total ? fmtArabic(Math.round(total)) : '';
   });
-  const qEl = document.getElementById(qtyId), vEl = document.getElementById(valId);
-  if (qEl) qEl.textContent = qty;
-  if (vEl) vEl.textContent = total;
-  const gEl = document.getElementById(genihId), rEl = document.getElementById(qirshId);
-  if (gEl && rEl) {
-    const totalQirsh = Math.round(Math.abs(total) * 100);
-    const genihText = String(Math.floor(totalQirsh / 100));
-    const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
-    const qirshNum = totalQirsh % 100;
-    const qirshText = qirshNum ? String(qirshNum) : '';
-    const arabicQirsh = qirshText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
-    gEl.textContent = arabicDigits;
-    gEl.style.fontSize = genihText.length <= 4 ? '1.8cqw' : genihText.length <= 6 ? '1.45cqw' : '1.15cqw';
-    rEl.textContent = arabicQirsh;
+
+  if (invoiceGrandTotal) {
+    invoiceGrandTotal.textContent = grandTotal ? fmtArabic(grandTotal) : '0';
   }
 }
-const disbObserver = new MutationObserver(() => {
-  syncDisbSection('reportBody', 'reportGrandQty', 'reportGrandVal', 'disbTotalGenihMagani', 'disbTotalQirshMagani');
-});
-const reportBody = document.getElementById('reportBody');
-if (reportBody) disbObserver.observe(reportBody, { childList: true, characterData: true, subtree: true });
-syncDisbSection('reportBody', 'reportGrandQty', 'reportGrandVal', 'disbTotalGenihMagani', 'disbTotalQirshMagani');
+
+if (grandVal) {
+  // Initial sync after a brief delay to ensure grid is rendered
+  setTimeout(syncInvoiceForm, 100);
+  new MutationObserver(syncInvoiceForm).observe(grandVal, { childList: true, characterData: true, subtree: true });
+  const reportBody = document.getElementById('reportBody');
+  if (reportBody) new MutationObserver(syncInvoiceForm).observe(reportBody, { childList: true, characterData: true, subtree: true });
+  // Also re-sync when grid table becomes available
+  const gridObserver = new MutationObserver(() => {
+    const gridTable = document.querySelector('#grid table.waffle');
+    if (gridTable) {
+      gridObserver.disconnect();
+      syncInvoiceForm();
+    }
+  });
+  gridObserver.observe(document.body, { childList: true, subtree: true });
+}
 
 // Tasmeeh sync
 const tasmeehGenih = document.getElementById('tasmeehTotalGenihMagani');
-const grandVal = document.getElementById('reportGrandVal');
 const syncTasmeeh = () => {
   if (!tasmeehGenih || !grandVal) return;
   const raw = grandVal.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
@@ -369,7 +475,6 @@ if (grandVal && tasmeehGenih) {
   new MutationObserver(syncTasmeeh).observe(grandVal, { childList: true, characterData: true, subtree: true });
 }
 
-// Arabic number to words
 function numberToArabicWords(n) {
   if (n === 0) return 'صفر';
   const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
@@ -378,27 +483,11 @@ function numberToArabicWords(n) {
   const hundreds = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
   if (n < 10) return ones[n];
   if (n < 20) return teens[n - 10];
-  if (n < 100) {
-    const t = Math.floor(n / 10);
-    const o = n % 10;
-    if (o === 0) return tens[t];
-    return ones[o] + ' و' + tens[t];
-  }
-  if (n < 1000) {
-    const h = Math.floor(n / 100);
-    const rem = n % 100;
-    if (rem === 0) return hundreds[h];
-    return hundreds[h] + ' و' + numberToArabicWords(rem);
-  }
-  const th = Math.floor(n / 1000);
-  const rem = n % 1000;
-  let thWord = '';
-  if (th === 1) thWord = 'ألف';
-  else if (th === 2) thWord = 'ألفان';
-  else if (th >= 3 && th <= 10) thWord = numberToArabicWords(th) + ' آلاف';
-  else thWord = numberToArabicWords(th) + ' ألف';
-  if (rem === 0) return thWord;
-  return thWord + ' و' + numberToArabicWords(rem);
+  if (n < 100) { const t = Math.floor(n / 10); const o = n % 10; if (o === 0) return tens[t]; return ones[o] + ' و' + tens[t]; }
+  if (n < 1000) { const h = Math.floor(n / 100); const rem = n % 100; if (rem === 0) return hundreds[h]; return hundreds[h] + ' و' + numberToArabicWords(rem); }
+  const th = Math.floor(n / 1000); const rem = n % 1000; let thWord = '';
+  if (th === 1) thWord = 'ألف'; else if (th === 2) thWord = 'ألفان'; else if (th >= 3 && th <= 10) thWord = numberToArabicWords(th) + ' آلاف'; else thWord = numberToArabicWords(th) + ' ألف';
+  if (rem === 0) return thWord; return thWord + ' و' + numberToArabicWords(rem);
 }
 
 // Tasmeeh date sync
@@ -411,50 +500,33 @@ function syncTasmeehDates() {
   const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
   const start = period === 1 ? 1 : 16;
   const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  const dateStr = `${start}/${month}/${year}`;
-  const dateEnd = `${end}/${month}/${year}`;
-  if (tasmeehFrom) tasmeehFrom.textContent = dateStr;
-  if (tasmeehTo) tasmeehTo.textContent = dateEnd;
+  if (tasmeehFrom) tasmeehFrom.textContent = `${toArabicDigits(start)}/${toArabicDigits(month)}/${toArabicDigits(year)}`;
+  if (tasmeehTo) tasmeehTo.textContent = `${toArabicDigits(end)}/${toArabicDigits(month)}/${toArabicDigits(year)}`;
 }
 syncTasmeehDates();
 
-document.querySelectorAll('[data-action="applyPeriod1"]').forEach(btn => {
-  btn.addEventListener('click', () => { currentPeriod = 1; syncTasmeehDates(); });
-});
-document.querySelectorAll('[data-action="applyPeriod2"]').forEach(btn => {
-  btn.addEventListener('click', () => { currentPeriod = 2; syncTasmeehDates(); });
-});
-document.getElementById('monthPicker')?.addEventListener('change', syncTasmeehDates);
-document.getElementById('yearPicker')?.addEventListener('change', syncTasmeehDates);
-
-// Input handlers
-document.querySelectorAll('.disb-field[contenteditable="true"]').forEach(el => {
-  el.spellcheck = false;
-  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
-});
+document.querySelectorAll('[data-action="applyPeriod1"]').forEach(btn => { btn.addEventListener('click', () => { currentPeriod = 1; syncTasmeehDates(); syncInvoiceForm(); }); });
+document.querySelectorAll('[data-action="applyPeriod2"]').forEach(btn => { btn.addEventListener('click', () => { currentPeriod = 2; syncTasmeehDates(); syncInvoiceForm(); }); });
+document.getElementById('monthPicker')?.addEventListener('change', () => { syncTasmeehDates(); syncInvoiceForm(); });
+document.getElementById('yearPicker')?.addEventListener('change', () => { syncTasmeehDates(); syncInvoiceForm(); });
 
 // Print forms
+function printFormSection(sectionId, cssId) {
+  const css = document.getElementById(cssId)?.textContent || '';
+  const selector = sectionId === 'disbursementFormSectionMagani' ? '.invoice-form' : '.disb-sheet';
+  const sheet = document.querySelector('#' + sectionId + ' ' + selector)?.cloneNode(true);
+  if (!sheet) return;
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
+  document.body.appendChild(frame);
+  frame.srcdoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' + css + 'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' + sheet.outerHTML + '</body></html>';
+  frame.onload = () => { frame.contentWindow.focus(); frame.contentWindow.print(); setTimeout(() => frame.remove(), 1500); };
+}
+
 document.querySelectorAll('[data-print-disb]').forEach(btn => {
   btn.addEventListener('click', () => {
     const isTasmeeh = btn.dataset.printDisb?.includes('tasmeeh');
-    const css = isTasmeeh
-      ? (document.getElementById('tasmeehStyles')?.textContent || '')
-      : (document.getElementById('disbStyles')?.textContent || '');
-    const sheet = document.querySelector('#' + btn.dataset.printDisb + ' .disb-sheet').cloneNode(true);
-    const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-    document.body.appendChild(frame);
-    frame.srcdoc =
-      '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
-      css +
-      'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
-      sheet.outerHTML +
-      '</body></html>';
-    frame.onload = () => {
-      frame.contentWindow.focus();
-      frame.contentWindow.print();
-      setTimeout(() => frame.remove(), 1500);
-    };
+    printFormSection(btn.dataset.printDisb, isTasmeeh ? 'tasmeehStyles' : 'disbStyles');
   });
 });
 
@@ -616,7 +688,9 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     if (form.css === 'disb' || form.css === 'tasmeeh') {
       const cssId = form.css === 'tasmeeh' ? 'tasmeehStyles' : 'disbStyles';
       const css = document.getElementById(cssId)?.textContent || '';
-      const sheet = document.querySelector('#' + form.id + ' .disb-sheet')?.cloneNode(true);
+      // Use .invoice-form for disbursement, .disb-sheet for tasmeeh
+      const selector = form.css === 'disb' ? '.invoice-form' : '.disb-sheet';
+      const sheet = document.querySelector('#' + form.id + ' ' + selector)?.cloneNode(true);
       if (!sheet) { index++; next(); return; }
       const srcdoc =
         '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
