@@ -149,9 +149,12 @@
     <div class="report-header">
       <h3>📊 بيان فاتوره — جدول تفريغ وجبات العاملين</h3>
       <div class="report-controls">
-        <input type="search" id="reportSearch" placeholder="🔍 ابحث في التقرير...">
+        <select id="savedInvoicesSelect" style="min-width:280px; padding:6px 10px; font-size:14px; border:1px solid #ccc; border-radius:4px;">
+          <option value="">— اختر فاتوره محفوظه —</option>
+        </select>
         <button type="button" class="btn primary" data-action="exportCsv">⬇️ تصدير CSV</button>
         <button type="button" class="btn cloud" id="saveReportCloudBtn" data-action="saveReportCloud">☁️ حفظ الفاتوره</button>
+        <button type="button" class="btn" id="refreshSavedInvoicesBtn" title="تحديث قائمة الفواتير" style="padding:6px 10px;">🔄</button>
       </div>
     </div>
     <div class="report-body">
@@ -1010,6 +1013,160 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
   }
   printNext();
 });
+
+// ===== Saved Invoices Dropdown =====
+(function() {
+  const select = document.getElementById('savedInvoicesSelect');
+  const refreshBtn = document.getElementById('refreshSavedInvoicesBtn');
+  
+  // Format date for display
+  function formatDate(ts) {
+    if (!ts) return '';
+    const d = ts.seconds ? new Date(ts.seconds * 1000) : (ts.toDate ? ts.toDate() : new Date(ts));
+    return d.toLocaleString('ar-EG');
+  }
+  
+  // Load local reports from localStorage
+  function loadLocalReports() {
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      return Object.values(local).flat();
+    } catch (e) {
+      return [];
+    }
+  }
+  
+  // Populate dropdown with saved invoices (cloud + local)
+  async function loadSavedInvoices() {
+    if (!select) return;
+    
+    select.disabled = true;
+    select.innerHTML = '<option value="">جاري التحميل...</option>';
+    
+    let allReports = [];
+    
+    // Load local reports
+    const localReports = loadLocalReports();
+    allReports = allReports.concat(localReports.map(r => ({ ...r, _source: 'local' })));
+    
+    // Load cloud reports if Firebase is configured
+    if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
+      try {
+        const cloudReports = await window.Cloud.listReports();
+        allReports = allReports.concat(cloudReports.map(r => ({ ...r, _source: 'cloud' })));
+      } catch (e) {
+        console.error('Failed to load cloud reports:', e);
+      }
+    }
+    
+    if (!allReports.length) {
+      select.innerHTML = '<option value="">لا توجد فاتورات محفوظة</option>';
+      select.disabled = false;
+      return;
+    }
+    
+    // Sort by date (newest first)
+    allReports.sort((a, b) => {
+      const ta = a.createdAt ? (a.createdAt.seconds ? a.createdAt.seconds * 1000 : (a.createdAt.toDate ? a.createdAt.toDate().getTime() : Date.parse(a.createdAt))) : 0;
+      const tb = b.createdAt ? (b.createdAt.seconds ? b.createdAt.seconds * 1000 : (b.createdAt.toDate ? b.createdAt.toDate().getTime() : Date.parse(b.createdAt))) : 0;
+      return tb - ta;
+    });
+    
+    select.innerHTML = '<option value="">— اختر فاتوره محفوظه —</option>';
+    allReports.forEach(rep => {
+      const title = `${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}`;
+      const meta = `${rep.userName || ''} • ${formatDate(rep.createdAt)} ${rep._source === 'local' ? '💾' : '☁️'}`;
+      const opt = document.createElement('option');
+      opt.value = rep.id;
+      opt.textContent = `${title} (${meta})`;
+      opt.dataset.rep = JSON.stringify(rep);
+      select.appendChild(opt);
+    });
+    
+    select.disabled = false;
+  }
+  
+  // Load selected invoice into the report
+  async function loadInvoice(rep) {
+    if (!rep || !rep.rows) return;
+    setStatusEl('جاري تحميل الفاتوره...');
+    
+    // Clear current grid
+    const gridTable = document.querySelector('#grid table.waffle');
+    if (gridTable) {
+      const inputs = gridTable.querySelectorAll('input[data-r][data-c]');
+      inputs.forEach(inp => { inp.value = ''; inp.dispatchEvent(new Event('change')); });
+    }
+    
+    // Map report rows to grid cells
+    // reportRows is from sheet-engine.js, we need to match by label
+    if (window.reportRows) {
+      const labelToRow = {};
+      window.reportRows.forEach((r, i) => {
+        labelToRow[r.label] = i;
+      });
+      
+      rep.rows.forEach(repRow => {
+        const rowIdx = labelToRow[repRow.label];
+        if (rowIdx === undefined) return;
+        const row = window.reportRows[rowIdx];
+        if (!row || !row.pairs) return;
+        
+        // Distribute quantity across pairs (shifts)
+        // For simplicity, put all in first pair
+        if (row.pairs.length > 0) {
+          const firstPair = row.pairs[0];
+          const cell = gridTable.querySelector(`input[data-r="${firstPair.r}"][data-c="${firstPair.c}"]`);
+          if (cell) {
+            cell.value = repRow.qty;
+            cell.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+      });
+    }
+    
+    // Update UI
+    if (window.syncInvoiceForm) window.syncInvoiceForm();
+    if (window.syncTasmeehDates) window.syncTasmeehDates();
+    
+    setStatusEl('✅ تم تحميل الفاتوره');
+    
+    // Reset dropdown
+    select.value = '';
+  }
+  
+  // Event listeners
+  if (select) {
+    select.addEventListener('change', async () => {
+      const selectedOption = select.options[select.selectedIndex];
+      if (selectedOption.value) {
+        try {
+          const rep = JSON.parse(selectedOption.dataset.rep);
+          await loadInvoice(rep);
+        } catch (e) {
+          console.error('Failed to load invoice:', e);
+          setStatusEl('❌ فشل تحميل الفاتوره');
+        }
+      }
+    });
+  }
+  
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', loadSavedInvoices);
+  }
+  
+  // Initial load
+  loadSavedInvoices();
+  
+  // Also refresh after saving a new report
+  const saveBtn = document.getElementById('saveReportCloudBtn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      // Wait a bit for the save to complete, then refresh
+      setTimeout(loadSavedInvoices, 1000);
+    });
+  }
+})();
 </script>
 </body>
 </html>
