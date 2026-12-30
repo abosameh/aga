@@ -1049,9 +1049,11 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     const localReports = loadLocalReports();
     allReports = allReports.concat(localReports.map(r => ({ ...r, _source: 'local' })));
     
-    // Load cloud reports if Firebase is configured
+    // Load cloud reports if Firebase is configured and ready
     if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
       try {
+        // Wait for Firebase SDK to be fully loaded
+        await window.FirebaseInit.ready();
         const cloudReports = await window.Cloud.listReports();
         allReports = allReports.concat(cloudReports.map(r => ({ ...r, _source: 'cloud' })));
       } catch (e) {
