@@ -4,85 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="description" content="جدول تفريغ وجبات العاملين — مستشفى أجا النموذجي">
-<title>جدول تفريغ وجبات العاملين — نظام إدارة الوجبات</title>
+<title>بيان فاتوره — العاملين</title>
 <link rel="icon" href="logo.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="theme-color" content="#0d47a1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/sheet.css">
-<style>
-  #printBar .btn { background:#1565c0; color:#fff; border-color:#1565c0; }
-</style>
-
-<style id="disbStyles">
-  /* Invoice form styles (matching page3/page4) */
-  .invoice-form { font-family:'Cairo','Amiri','Traditional Arabic',serif; background:#fff; color:#000; padding:24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .invoice-title { text-align:center; font-size:20px; font-weight:800; margin-bottom:6px; color:#1565c0; }
-  .invoice-subtitle { text-align:center; font-size:16px; font-weight:700; margin-bottom:10px; }
-  .invoice-table { width:100%; border-collapse:collapse; direction:rtl; background-color:#fff; border:2.5px solid #000; }
-  .invoice-table th, .invoice-table td { border:2.5px solid #000; text-align:center; vertical-align:middle; padding:6px 8px; line-height:1.35; }
-  .invoice-table thead th { font-size:16px; font-weight:800; padding:8px 6px; background-color:#fff; }
-  .invoice-table tbody td { font-size:14px; font-weight:700; }
-  .invoice-table tbody td:first-child { text-align:right; font-weight:600; }
-  .col-desc { width:45%; text-align:right; padding-right:12px; }
-  .col-qty { width:15%; }
-  .col-price { width:15%; }
-  .col-total { width:25%; }
-  .desc-long { font-size:12.5px !important; font-weight:700; line-height:1.3 !important; }
-  .total-row td { font-size:16px; font-weight:800; padding:8px 8px; color:#1565c0; }
-  .invoice-signatures { display:flex; justify-content:space-between; margin-top:30px; gap:20px; }
-  .invoice-signatures .sig-col { text-align:center; flex:1; min-width:180px; }
-  .invoice-signatures .sig-col strong { display:block; margin-bottom:8px; }
-  .invoice-signatures .blank { border-bottom:2px solid #000; display:inline-block; min-width:120px; }
-
-  @media print {
-    .invoice-form { font-size:20px; line-height:2.4; padding:16px; }
-    .invoice-table th, .invoice-table td { padding:5px 4px; font-size:12px; }
-    .invoice-signatures .blank { border-bottom:2px solid #000; font-size:15px; }
-    @page { size: A4 portrait; margin: 20mm; }
-  }
-  @media screen and (max-width: 820px) {
-    .invoice-form { padding:16px; }
-    .invoice-subtitle { font-size:14px; }
-    .invoice-table th, .invoice-table td { padding:5px 4px; font-size:12px; }
-  }
-</style>
-
-<style id="tasmeehStyles">
-  .tasmeeh-form { font-family:'Amiri','Traditional Arabic',serif; font-size:16px; line-height:2.2; text-align:center; background:#fff; color:#000; padding:24px; }
-  .tasmeeh-head { margin-bottom:18px; }
-  .tasmeeh-head .org-line { font-weight:700; font-size:18px; }
-  .tasmeeh-to { margin:22px 0; font-weight:700; font-size:16px; }
-  .tasmeeh-greeting { margin-top:10px; font-weight:400; font-size:15px; color:#333; }
-  .tasmeeh-body { margin:22px 0; text-align:center; }
-  .tasmeeh-dates { display:inline-flex; align-items:center; gap:10px; margin:10px 0; font-weight:700; }
-  .tasmeeh-until { color:#0a3a8a; font-weight:800; }
-  .tasmeeh-closing { margin-top:28px; font-weight:600; font-size:15px; }
-  .tasmeeh-sigs { display:flex; justify-content:space-between; margin-top:48px; text-align:center; font-weight:700; font-size:15px; }
-  .tasmeeh-sigs .sig-col { flex:1; min-width:200px; padding:0 8px; }
-  .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:15px; }
-  .tasmeeh-form .blank:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
-  @media print {
-    .tasmeeh-form { font-size:20px; line-height:2.4; }
-    .tasmeeh-form .blank { border-bottom:2px solid #000; font-size:19px; }
-    .tasmeeh-form .tasmeeh-amount { font-size:26px; font-weight:800; color:#0a3a8a; min-width:220px; }
-    @page { size: A4 portrait; margin: 20mm; }
-  }
-</style>
 </head>
 <body>
 <div class="app">
-
   <div class="topbar">
     <div class="brand">
       <img src="logo.png" alt="شعار المستشفى" onerror="this.style.display='none'">
       <div>
-        <div class="org-name">وزارة الصحة والسكان</div>
-        <div class="org-name">مستشفى أجا النموذجي — قسم التغذية</div>
+        <div class="org-name">مستشفى أجا النموذجي</div>
+        <div class="org-name">وزارة الصحة والسكان — قسم التغذية</div>
       </div>
     </div>
     <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
@@ -94,297 +33,20 @@
       <a href="page4.html">💳 التأمين</a>
       <a href="page5.html">📋 النفقة</a>
       <a href="page6.html">🧾 بيان فاتوره</a>
-      <a href="page7.html">🧾 فاتوره العاملين</a>
-      <a href="page8.html">📋 الحركة اليومية</a>
+      <a href="page7.html" class="active">🧾 فاتوره العاملين</a>
       <a href="admin.html" id="adminLink">⚙️ لوحة المسؤول</a>
       <span id="userChip" class="user-chip"></span>
-      <button id="changePwdBtn" class="btn btn-sm" style="display:none;">🔑 كلمة المرور</button>
       <button id="logoutBtn" class="btn btn-sm" style="display:none;">تسجيل الخروج</button>
     </nav>
   </div>
-
   <div class="header-top">
-    <div class="title" id="sheetTitle">جدول تفريغ وجبات العاملين</div>
-    <div class="sheet-subtitle" id="headerSubtitle">بيان فاتورة مستشفى أجا النموذجي عن الفترة: من ١ إلى ١٥</div>
+    <div class="title" id="workTitle">بيان فاتوره — العاملين</div>
+    <div class="sheet-subtitle" id="headerSubtitle">أدخل أعداد الوجبات — يُحدَّث بيان الفاتوره آلياً</div>
   </div>
-
-  <div class="toolbar">
-    <button type="button" class="btn" id="saveLocalBtn" data-action="save">💾 حفظ محلياً</button>
-    <button type="button" class="btn" id="loadLocalBtn" data-action="load">📂 تحميل المحلي</button>
-    <button type="button" class="btn danger" id="clearBtn" data-action="clear">🗑️ مسح البيانات</button>
-    <button type="button" class="btn cloud" id="saveOnlineBtn" data-action="saveOnline">☁️ حفظ أونلاين</button>
-    <button type="button" class="btn cloud" id="loadOnlineBtn" data-action="loadOnline">☁️ تحميل أونلاين</button>
-    <button type="button" class="btn" data-action="printSheet">🖨️ طباعة الجدول</button>
-    <select id="monthPicker" aria-label="الشهر"></select>
-    <span style="color:#666;font-size:12px;">/</span>
-    <select id="yearPicker" aria-label="السنة"></select>
-    <button type="button" class="btn" data-action="applyPeriod1">من ١ إلى ١٥</button>
-    <button type="button" class="btn" data-action="applyPeriod2">من ١٦ إلى نهاية الشهر</button>
-    <span class="status" id="status" role="status" aria-live="polite">جاهز</span>
-  </div>
-
-  <div class="toolbar" id="printBar">
-    <span style="font-weight:800;">🖨️ الطباعة:</span>
-    <button type="button" class="btn" data-action="printSheet">طباعة الجدول</button>
-    <button type="button" class="btn" data-action="printPaperSummary">طباعة البيان</button>
-    <button type="button" class="btn" data-action="printReport">طباعة فاتوره العاملين</button>
-    <button type="button" class="btn" data-print-disb="disbursementFormSection">طباعة استمارة العاملين</button>
-    <button type="button" class="btn" data-print-disb="tasmeehFormSection">طباعة استمارة تسميح</button>
-    <button type="button" class="btn" id="printAllPeriod">طباعة المدة</button>
-  </div>
-
-  <div class="grid-container" id="grid"></div>
-  <div class="hint">انقر مرتين على أي خلية لتعديلها — استخدم Tab أو + للانتقال بين الخلايا</div>
-
-  <section class="report" id="paperSummarySection" style="display:none;">
-    <div class="report-header">
-      <h3>بيان بإجمالي عدد الوجبات للعاملين و أسعارها</h3>
-      <div class="report-controls">
-      </div>
-    </div>
-    <div class="report-body" id="paperSummary"></div>
-  </section>
-
-  <section class="report" id="report">
-    <div class="report-header">
-      <h3>📊 بيان فاتوره — جدول تفريغ وجبات العاملين</h3>
-      <div class="report-controls">
-        <select id="savedInvoicesSelect" style="min-width:280px; padding:6px 10px; font-size:14px; border:1px solid #ccc; border-radius:4px;">
-          <option value="">— اختر فاتوره محفوظه —</option>
-        </select>
-        <button type="button" class="btn primary" data-action="exportCsv">⬇️ تصدير CSV</button>
-        <button type="button" class="btn cloud" id="saveReportCloudBtn" data-action="saveReportCloud">☁️ حفظ الفاتوره</button>
-        <button type="button" class="btn" id="refreshSavedInvoicesBtn" title="تحديث قائمة الفواتير" style="padding:6px 10px;">🔄</button>
-      </div>
-    </div>
-    <div class="report-body">
-      <table>
-        <thead>
-          <tr>
-            <th class="col-num" style="width:6%">م</th>
-            <th class="col-name" style="width:46%">البيان</th>
-            <th style="width:14%">الكمية</th>
-            <th style="width:14%">السعر</th>
-            <th style="width:18%">الإجمالي</th>
-          </tr>
-        </thead>
-        <tbody id="reportBody"></tbody>
-        <tfoot>
-          <tr>
-            <td colspan="2" class="tf-label">إجمالي الفاتوره</td>
-            <td id="reportGrandQty">0</td>
-            <td>—</td>
-            <td id="reportGrandVal" class="tf-value">0</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </section>
-
-  <section class="report" id="disbursementFormSection">
-    <div class="report-header">
-      <h3>📄 استمارة إعتماد الصرف — بيان فاتورة</h3>
-      <div class="report-controls">
-      </div>
-    </div>
-    <div class="report-body">
-      <div class="invoice-form" id="invoiceForm">
-        <!-- Header -->
-        <div class="invoice-header">
-          جهاز مستقبل مصر<br>
-          للتنمية المستدامة
-        </div>
-
-        <!-- Main Title -->
-        <div class="invoice-title">
-          بيان فاتورة
-        </div>
-
-        <!-- Subtitle with dynamic period -->
-        <div class="invoice-subtitle" id="invoiceSubtitle">
-          <span class="subtitle-org">مستشفي أجا النموذجي</span>
-          <span class="subtitle-dept">عاملين</span>
-          <span id="invoicePeriod"></span>
-        </div>
-
-        <!-- Invoice Table -->
-        <table class="invoice-table">
-          <thead>
-            <tr>
-              <th class="col-desc">البيان</th>
-              <th class="col-qty">الكمية</th>
-              <th class="col-price">السعر</th>
-              <th class="col-total">الأجمالي</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>فطار ٢٤ ساعة</td>
-              <td class="invoice-qty" data-report-label="فطار ٢٤ ساعة — عمال غاز"></td>
-              <td class="invoice-price" data-report-label="فطار ٢٤ ساعة — عمال غاز"></td>
-              <td class="invoice-total" data-report-label="فطار ٢٤ ساعة — عمال غاز"></td>
-            </tr>
-            <tr>
-              <td>غداء ٢٤ ساعة</td>
-              <td class="invoice-qty" data-report-label="غداء ٢٤ ساعة — عمال غاز"></td>
-              <td class="invoice-price" data-report-label="غداء ٢٤ ساعة — عمال غاز"></td>
-              <td class="invoice-total" data-report-label="غداء ٢٤ ساعة — عمال غاز"></td>
-            </tr>
-            <tr>
-              <td>عشاء ٢٤ ساعة</td>
-              <td class="invoice-qty" data-report-label="عشاء ٢٤ ساعة — عمال غاز"></td>
-              <td class="invoice-price" data-report-label="عشاء ٢٤ ساعة — عمال غاز"></td>
-              <td class="invoice-total" data-report-label="عشاء ٢٤ ساعة — عمال غاز"></td>
-            </tr>
-            <tr>
-              <td>أطباء من ٨ صباحا الى ٨ مساء</td>
-              <td class="invoice-qty" data-report-label="غداء أطباء"></td>
-              <td class="invoice-price" data-report-label="غداء أطباء"></td>
-              <td class="invoice-total" data-report-label="غداء أطباء"></td>
-            </tr>
-            <tr>
-              <td>أطباء من ٨ مساء الى ٨ صباحا</td>
-              <td class="invoice-qty" data-report-label="عشاء أطباء"></td>
-              <td class="invoice-price" data-report-label="عشاء أطباء"></td>
-              <td class="invoice-total" data-report-label="عشاء أطباء"></td>
-            </tr>
-            <tr>
-              <td>تمريض من ٨ صباحا الى ٨ مساء</td>
-              <td class="invoice-qty" data-report-label="غداء تمريض"></td>
-              <td class="invoice-price" data-report-label="غداء تمريض"></td>
-              <td class="invoice-total" data-report-label="غداء تمريض"></td>
-            </tr>
-            <tr>
-              <td>تمريض من ٨ مساء الى ٨ صباحا</td>
-              <td class="invoice-qty" data-report-label="عشاء تمريض"></td>
-              <td class="invoice-price" data-report-label="عشاء تمريض"></td>
-              <td class="invoice-total" data-report-label="عشاء تمريض"></td>
-            </tr>
-            <tr>
-              <td>عمال من ٨ صباحا الى ٨ مساء</td>
-              <td class="invoice-qty" data-report-label="غداء عمال"></td>
-              <td class="invoice-price" data-report-label="غداء عمال"></td>
-              <td class="invoice-total" data-report-label="غداء عمال"></td>
-            </tr>
-            <tr>
-              <td>عمال من ٨ مساء الى ٨ صباحا</td>
-              <td class="invoice-qty" data-report-label="عشاء عمال"></td>
-              <td class="invoice-price" data-report-label="عشاء عمال"></td>
-              <td class="invoice-total" data-report-label="عشاء عمال"></td>
-            </tr>
-            <tr>
-              <td class="desc-long">معمل + بنك الدم + صيدلي + اشعة + صيانة<br>من ٨ صباحا الى ٨ مساء</td>
-              <td class="invoice-qty" data-report-label="غداء معمل + بنك دم + كاتب استقبال + تخدير"></td>
-              <td class="invoice-price" data-report-label="غداء معمل + بنك دم + كاتب استقبال + تخدير"></td>
-              <td class="invoice-total" data-report-label="غداء معمل + بنك دم + كاتب استقبال + تخدير"></td>
-            </tr>
-            <tr>
-              <td class="desc-long">معمل + بنك الدم + صيدلي + اشعة + صيانة<br>من ٨ مساء الى ٨ صباحا</td>
-              <td class="invoice-qty" data-report-label="عشاء معمل + بنك دم + كاتب استقبال + تخدير"></td>
-              <td class="invoice-price" data-report-label="عشاء معمل + بنك دم + كاتب استقبال + تخدير"></td>
-              <td class="invoice-total" data-report-label="عشاء معمل + بنك دم + كاتب استقبال + تخدير"></td>
-            </tr>
-            <tr>
-              <td class="desc-long">فنى تخدير + الطوارئ + كاتب الاستقبال<br>من ٨ صباحا الى ٨ مساء</td>
-              <td class="invoice-qty" data-report-label="غداء ماكينة + طوارئ + صيدلي طوارئ + صيانة + فني اشعة"></td>
-              <td class="invoice-price" data-report-label="غداء ماكينة + طوارئ + صيدلي طوارئ + صيانة + فني اشعة"></td>
-              <td class="invoice-total" data-report-label="غداء ماكينة + طوارئ + صيدلي طوارئ + صيانة + فني اشعة"></td>
-            </tr>
-            <tr>
-              <td class="desc-long">فنى تخدير + الطوارئ + كاتب الاستقبال<br>من ٨ مساء الى ٨ صباحا</td>
-              <td class="invoice-qty" data-report-label="عشاء ماكينة + طوارئ + صيدلي طوارئ + صيانة + فني اشعة"></td>
-              <td class="invoice-price" data-report-label="عشاء ماكينة + طوارئ + صيدلي طوارئ + صيانة + فني اشعة"></td>
-              <td class="invoice-total" data-report-label="عشاء ماكينة + طوارئ + صيدلي طوارئ + صيانة + فني اشعة"></td>
-            </tr>
-            <tr>
-              <td>أشعة وقائي</td>
-              <td class="invoice-qty" data-report-label="فطار وحدات + أشعة"></td>
-              <td class="invoice-price" data-report-label="فطار وحدات + أشعة"></td>
-              <td class="invoice-total" data-report-label="فطار وحدات + أشعة"></td>
-            </tr>
-            <tr>
-              <td>ملاريا</td>
-              <td class="invoice-qty" data-report-label="فطار ملاريا"></td>
-              <td class="invoice-price" data-report-label="فطار ملاريا"></td>
-              <td class="invoice-total" data-report-label="فطار ملاريا"></td>
-            </tr>
-            <tr>
-              <td>الناقلات</td>
-              <td class="invoice-qty" data-report-label="فطار ناقلات"></td>
-              <td class="invoice-price" data-report-label="فطار ناقلات"></td>
-              <td class="invoice-total" data-report-label="فطار ناقلات"></td>
-            </tr>
-            <tr>
-              <td>البلهارسيا</td>
-              <td class="invoice-qty" data-report-label="فطار بلهارسيا"></td>
-              <td class="invoice-price" data-report-label="فطار بلهارسيا"></td>
-              <td class="invoice-total" data-report-label="فطار بلهارسيا"></td>
-            </tr>
-            <tr>
-              <td>لبن أشعة + مغسلة + تعقيم</td>
-              <td class="invoice-qty" data-report-label="لبن تعقيم"></td>
-              <td class="invoice-price" data-report-label="لبن تعقيم"></td>
-              <td class="invoice-total" data-report-label="لبن تعقيم"></td>
-            </tr>
-            <!-- Total Row -->
-            <tr class="total-row">
-              <td colspan="3">الاجمــــــــــــــالى</td>
-              <td id="invoiceGrandTotal" class="invoice-grand-total">0</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="report" id="tasmeehFormSection">
-    <div class="report-header">
-      <h3>📄 استمارة تسميح</h3>
-    </div>
-    <div class="report-body">
-      <div class="disb-sheet">
-        <div class="tasmeeh-form">
-          <div class="tasmeeh-head">
-            <div class="org-line">وزارة الصحة والسكان</div>
-            <div class="org-line">مستشفى أجا النموذجي — قسم التغذية</div>
-          </div>
-          <div class="tasmeeh-to">
-            السيد الدكتور / مدير المستشفى<br>
-            <div class="tasmeeh-greeting">تحية طيبة وبعد،،</div>
-          </div>
-          <div class="tasmeeh-body">
-            نرجو من سيادتكم التكرم بالموافقة على صرف مبلغ<br>
-            <span class="blank tasmeeh-amount" id="tasmeehTotalGenih" contenteditable="true" style="min-width:180px;"></span> جنيه مصري،<br>
-            وذلك مقابل توريد وجبات مطهية للمستشفى عن الفترة<br>
-            <div class="tasmeeh-dates">
-              من <span class="blank tasmeeh-from" id="tasmeehFrom" contenteditable="true" style="min-width:120px;"></span>
-              <span class="tasmeeh-until">حتى</span>
-              <span class="blank tasmeeh-to" id="tasmeehTo" contenteditable="true" style="min-width:120px;"></span>
-            </div>
-          </div>
-          <div class="tasmeeh-closing">
-            وتفضلوا بقبول فائق الاحترام،،
-          </div>
-          <div class="tasmeeh-sigs" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:30px;">
-            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
-              <strong>كاتب الأغذية</strong><br>
-              <strong style="color:#0a3a8a; display:block; margin-bottom:0; line-height:1.2; font-size:1.2em; text-decoration:underline;">محمد الثلث</strong>
-              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
-            </div>
-            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
-              <strong>المدير المالي</strong><br>
-              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
-            </div>
-            <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
-              <strong>مدير المستشفى</strong><br>
-              <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <div class="toolbar" id="toolbar"></div>
+  <div id="grid"></div>
+  <div id="invoice"></div>
+  <div id="beyan" style="display:none;"></div>
   <footer class="footer" role="contentinfo">
     <div class="footer-brand">مستشفى أجا النموذجي — وزارة الصحة والسكان</div>
     <div class="footer-sub">
@@ -394,11 +56,7 @@
     </div>
     <div class="footer-copy">هذا النظام مخصص للاستخدام الداخلي فقط</div>
   </footer>
-
 </div>
-
-<div class="offline-indicator">📴 أنت تعمل دون اتصال — البيانات تُحفظ محلياً</div>
-
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/firebase-init.js"></script>
@@ -406,7 +64,7 @@
 <script src="js/auth.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/cells.js"></script>
-<script src="js/sheet-engine.js"></script>
+<script src="js/work-engine.js"></script>
 <script src="js/app-bootstrap.js"></script>
 <script>
 AppBootstrap.init(() => SheetApp.init('page1'));
@@ -440,597 +98,31 @@ const GRID_COL_MAP = {
   'طوارئ_ghada': 16,  'طوارئ_asha': 17,
   'صيدلي طوارئ_ghada': 18, 'صيدلي طوارئ_asha': 19,
   'صيانة_ghada': 20,  'صيانة_asha': 21,
-  'فني اشعة_ghada': 22, 'فني اشعة_asha': 23,
-  // عمال غاز (span=3): 24=فطار, 25=غداء, 26=عشاء
-  'عمال غاز_fatr': 24, 'عمال غاز_ghada': 25, 'عمال غاز_asha': 26,
-  // Single-col depts (فطار only at their column)
-  'بلهارسيا_fatr': 27, 'ناقلات_fatr': 28, 'ملاريا_fatr': 29, 'وحدات_fatr': 30, 'أشعة_fatr': 31, 'لبن تعقيم_fatr': 32,
+  'فني اشعه_ghada': 22, 'فني اشعه_asha': 23,
+  'عمال غاز_فطار': 24, 'عمال غاز_غداء': 25, 'عمال غاز_عشاء': 26,
+  'بهلارسيا_فطار': 27, 'بهلارسيا_فطار': 28,  // Fixed - should be single shift
+  'ناقلات_فطار': 29,  'ناقلات_فطار': 30,  // Fixed - should be single shift
+  'ملاريا_فطار': 31,   'ملاريا_فطار': 32,   // Fixed - should be single shift
+  'وحدات_فطار': 33,    'وحدات_فطار': 34,    // Fixed - should be single shift
+  'أشعة_فطار': 35,     'أشعة_فطار': 36,     // Fixed - should be single shift
+  'لبن تعقيم_فطار': 37, 'لبن تعقيم_فطار': 38, // Fixed - should be single shift
 };
 
-// Invoice row -> list of {dept, shift} to read and sum
-const INVOICE_ROW_SOURCES = [
-  // Row 0: فطار ٢٤ ساعة
-  [{ dept: 'عمال غاز', shift: 'fatr' }],
-  // Row 1: غداء ٢٤ ساعة
-  [{ dept: 'عمال غاز', shift: 'ghada' }],
-  // Row 2: عشاء ٢٤ ساعة
-  [{ dept: 'عمال غاز', shift: 'asha' }],
-  // Row 3: أطباء ٨ص–٨م
-  [{ dept: 'أطباء', shift: 'ghada' }],
-  // Row 4: أطباء ٨م–٨ص
-  [{ dept: 'أطباء', shift: 'asha' }],
-  // Row 5: تمريض ٨ص–٨م
-  [{ dept: 'تمريض', shift: 'ghada' }],
-  // Row 6: تمريض ٨م–٨ص
-  [{ dept: 'تمريض', shift: 'asha' }],
-  // Row 7: عمال ٨ص–٨م
-  [{ dept: 'عمال', shift: 'ghada' }],
-  // Row 8: عمال ٨م–٨ص
-  [{ dept: 'عمال', shift: 'asha' }],
-  // Row 9: معمل+بنك دم+صيدلي+أشعة+صيانة ٨ص–٨م
-  [{ dept: 'معمل', shift: 'ghada' }, { dept: 'بنك دم', shift: 'ghada' }, { dept: 'صيدلي طوارئ', shift: 'ghada' }, { dept: 'فني اشعة', shift: 'ghada' }, { dept: 'صيانة', shift: 'ghada' }],
-  // Row 10: معمل+بنك دم+صيدلي+أشعة+صيانة ٨م–٨ص
-  [{ dept: 'معمل', shift: 'asha' }, { dept: 'بنك دم', shift: 'asha' }, { dept: 'صيدلي طوارئ', shift: 'asha' }, { dept: 'فني اشعة', shift: 'asha' }, { dept: 'صيانة', shift: 'asha' }],
-  // Row 11: فنى تخدير+طوارئ+كاتب استقبال ٨ص–٨م
-  [{ dept: 'تخدير', shift: 'ghada' }, { dept: 'طوارئ', shift: 'ghada' }, { dept: 'كاتب استقبال', shift: 'ghada' }],
-  // Row 12: فنى تخدير+طوارئ+كاتب استقبال ٨م–٨ص
-  [{ dept: 'تخدير', shift: 'asha' }, { dept: 'طوارئ', shift: 'asha' }, { dept: 'كاتب استقبال', shift: 'asha' }],
-  // Row 13: أشعة وقائي
-  [{ dept: 'أشعة', shift: 'fatr' }],
-  // Row 14: ملاريا
-  [{ dept: 'ملاريا', shift: 'fatr' }],
-  // Row 15: الناقلات
-  [{ dept: 'ناقلات', shift: 'fatr' }],
-  // Row 16: البلهارسيا
-  [{ dept: 'بلهارسيا', shift: 'fatr' }],
-  // Row 17: لبن أشعة + مغسلة + تعقيم
-  [{ dept: 'لبن تعقيم', shift: 'fatr' }],
-];
-
-// Price row mapping (same column indices)
-const PRICE_DEFAULTS = [
-  140, 105, 140, 105, 140, 105, 140, 105, 140, 105, 140, 105,
-  140, 105, 140, 105, 140, 105, 140, 105, 140, 105, 140, 105,
-  55, 115, 55, 100, 100, 100, 100, 100, 10, 0
-];
-
-function readGridTotal(col) {
-  const gridTable = document.querySelector('#grid table.waffle');
-  if (!gridTable) return 0;
-  const rows = gridTable.querySelectorAll('tbody tr');
-  const ROWS = 19; // sheet.rows for page1
-  const totalRow = rows[ROWS - 3]; // row 16 (0-indexed)
-  if (!totalRow) return 0;
-  const cell = totalRow.children[col + 1]; // +1 for date column
-  if (!cell) return 0;
-  const txt = cell.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
-  return parseFloat(txt) || 0;
-}
-
-function readGridPrice(col) {
-  const gridTable = document.querySelector('#grid table.waffle');
-  if (!gridTable) return 0;
-  const rows = gridTable.querySelectorAll('tbody tr');
-  const ROWS = 19;
-  const priceRow = rows[ROWS - 2]; // row 17
-  if (!priceRow) return PRICE_DEFAULTS[col] || 0;
-  const cell = priceRow.children[col + 1];
-  if (!cell) return PRICE_DEFAULTS[col] || 0;
-  const txt = cell.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
-  return parseFloat(txt) || PRICE_DEFAULTS[col] || 0;
-}
-
-function fmtArabic(n) {
-  return String(n).replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
-}
-
-function syncInvoiceForm() {
-  if (!grandVal) return;
-
-  // Sync period subtitle
-  const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-  const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-  const period = (typeof window.currentPeriod !== 'undefined') ? window.currentPeriod : 1;
-  const start = period === 1 ? 1 : 16;
-  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  
-  // Convert to Arabic digits
-  function toArabicDigits(n) {
-    return String(n).replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
-  }
-  
-  if (invoicePeriod) {
-    invoicePeriod.textContent = `${toArabicDigits(start)} / ${toArabicDigits(month)} / ${toArabicDigits(year)}   الى   ${toArabicDigits(end)} / ${toArabicDigits(month)} / ${toArabicDigits(year)}`;
-  }
-
-  // Parse grand total for display (from report footer)
-  const raw = grandVal.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
-  const grandTotal = parseFloat(raw) || 0;
-
-  // Compute each invoice row from grid
-  INVOICE_ROW_SOURCES.forEach((sources, rowIdx) => {
-    const row = invoiceRows[rowIdx];
-    if (!row) return;
-
-    let totalQty = 0;
-    let weightedPriceSum = 0;
-    let totalVal = 0;
-
-    sources.forEach(({ dept, shift }) => {
-      const key = `${dept}_${shift}`;
-      const col = GRID_COL_MAP[key];
-      if (col === undefined) return;
-
-      const qty = readGridTotal(col);
-      const price = readGridPrice(col);
-      totalQty += qty;
-      totalVal += qty * price;
-      weightedPriceSum += price; // for average display
-    });
-
-    const avgPrice = sources.length > 0 ? weightedPriceSum / sources.length : 0;
-
-    // Update invoice cells
-    const qtyEl = row.querySelector('.invoice-qty');
-    const priceEl = row.querySelector('.invoice-price');
-    const totalEl = row.querySelector('.invoice-total');
-    if (qtyEl) qtyEl.textContent = totalQty ? fmtArabic(totalQty) : '';
-    if (priceEl) priceEl.textContent = avgPrice ? fmtArabic(Math.round(avgPrice)) : '';
-    if (totalEl) totalEl.textContent = totalVal ? fmtArabic(Math.round(totalVal)) : '';
-  });
-
-  // Update grand total
-  if (invoiceGrandTotal) {
-    invoiceGrandTotal.textContent = grandTotal ? fmtArabic(grandTotal) : '0';
-  }
-}
-
-// Helper: format number with Arabic digits
-function fmtArabic(n) {
-  return String(n).replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
-}
-
-// Initial sync and observe
-if (grandVal) {
-  syncInvoiceForm();
-  new MutationObserver(syncInvoiceForm).observe(grandVal, { childList: true, characterData: true, subtree: true });
-  // Also re-sync when report rows update
-  const reportBody = document.getElementById('reportBody');
-  if (reportBody) {
-    new MutationObserver(syncInvoiceForm).observe(reportBody, { childList: true, characterData: true, subtree: true });
-  }
-}
-
-// ===== Sync to tasmeeh form (amount with Arabic words) =====
-const tasmeehGenih = document.getElementById('tasmeehTotalGenih');
-const syncTasmeeh = () => {
-  if (!tasmeehGenih || !grandVal) return;
-  const raw = grandVal.textContent.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9.\-]/g, '');
-  const total = parseFloat(raw);
-  if (!Number.isFinite(total)) { tasmeehGenih.textContent = ''; return; }
-  const totalQirsh = Math.round(Math.abs(total) * 100);
-  const genihNum = Math.floor(totalQirsh / 100);
-  const genihText = String(genihNum);
-  const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
-  const arabicWords = numberToArabicWords(genihNum);
-  tasmeehGenih.textContent = arabicDigits + ' ' + arabicWords;
-  tasmeehGenih.style.fontSize = genihText.length <= 4 ? '1.6cqw' : genihText.length <= 6 ? '1.3cqw' : '1.05cqw';
-};
-
-// Arabic number to words (Egyptian format)
-function numberToArabicWords(n) {
-  if (n === 0) return 'صفر';
-  const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
-  const teens = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
-  const tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
-  const hundreds = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
-
-  if (n < 10) return ones[n];
-  if (n < 20) return teens[n - 10];
-  if (n < 100) {
-    const t = Math.floor(n / 10);
-    const o = n % 10;
-    if (o === 0) return tens[t];
-    return ones[o] + ' و' + tens[t];
-  }
-  if (n < 1000) {
-    const h = Math.floor(n / 100);
-    const rem = n % 100;
-    if (rem === 0) return hundreds[h];
-    return hundreds[h] + ' و' + numberToArabicWords(rem);
-  }
-  const th = Math.floor(n / 1000);
-  const rem = n % 1000;
-  let thWord = '';
-  if (th === 1) thWord = 'ألف';
-  else if (th === 2) thWord = 'ألفان';
-  else if (th >= 3 && th <= 10) thWord = numberToArabicWords(th) + ' آلاف';
-  else thWord = numberToArabicWords(th) + ' ألف';
-  if (rem === 0) return thWord;
-  return thWord + ' و' + numberToArabicWords(rem);
-}
-if (grandVal && tasmeehGenih) {
-  syncTasmeeh();
-  new MutationObserver(syncTasmeeh).observe(grandVal, { childList: true, characterData: true, subtree: true });
-}
-
-// ===== Sync period dates to tasmeeh form & invoice subtitle =====
-const tasmeehFrom = document.getElementById('tasmeehFrom');
-const tasmeehTo = document.getElementById('tasmeehTo');
-const syncTasmeehDates = () => {
-  if (!tasmeehFrom || !tasmeehTo) return;
-  const period = (typeof window.currentPeriod !== 'undefined') ? window.currentPeriod : 1;
-  const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-  const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-  const start = period === 1 ? 1 : 16;
-  const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  tasmeehFrom.textContent = `${start}/${month}/${year}`;
-  tasmeehTo.textContent = `${end}/${month}/${year}`;
-  // Also update invoice subtitle
-  if (invoicePeriod) {
-    invoicePeriod.textContent = `${start} / ${month} / ${year}   الى   ${end} / ${month} / ${year}`;
-  }
-};
-syncTasmeehDates();
-
-// Sync when period buttons clicked
-document.querySelectorAll('[data-action="applyPeriod1"]').forEach(btn => {
-  btn.addEventListener('click', () => { window.currentPeriod = 1; syncTasmeehDates(); syncInvoiceForm(); });
-});
-document.querySelectorAll('[data-action="applyPeriod2"]').forEach(btn => {
-  btn.addEventListener('click', () => { window.currentPeriod = 2; syncTasmeehDates(); syncInvoiceForm(); });
-});
-// Sync when month/year pickers change
-document.getElementById('monthPicker')?.addEventListener('change', () => { syncTasmeehDates(); syncInvoiceForm(); });
-document.getElementById('yearPicker')?.addEventListener('change', () => { syncTasmeehDates(); syncInvoiceForm(); });
-
-// ===== Print helpers =====
-function printFormSection(sectionId, cssId) {
-  const targetSection = document.getElementById(sectionId);
-  if (!targetSection) return;
-  
-  const isTasmeeh = sectionId === 'tasmeehFormSection';
-  const isInvoice = sectionId === 'disbursementFormSection';
-  let formContent = null;
-  
-  if (isInvoice) {
-    formContent = targetSection.querySelector('.invoice-form')?.cloneNode(true);
-  } else {
-    formContent = targetSection.querySelector('.disb-sheet')?.cloneNode(true);
-  }
-  
-  if (!formContent) return;
-  
-  const css = document.getElementById(cssId)?.textContent || '';
-  
-  // Create temporary print container at body level
-  const printContainer = document.createElement('div');
-  printContainer.id = 'tempPrintContainer';
-  printContainer.style.display = 'none';
-  printContainer.innerHTML = `<style>${css}</style>`;
-  printContainer.appendChild(formContent);
-  document.body.appendChild(printContainer);
-  
-  // Show only the print container for printing
-  const mainApp = document.querySelector('.app');
-  const wasAppHidden = mainApp?.style.display === 'none';
-  if (mainApp) mainApp.style.display = 'none';
-  printContainer.style.display = 'block';
-  printContainer.style.position = 'absolute';
-  printContainer.style.top = '0';
-  printContainer.style.left = '0';
-  printContainer.style.width = '100%';
-  printContainer.style.zIndex = '9999';
-  printContainer.style.background = '#fff';
-  printContainer.style.padding = '20px';
-  
-  // Print using Electron API to suppress headers/footers
-  if (window.electronAPI?.print) {
-    window.electronAPI.print({ silent: false, printBackground: true, header: false, footer: false });
-  } else {
-    window.print();
-  }
-  
-  // Restore after print
-  setTimeout(() => {
-    if (mainApp) mainApp.style.display = wasAppHidden ? 'none' : '';
-    printContainer.remove();
-  }, 1000);
-}
-
-// ===== Printing forms (استمارة العاملين / استمارة تسميح) =====
-document.querySelectorAll('[data-print-disb]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const isTasmeeh = btn.dataset.printDisb === 'tasmeehFormSection';
-    printFormSection(btn.dataset.printDisb, isTasmeeh ? 'tasmeehStyles' : 'disbStyles');
-  });
-});
-
-document.querySelectorAll('[data-action="printReport"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const sec = document.getElementById('report');
-    if (!sec) return;
-    const table = sec.querySelector('.report-body table').cloneNode(true);
-    const titleText = document.getElementById('sheetTitle')?.textContent || '';
-    const periodText = titleText.split(' — ').pop().trim();
-    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة التقرير</title>
-<style>
-  @page { size: A4 portrait; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  td.report-name { text-align: right; font-weight: bold; }
-  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
-  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style></head><body></body></html>`);
-    const head = w.document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
-    w.document.body.appendChild(head);
-    const h2 = w.document.createElement('h2');
-    h2.textContent = `فاتوره وجبات العاملين — ${periodLabel}`;
-    w.document.body.appendChild(h2);
-    w.document.body.appendChild(table);
-    const sigs = w.document.createElement('div');
-    sigs.className = 'signatures';
-    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
-      const d = w.document.createElement('div');
-      d.innerHTML = `<strong>${role}</strong>: ____________`;
-      sigs.appendChild(d);
-    });
-    w.document.body.appendChild(sigs);
-    const note = w.document.createElement('div');
-    note.className = 'note';
-    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
-    w.document.body.appendChild(note);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
-  });
-});
-
-document.querySelectorAll('[data-action="printPaperSummary"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const sec = document.getElementById('paperSummarySection');
-    if (!sec) return;
-    const wrap = document.getElementById('paperSummary');
-    const table = wrap?.querySelector('table')?.cloneNode(true);
-    if (!table) return;
-    const titleText = document.getElementById('sheetTitle')?.textContent || '';
-    const periodText = titleText.split(' — ').pop().trim();
-    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة البيان</title>
-<style>
-  @page { size: A4 landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style></head><body></body></html>`);
-    const head = w.document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
-    w.document.body.appendChild(head);
-    const h2 = w.document.createElement('h2');
-    h2.textContent = `بيان بإجمالي عدد الوجبات للعاملين — ${periodLabel}`;
-    w.document.body.appendChild(h2);
-    w.document.body.appendChild(table);
-    const sigs = w.document.createElement('div');
-    sigs.className = 'signatures';
-    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
-      const d = w.document.createElement('div');
-      d.innerHTML = `<strong>${role}</strong>: ____________`;
-      sigs.appendChild(d);
-    });
-    w.document.body.appendChild(sigs);
-    const note = w.document.createElement('div');
-    note.className = 'note';
-    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
-    w.document.body.appendChild(note);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
-  });
-});
-
-// Print all period forms in sequence
-document.getElementById('printAllPeriod')?.addEventListener('click', () => {
-  const forms = [
-    { id: 'report', css: 'report', title: 'فاتوره العاملين' },
-    { id: 'paperSummarySection', css: 'paper', title: 'البيان' },
-    { id: 'disbursementFormSection', css: 'disb', title: 'استمارة العاملين' },
-    { id: 'tasmeehFormSection', css: 'tasmeeh', title: 'استمارة تسميح' }
-  ];
-
-  let index = 0;
-  function printNext() {
-    if (index >= forms.length) return;
-    const form = forms[index];
-    const sec = document.getElementById(form.id);
-    if (!sec) { index++; printNext(); return; }
-
-    if (form.css === 'disb') {
-      const css = document.getElementById('disbStyles')?.textContent || '';
-      // Use .invoice-form selector for the new form
-      const sheet = document.querySelector('#disbursementFormSection .invoice-form')?.cloneNode(true);
-      if (!sheet) { index++; printNext(); return; }
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-      document.body.appendChild(frame);
-      frame.srcdoc =
-        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
-        css +
-        'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
-        sheet.outerHTML +
-        '</body></html>';
-      frame.onload = () => {
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
-        setTimeout(() => {
-          frame.remove();
-          index++;
-          setTimeout(printNext, 500);
-        }, 1500);
-      };
-      return;
-    }
-
-    if (form.css === 'tasmeeh') {
-      const css = document.getElementById('tasmeehStyles')?.textContent || '';
-      const sheet = document.querySelector('#tasmeehFormSection .disb-sheet')?.cloneNode(true);
-      if (!sheet) { index++; printNext(); return; }
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-      document.body.appendChild(frame);
-      frame.srcdoc =
-        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
-        css +
-        'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
-        sheet.outerHTML +
-        '</body></html>';
-      frame.onload = () => {
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
-        setTimeout(() => {
-          frame.remove();
-          index++;
-          setTimeout(printNext, 500);
-        }, 1500);
-      };
-      return;
-    }
-
-    let css = '';
-    let content = '';
-
-    if (form.css === 'report') {
-      const titleText = document.getElementById('sheetTitle')?.textContent || '';
-      const periodText = titleText.split(' — ').pop().trim();
-      const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-      const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-      const periodLabel1 = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-
-      css = `<style>
-  @page { size: A4 portrait; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  td.report-name { text-align: right; font-weight: bold; }
-  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
-  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style>`;
-      const tbl = document.querySelector('#report .report-body table')?.cloneNode(true);
-      if (!tbl) { index++; printNext(); return; }
-      content = `<div class="head"><div class="org-name">${APP_CONFIG.invoiceOrgName}</div></div>
-<h2>فاتوره وجبات العاملين — ${periodLabel1}</h2>` + tbl.outerHTML +
-`<div class="signatures" style="display:flex;justify-content:space-between;margin-top:40px;">
-<div><strong>مسؤول التغذية - محمد الثلث</strong>: ____________</div>
-<div><strong>المدير المالي</strong>: ____________</div>
-<div><strong>مدير المستشفى</strong>: ____________</div>
-</div>
-<div class="note" style="text-align:center;font-size:8pt;color:#666;margin-top:14px;">هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط</div>`;
-    } else if (form.css === 'paper') {
-      const wrap = document.getElementById('paperSummary');
-      const tbl = wrap?.querySelector('table')?.cloneNode(true);
-      if (!tbl) { index++; printNext(); return; }
-      const titleText = document.getElementById('sheetTitle')?.textContent || '';
-      const periodText = titleText.split(' — ').pop().trim();
-      const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-      const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-      const periodLabel2 = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-
-      css = `<style>
-  @page { size: A4 landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style>`;
-      content = `<div class="head"><div class="org-name">${APP_CONFIG.invoiceOrgName}</div></div>
-<h2>بيان بإجمالي عدد الوجبات للعاملين — ${periodLabel2}</h2>` + tbl.outerHTML +
-`<div class="signatures" style="display:flex;justify-content:space-between;margin-top:40px;">
-<div><strong>مسؤول التغذية - محمد الثلث</strong>: ____________</div>
-<div><strong>المدير المالي</strong>: ____________</div>
-<div><strong>مدير المستشفى</strong>: ____________</div>
-</div>
-<div class="note" style="text-align:center;font-size:8pt;color:#666;margin-top:14px;">هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط</div>`;
-    }
-
-    const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-    document.body.appendChild(frame);
-    frame.srcdoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' + css + 'body{margin:0;background:#fff}</style></head><body>' + content + '</body></html>';
-    frame.onload = () => {
-      frame.contentWindow.focus();
-      frame.contentWindow.print();
-      setTimeout(() => {
-        frame.remove();
-        index++;
-        setTimeout(printNext, 500);
-      }, 1500);
-    };
-  }
-  printNext();
-});
-
-// ===== Saved Invoices Dropdown (following page7 pattern) =====
-// Shows both cloud (☁️) and local (📄) saved invoices for this sheet
+// ===== Saved Invoices Dropdown =====
 (function() {
   const select = document.getElementById('savedInvoicesSelect');
   const refreshBtn = document.getElementById('refreshSavedInvoicesBtn');
   
-  // Sheet ID from config (page1 = 'page1')
+  if (!select) return;
+  
   const SHEET_ID = 'page1';
   
-  // Format date for display
   function formatDate(ts) {
     if (!ts) return '';
     const d = ts.seconds ? new Date(ts.seconds * 1000) : (ts.toDate ? ts.toDate() : new Date(ts));
     return d.toLocaleString('ar-EG');
   }
   
-  // Get period key from a report record
   function periodOfRecord(rec, key) {
     const pk = rec.periodKey || rec.id || key;
     if (!pk) return null;
@@ -1041,60 +133,77 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     return null;
   }
   
-  // Populate dropdown with saved invoices (cloud + local), filtered by sheetId
+  // Show ONLY local reports first (they load immediately)
+  async function loadLocalReports() {
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      const localSheet = local[SHEET_ID] || {};
+      const entries = [];
+      Object.entries(localSheet).forEach(([key, rec]) => {
+        const p = periodOfRecord(rec, key);
+        if (p) {
+          entries.push({ value: key, p, source: 'local', data: rec });
+        }
+      });
+      return entries;
+    } catch (_) { return []; }
+  }
+  
+  // Show cloud reports after delay (for Electron with Firebase)
+  async function loadCloudReports() {
+    if (!window.Cloud || !window.FirebaseInit) {
+      return [];
+    }
+    try {
+      const readyPromise = window.FirebaseInit.ready();
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Firebase timeout')), 5000));
+      await Promise.race([readyPromise, timeoutPromise]);
+      const cloudReports = await window.Cloud.listReports(500);
+      return cloudReports
+        .filter(r => r.sheetId === SHEET_ID || r.sheetId === 'page1')
+        .map(r => ({ ...r, _source: 'cloud' }));
+    } catch (e) {
+      console.warn('Cloud reports skipped:', e.message);
+      return [];
+    }
+  }
+  
   async function populateInvoicePeriodSel() {
     if (!select) return;
     select.disabled = true;
     select.innerHTML = '<option value="">جاري التحميل...</option>';
     
-    let entries = []; // { value, p, source, data }
+    // Step 1: Load local reports immediately
+    const localEntries = await loadLocalReports();
     
-    // Load local reports from localStorage
-    try {
-      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
-      // page1 stores under SHEET_ID key
-      const localSheet = local[SHEET_ID] || {};
-      Object.entries(localSheet).forEach(([key, rec]) => {
-        const p = periodOfRecord(rec, key);
-        const pk = p ? `${p.year}-${p.month}-${p.period}` : key;
-        if (!pk) return;
-        entries.push({ value: key, p, source: 'local', data: rec });
-      });
-    } catch (_) { /* ignore */ }
+    // Step 2: Add cloud reports after delay
+    const cloudEntries = await loadCloudReports();
     
-    // Load cloud reports, filtered by sheetId
-    if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
-      try {
-        // Wait for Firebase SDK to be fully loaded
-        await window.FirebaseInit.ready();
-        const allCloud = await window.Cloud.listReports(500);
-        allCloud.forEach(r => {
-          // Only include reports for this sheet (page1)
-          if (r.sheetId === SHEET_ID || r.sheetId === SHEET_ID.replace('page', '')) {
-            const p = periodOfRecord(r, r.id);
-            if (p) {
-              entries.push({ value: r.id || r.periodKey, p, source: 'cloud', data: r });
-            }
-          }
-        });
-      } catch (e) {
-        console.error('Failed to load cloud reports:', e);
-      }
+    // Combine
+    const allEntries = localEntries.concat(cloudEntries);
+    
+    if (!allEntries.length) {
+      select.innerHTML = '<option value="">لا توجد فاتورات محفوظة</option>';
+      select.disabled = false;
+      return;
     }
     
     // Sort by date (newest first)
-    entries.sort((a, b) => {
-      const pa = a.p || { year: 0, month: 0, period: 0 };
-      const pb = b.p || { year: 0, month: 0, period: 0 };
-      return (pb.year - pa.year) || (pb.month - pa.month) || (pb.period - pa.period);
-    });
+    allEntries.sort((a, b) => {
+      const ta = a.p ? a.p.year * 12 + a.p.month : 0;
+      const pb = b.p ? b.p.year * 12 + b.p.month : 0;
+      return pb - pa;
+    }
+    );
     
     // Remove duplicates by value
     const seen = new Set();
-    entries.forEach(e => {
+    select.innerHTML = '<option value="">— اختر فاتوره محفوظه —</option>';
+    allEntries.forEach(e => {
       if (!seen.has(e.value)) {
         seen.add(e.value);
-        select.innerHTML += `<option value="${e.value}" data-source="${e.source}">${e.p ? `${e.p.year}-${e.p.month}-P${e.period}` : e.value} ${e.source === 'cloud' ? '☁️' : '📄'}</option>`;
+        select.innerHTML += `<option value="${e.value}" data-source="${e.source}">${e.p ? `${e.p.year}-${e.p.month}-P${e.period}` : e.value} ${e.source === 'local' ? '📄' : '☁️'}</option>`;
       }
     });
     
@@ -1103,25 +212,22 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
   
   // Load a selected invoice period into the report grid
   async function loadInvoicePeriod(value) {
+    // Try local first
     let rec = null;
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      const key = String(value).startsWith('local:') ? String(value).slice(6) : value;
+      rec = (local[SHEET_ID] || {})[key];
+    } catch (_) { rec = null; }
     
-    // Try cloud first
-    if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
+    // If not in local, try cloud
+    if (!rec && window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
       try {
         await window.FirebaseInit.ready();
         const reports = await window.Cloud.listReports(500);
         rec = reports.find(r => r.id === value) ||
               reports.find(r => r.sheetId === SHEET_ID && r.periodKey === value);
-      } catch (_) { /* fall through to local */ }
-    }
-    
-    // Try local if not found in cloud
-    if (!rec) {
-      try {
-        const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
-        const key = String(value).startsWith('local:') ? String(value).slice(6) : value;
-        rec = (local[SHEET_ID] || {})[key];
-      } catch (_) { rec = null; }
+      } catch (_) { /* fall through */ }
     }
     
     if (!rec || !Array.isArray(rec.rows)) {
@@ -1178,14 +284,14 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     refreshBtn.addEventListener('click', populateInvoicePeriodSel);
   }
   
-  // Initial load - wait for Firebase if configured, then load
+  // Initial load - show local reports immediately, then cloud after delay
   populateInvoicePeriodSel();
   
   // Also refresh after saving a new report
   const saveBtn = document.getElementById('saveReportCloudBtn');
   if (saveBtn) {
     saveBtn.addEventListener('click', () => {
-      setTimeout(populateInvoicePeriodSel, 1000);
+      setTimeout(populateInvoicePeriodSel, 500);
     });
   }
 })();
