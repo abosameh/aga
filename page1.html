@@ -1014,10 +1014,14 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
   printNext();
 });
 
-// ===== Saved Invoices Dropdown =====
+// ===== Saved Invoices Dropdown (following page7 pattern) =====
+// Shows both cloud (☁️) and local (📄) saved invoices for this sheet
 (function() {
   const select = document.getElementById('savedInvoicesSelect');
   const refreshBtn = document.getElementById('refreshSavedInvoicesBtn');
+  
+  // Sheet ID from config (page1 = 'page1')
+  const SHEET_ID = 'page1';
   
   // Format date for display
   function formatDate(ts) {
@@ -1026,146 +1030,162 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     return d.toLocaleString('ar-EG');
   }
   
-  // Load local reports from localStorage
-  function loadLocalReports() {
-    try {
-      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
-      return Object.values(local).flat();
-    } catch (e) {
-      return [];
-    }
+  // Get period key from a report record
+  function periodOfRecord(rec, key) {
+    const pk = rec.periodKey || rec.id || key;
+    if (!pk) return null;
+    const m = String(pk).match(/(\d{4})_(\d{1,2})_P([12])/);
+    if (m) return { year: +m[1], month: +m[2], period: +m[3] };
+    const d = String(pk).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (d) return { year: +d[3], month: +d[2], period: d[1] >= 16 ? 2 : 1 };
+    return null;
   }
   
-  // Populate dropdown with saved invoices (cloud + local)
-  async function loadSavedInvoices() {
+  // Populate dropdown with saved invoices (cloud + local), filtered by sheetId
+  async function populateInvoicePeriodSel() {
     if (!select) return;
-    
     select.disabled = true;
     select.innerHTML = '<option value="">جاري التحميل...</option>';
     
-    let allReports = [];
+    let entries = []; // { value, p, source, data }
     
-    // Load local reports
-    const localReports = loadLocalReports();
-    allReports = allReports.concat(localReports.map(r => ({ ...r, _source: 'local' })));
+    // Load local reports from localStorage
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      // page1 stores under SHEET_ID key
+      const localSheet = local[SHEET_ID] || {};
+      Object.entries(localSheet).forEach(([key, rec]) => {
+        const p = periodOfRecord(rec, key);
+        const pk = p ? `${p.year}-${p.month}-${p.period}` : key;
+        if (!pk) return;
+        entries.push({ value: key, p, source: 'local', data: rec });
+      });
+    } catch (_) { /* ignore */ }
     
-    // Load cloud reports if Firebase is configured and ready
+    // Load cloud reports, filtered by sheetId
     if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
       try {
         // Wait for Firebase SDK to be fully loaded
         await window.FirebaseInit.ready();
-        const cloudReports = await window.Cloud.listReports();
-        allReports = allReports.concat(cloudReports.map(r => ({ ...r, _source: 'cloud' })));
+        const allCloud = await window.Cloud.listReports(500);
+        allCloud.forEach(r => {
+          // Only include reports for this sheet (page1)
+          if (r.sheetId === SHEET_ID || r.sheetId === SHEET_ID.replace('page', '')) {
+            const p = periodOfRecord(r, r.id);
+            if (p) {
+              entries.push({ value: r.id || r.periodKey, p, source: 'cloud', data: r });
+            }
+          }
+        });
       } catch (e) {
         console.error('Failed to load cloud reports:', e);
       }
     }
     
-    if (!allReports.length) {
-      select.innerHTML = '<option value="">لا توجد فاتورات محفوظة</option>';
-      select.disabled = false;
-      return;
-    }
-    
     // Sort by date (newest first)
-    allReports.sort((a, b) => {
-      const ta = a.createdAt ? (a.createdAt.seconds ? a.createdAt.seconds * 1000 : (a.createdAt.toDate ? a.createdAt.toDate().getTime() : Date.parse(a.createdAt))) : 0;
-      const tb = b.createdAt ? (b.createdAt.seconds ? b.createdAt.seconds * 1000 : (b.createdAt.toDate ? b.createdAt.toDate().getTime() : Date.parse(b.createdAt))) : 0;
-      return tb - ta;
+    entries.sort((a, b) => {
+      const pa = a.p || { year: 0, month: 0, period: 0 };
+      const pb = b.p || { year: 0, month: 0, period: 0 };
+      return (pb.year - pa.year) || (pb.month - pa.month) || (pb.period - pa.period);
     });
     
-    select.innerHTML = '<option value="">— اختر فاتوره محفوظه —</option>';
-    allReports.forEach(rep => {
-      const title = `${rep.sheetTitle || rep.sheetId} — ${rep.periodLabel || rep.periodKey || ''}`;
-      const meta = `${rep.userName || ''} • ${formatDate(rep.createdAt)} ${rep._source === 'local' ? '💾' : '☁️'}`;
-      const opt = document.createElement('option');
-      opt.value = rep.id;
-      opt.textContent = `${title} (${meta})`;
-      opt.dataset.rep = JSON.stringify(rep);
-      select.appendChild(opt);
+    // Remove duplicates by value
+    const seen = new Set();
+    entries.forEach(e => {
+      if (!seen.has(e.value)) {
+        seen.add(e.value);
+        select.innerHTML += `<option value="${e.value}" data-source="${e.source}">${e.p ? `${e.p.year}-${e.p.month}-P${e.period}` : e.value} ${e.source === 'cloud' ? '☁️' : '📄'}</option>`;
+      }
     });
     
     select.disabled = false;
   }
   
-  // Load selected invoice into the report
-  async function loadInvoice(rep) {
-    if (!rep || !rep.rows) return;
-    setStatusEl('جاري تحميل الفاتوره...');
+  // Load a selected invoice period into the report grid
+  async function loadInvoicePeriod(value) {
+    let rec = null;
     
-    // Clear current grid
-    const gridTable = document.querySelector('#grid table.waffle');
-    if (gridTable) {
-      const inputs = gridTable.querySelectorAll('input[data-r][data-c]');
-      inputs.forEach(inp => { inp.value = ''; inp.dispatchEvent(new Event('change')); });
+    // Try cloud first
+    if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
+      try {
+        await window.FirebaseInit.ready();
+        const reports = await window.Cloud.listReports(500);
+        rec = reports.find(r => r.id === value) ||
+              reports.find(r => r.sheetId === SHEET_ID && r.periodKey === value);
+      } catch (_) { /* fall through to local */ }
+    }
+    
+    // Try local if not found in cloud
+    if (!rec) {
+      try {
+        const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+        const key = String(value).startsWith('local:') ? String(value).slice(6) : value;
+        rec = (local[SHEET_ID] || {})[key];
+      } catch (_) { rec = null; }
+    }
+    
+    if (!rec || !Array.isArray(rec.rows)) {
+      setStatus('تعذر تحميل الفاتورة المحفوظة');
+      return;
     }
     
     // Map report rows to grid cells
-    // reportRows is from sheet-engine.js, we need to match by label
     if (window.reportRows) {
-      const labelToRow = {};
-      window.reportRows.forEach((r, i) => {
-        labelToRow[r.label] = i;
-      });
+      const byLabel = {};
+      rec.rows.forEach(r => { byLabel[String(r.label || '').trim()] = r; });
+      const foundAny = document.querySelectorAll('#grid table.waffle tbody tr').some(r => 
+        byLabel[String(r.cells[1]?.textContent || '').trim()]
+      );
       
-      rep.rows.forEach(repRow => {
-        const rowIdx = labelToRow[repRow.label];
-        if (rowIdx === undefined) return;
-        const row = window.reportRows[rowIdx];
-        if (!row || !row.pairs) return;
-        
-        // Distribute quantity across pairs (shifts)
-        // For simplicity, put all in first pair
-        if (row.pairs.length > 0) {
-          const firstPair = row.pairs[0];
-          const cell = gridTable.querySelector(`input[data-r="${firstPair.r}"][data-c="${firstPair.c}"]`);
-          if (cell) {
-            cell.value = repRow.qty;
-            cell.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelectorAll('#grid table.waffle tbody tr').forEach((r, i) => {
+        const label = r.cells[1]?.textContent || '';
+        const src = byLabel[String(label).trim()] || (foundAny ? null : rec.rows[i]);
+        if (src) {
+          // Set quantity in the first shift pair
+          const firstPair = rec.rows.find(r2 => r2.label && r2.label === label);
+          if (firstPair) {
+            const cell = document.querySelector(`#grid table.waffle tbody tr:nth-child(${i+1}) input[data-r="${firstPair.r}"][data-c="${firstPair.c}"]`);
+            if (cell) {
+              cell.value = src.qty;
+              cell.dispatchEvent(new Event('change', { bubbles: true }));
+            }
           }
         }
       });
     }
     
-    // Update UI
+    // Update invoice form and tasmeeh
     if (window.syncInvoiceForm) window.syncInvoiceForm();
     if (window.syncTasmeehDates) window.syncTasmeehDates();
     
-    setStatusEl('✅ تم تحميل الفاتوره');
+    setStatus('✅ تم تحميل الفاتورة');
     
-    // Reset dropdown
+    // Reset dropdown selection
     select.value = '';
   }
   
   // Event listeners
   if (select) {
-    select.addEventListener('change', async () => {
-      const selectedOption = select.options[select.selectedIndex];
-      if (selectedOption.value) {
-        try {
-          const rep = JSON.parse(selectedOption.dataset.rep);
-          await loadInvoice(rep);
-        } catch (e) {
-          console.error('Failed to load invoice:', e);
-          setStatusEl('❌ فشل تحميل الفاتوره');
-        }
+    select.addEventListener('change', async (e) => {
+      const value = select.value;
+      if (value) {
+        await loadInvoicePeriod(value);
       }
     });
   }
   
   if (refreshBtn) {
-    refreshBtn.addEventListener('click', loadSavedInvoices);
+    refreshBtn.addEventListener('click', populateInvoicePeriodSel);
   }
   
-  // Initial load
-  loadSavedInvoices();
+  // Initial load - wait for Firebase if configured, then load
+  populateInvoicePeriodSel();
   
   // Also refresh after saving a new report
   const saveBtn = document.getElementById('saveReportCloudBtn');
   if (saveBtn) {
     saveBtn.addEventListener('click', () => {
-      // Wait a bit for the save to complete, then refresh
-      setTimeout(loadSavedInvoices, 1000);
+      setTimeout(populateInvoicePeriodSel, 1000);
     });
   }
 })();
