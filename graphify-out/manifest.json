@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "js/sheet-engine.js": {
-    "mtime": 1798728847.8270812,
-    "ast_hash": "950f10842e112a0c9032a51edc3589c1",
+    "mtime": 1798744228.7872887,
+    "ast_hash": "12204537a5ad56d72ffa3287cd2e94c0",
     "semantic_hash": ""
   },
   "js/storage.js": {
@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "js/summary-engine.js": {
-    "mtime": 1798728862.6043336,
-    "ast_hash": "33537613dbcd7f87ff49990051e01c1a",
+    "mtime": 1798743418.673267,
+    "ast_hash": "a4bdfcdec4363068577c617f73ab1e98",
     "semantic_hash": ""
   },
   "js/utils.js": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "js/work-engine.js": {
-    "mtime": 1798728862.6038787,
-    "ast_hash": "da9bb8ee8eaa25ec9b29170e7895be00",
+    "mtime": 1798743418.6725817,
+    "ast_hash": "b0855a238b5463edd094d702e0f126a5",
     "semantic_hash": ""
   },
   "package.json": {
@@ -165,8 +165,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798069860.97386,
-    "ast_hash": "85d3c4bc0fd796969b26c15eb0feaf80",
+    "mtime": 1798743418.7736423,
+    "ast_hash": "59cf90de7b3fa251e3504e30a11128d3",
     "semantic_hash": ""
   },
   "ocr.html": {
@@ -210,8 +210,8 @@
     "semantic_hash": ""
   },
   "page8.html": {
-    "mtime": 1798729268.8430877,
-    "ast_hash": "be838b7db405f2b8b3f849a4ebde1547",
+    "mtime": 1798743418.7043912,
+    "ast_hash": "7e8c2c2f72fd4d913d8339e6cfbcbf1a",
     "semantic_hash": ""
   },
   "pages/template-summary.html": {
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   "js/page10-engine.js": {
-    "mtime": 1798728862.6034005,
-    "ast_hash": "3e028e800d3894933803177468fd518e",
+    "mtime": 1798743418.6718764,
+    "ast_hash": "17629d3d9517c27f4465f6fc58adc5f3",
     "semantic_hash": ""
   },
   "artifact.html": {
@@ -440,8 +440,8 @@
     "semantic_hash": ""
   },
   "page9.html": {
-    "mtime": 1798729474.9350908,
-    "ast_hash": "b38b31d8a1cef30ea98b3978cb035ed5",
+    "mtime": 1798743418.7318225,
+    "ast_hash": "ed80dd9e78f2c845eebb4254571dfa39",
     "semantic_hash": ""
   },
   "pics/10.jpg": {

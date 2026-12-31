@@ -64,6 +64,13 @@ const SheetApp = (() => {
   }
 
   async function bootstrap() {
+    /* Render the grid shell first so the table appears immediately;
+     * auth, permissions and cloud/local data hydrate afterwards.
+     * Saved data is still only applied after the permission gate below. */
+    buildGrid();
+    buildReportRows();
+    updateHeader();
+
     if (await Auth.guardBootstrap()) return;
 
     /* Wait for auth state to settle before reading the profile —
@@ -85,18 +92,14 @@ const SheetApp = (() => {
     }
 
     if (userChipEl) {
-      userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+      userChipEl.textContent = profile.name || profile.displayName || profile.email || (profile.isGuest ? 'وضع محلي' : '');
     }
 
     setStatusEl('جاهز');
-    buildGrid();
-    buildReportRows();
-    updateHeader();
     bindToolbar();
     wirePeriodSync();
     applyPermissions();
-    await refreshSavedReports();
-    await loadOnlineSilent();
+    await Promise.all([refreshSavedReports(), loadOnlineSilent()]);
     return;
   }
 
@@ -821,10 +824,16 @@ const SheetApp = (() => {
   }
 
   async function loadOnlineSilent() {
+    const key = periodKey();
+    /* Apply the local copy immediately so data paints without waiting
+     * for the network; the cloud copy replaces it only if it wins. */
+    const localRec = dropTombstonedGrid(Storage.getRecord(sheet.id, key), key);
+    if (localRec && sigOk(localRec)) applyData(localRec.cells || localRec, localRec._meta);
     let cloudRec = null;
-    if (FirebaseInit.isConfigured()) cloudRec = await Cloud.getGrid(sheet.id, periodKey());
-    const rec = pickUsableRecord(dropTombstonedGrid(cloudRec, periodKey()), dropTombstonedGrid(Storage.getRecord(sheet.id, periodKey()), periodKey()));
-    if (rec) applyData(rec.cells || rec, rec._meta);
+    if (FirebaseInit.isConfigured()) cloudRec = await Cloud.getGrid(sheet.id, key);
+    cloudRec = dropTombstonedGrid(cloudRec, key);
+    const rec = pickUsableRecord(cloudRec, localRec);
+    if (rec && rec !== localRec) applyData(rec.cells || rec, rec._meta);
   }
 
   /* ---------- cloud reports (saved invoices) ---------- */

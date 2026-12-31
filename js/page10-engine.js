@@ -93,7 +93,7 @@ const Page10App = (() => {
       }
 
       const chip = document.getElementById('userChip');
-      if (chip) chip.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+      if (chip) chip.textContent = profile.name || profile.displayName || profile.email || (profile.isGuest ? 'وضع محلي' : '');
       const adminLink = document.getElementById('adminLink');
       if (adminLink) adminLink.style.display = (profile && profile.role === 'admin') ? '' : 'none';
       const logoutBtn = document.getElementById('logoutBtn');

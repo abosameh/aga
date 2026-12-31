@@ -398,7 +398,7 @@ async function initPage8Auth() {
   /* Update user chip */
   const userChipEl = document.getElementById('userChip');
   if (userChipEl) {
-    userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+    userChipEl.textContent = profile.name || profile.displayName || profile.email || (profile.isGuest ? 'وضع محلي' : '');
   }
 
   /* Show/hide admin link */

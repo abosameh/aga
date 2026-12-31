@@ -350,7 +350,7 @@ async function initPage9Auth() {
   if (submitBtn) submitBtn.disabled = !canSave;
 
   const userChipEl = document.getElementById('userChip');
-  if (userChipEl) userChipEl.textContent = profile.name || (profile.isGuest ? 'وضع محلي' : '');
+  if (userChipEl) userChipEl.textContent = profile.name || profile.displayName || profile.email || (profile.isGuest ? 'وضع محلي' : '');
 
   const isOnline = FirebaseInit.isConfigured() && !profile.isGuest;
   const logoutBtn = document.getElementById('logoutBtn');

@@ -168,6 +168,7 @@ table.waffle tr.price-row td { background: #fdf6e3; }
 body.offline .offline-indicator { opacity: 1; transform: translateY(0); }
 
 /* User chip + saved reports */
+.user-chip:empty { display: none; }
 .user-chip {
   display: inline-block; font-size: 12px; font-weight: 700; color: #0d47a1;
   background: #e8f0fe; border-radius: 20px; padding: 4px 12px;
