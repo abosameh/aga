@@ -396,6 +396,44 @@ const reportBody = document.getElementById('reportBody');
 if (reportBody) disbObserver.observe(reportBody, { childList: true, characterData: true, subtree: true });
 syncDisbSection('reportBody', 'reportGrandQty', 'reportGrandVal', 'disbTotalGenihNafaqa', 'disbTotalQirshNafaqa');
 
+// ===== Arabic digits (٠١٢٣) for grid inputs, paper summary and report =====
+function arabicizeText(el) {
+  if (!el) return;
+  const t = el.textContent;
+  if (/[0-9]/.test(t)) {
+    const n = t.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    if (n !== t) el.textContent = n;
+  }
+}
+function arabicizeCells(root) {
+  if (!root) return;
+  root.querySelectorAll('td, th').forEach(td => {
+    if (document.activeElement !== td) arabicizeText(td);
+  });
+}
+function arabicizeGridTotals() {
+  const rows = document.querySelectorAll('#grid table.waffle tbody tr');
+  const start = 19 - 3;
+  for (let r = start; r < rows.length; r++) arabicizeCells(rows[r]);
+}
+{
+  const gridEl = document.getElementById('grid');
+  if (gridEl) {
+    gridEl.addEventListener('focusout', e => {
+      const td = e.target.closest && e.target.closest('td[contenteditable="true"]');
+      if (td) arabicizeText(td);
+    });
+    new MutationObserver(arabicizeGridTotals).observe(gridEl, { childList: true, characterData: true, subtree: true });
+  }
+  const paperEl = document.getElementById('paperSummary');
+  if (paperEl) new MutationObserver(() => arabicizeCells(paperEl)).observe(paperEl, { childList: true, characterData: true, subtree: true });
+  const reportSec = document.getElementById('report');
+  if (reportSec) new MutationObserver(() => arabicizeCells(reportSec)).observe(reportSec, { childList: true, characterData: true, subtree: true });
+  arabicizeGridTotals();
+  arabicizeCells(paperEl);
+  arabicizeCells(reportSec);
+}
+
 // Tasmeeh sync
 const tasmeehGenih = document.getElementById('tasmeehTotalGenihNafaqa');
 const grandVal = document.getElementById('reportGrandVal');
@@ -459,8 +497,8 @@ function syncTasmeehDates() {
   const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
   const start = period === 1 ? 1 : 16;
   const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  const dateStr = `${start}/${month}/${year}`;
-  const dateEnd = `${end}/${month}/${year}`;
+  const dateStr = fmtArabic(`${start} / ${month} / ${year}`);
+  const dateEnd = fmtArabic(`${end} / ${month} / ${year}`);
   if (tasmeehFrom) tasmeehFrom.textContent = dateStr;
   if (tasmeehTo) tasmeehTo.textContent = dateEnd;
 }

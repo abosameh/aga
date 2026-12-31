@@ -630,13 +630,51 @@ function formatReportBreakdown() {
     const cell = tr?.querySelector('.report-name') || tr?.children[1];
     if (!cell) return;
     const parts = def.pairs.map(p => { const c = reportPairCol(p); return c >= 0 ? readGridTotal(c) : 0; });
-    const text = `${def.label} {${parts.join('+')}}`;
+    const text = `${fmtArabic(def.label)} {${fmtArabic(parts.join('+'))}}`;
     if (cell.textContent !== text) cell.textContent = text;
   });
 }
 {
   const rb = document.getElementById('reportBody');
   if (rb) new MutationObserver(formatReportBreakdown).observe(rb, { childList: true, characterData: true, subtree: true });
+}
+
+// ===== Arabic digits (٠١٢٣) for grid inputs, paper summary and report =====
+function arabicizeText(el) {
+  if (!el) return;
+  const t = el.textContent;
+  if (/[0-9]/.test(t)) {
+    const n = fmtArabic(t);
+    if (n !== t) el.textContent = n;
+  }
+}
+function arabicizeCells(root) {
+  if (!root) return;
+  root.querySelectorAll('td, th').forEach(td => {
+    if (document.activeElement !== td) arabicizeText(td);
+  });
+}
+function arabicizeGridTotals() {
+  const rows = document.querySelectorAll('#grid table.waffle tbody tr');
+  const start = 19 - 3;
+  for (let r = start; r < rows.length; r++) arabicizeCells(rows[r]);
+}
+{
+  const gridEl = document.getElementById('grid');
+  if (gridEl) {
+    gridEl.addEventListener('focusout', e => {
+      const td = e.target.closest && e.target.closest('td[contenteditable="true"]');
+      if (td) arabicizeText(td);
+    });
+    new MutationObserver(arabicizeGridTotals).observe(gridEl, { childList: true, characterData: true, subtree: true });
+  }
+  const paperEl = document.getElementById('paperSummary');
+  if (paperEl) new MutationObserver(() => arabicizeCells(paperEl)).observe(paperEl, { childList: true, characterData: true, subtree: true });
+  const reportSec = document.getElementById('report');
+  if (reportSec) new MutationObserver(() => arabicizeCells(reportSec)).observe(reportSec, { childList: true, characterData: true, subtree: true });
+  arabicizeGridTotals();
+  arabicizeCells(paperEl);
+  arabicizeCells(reportSec);
 }
 
 // ===== Sync to tasmeeh form (amount with Arabic words) =====
@@ -702,8 +740,8 @@ const syncTasmeehDates = () => {
   const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
   const start = period === 1 ? 1 : 16;
   const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  tasmeehFrom.textContent = `${start}/${month}/${year}`;
-  tasmeehTo.textContent = `${end}/${month}/${year}`;
+  tasmeehFrom.textContent = fmtArabic(`${start} / ${month} / ${year}`);
+  tasmeehTo.textContent = fmtArabic(`${end} / ${month} / ${year}`);
   // Also update invoice subtitle
   if (invoicePeriod) {
     invoicePeriod.textContent = `${start} / ${month} / ${year}   الى   ${end} / ${month} / ${year}`;

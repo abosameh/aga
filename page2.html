@@ -436,8 +436,8 @@ function syncTasmeehDates() {
   const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
   const start = period === 1 ? 1 : 16;
   const end = period === 1 ? 15 : new Date(year, month, 0).getDate();
-  const dateStr = `${start}/${month}/${year}`;
-  const dateEnd = `${end}/${month}/${year}`;
+  const dateStr = `${start} / ${month} / ${year}`.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const dateEnd = `${end} / ${month} / ${year}`.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   if (tasmeehFromNaqfa) tasmeehFromNaqfa.textContent = dateStr;
   if (tasmeehToNaqfa) tasmeehToNaqfa.textContent = dateEnd;
   if (tasmeehFromTamin) tasmeehFromTamin.textContent = dateStr;
@@ -454,6 +454,44 @@ document.querySelectorAll('[data-action="applyPeriod2"]').forEach(btn => {
 });
 document.getElementById('monthPicker')?.addEventListener('change', syncTasmeehDates);
 document.getElementById('yearPicker')?.addEventListener('change', syncTasmeehDates);
+
+// ===== Arabic digits (٠١٢٣) for grid inputs, paper summary and reports =====
+function arabicizeTextP2(el) {
+  if (!el) return;
+  const t = el.textContent;
+  if (/[0-9]/.test(t)) {
+    const n = t.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    if (n !== t) el.textContent = n;
+  }
+}
+function arabicizeCellsP2(root) {
+  if (!root) return;
+  root.querySelectorAll('td, th').forEach(td => {
+    if (document.activeElement !== td) arabicizeTextP2(td);
+  });
+}
+function arabicizeGridTotalsP2() {
+  const sheet = (typeof SHEETS !== 'undefined' && SHEETS.find(s => s.id === 'page2')) || null;
+  if (!sheet) return;
+  const rows = document.querySelectorAll('#grid table.waffle tbody tr');
+  for (let r = sheet.rows - 3; r < rows.length; r++) arabicizeCellsP2(rows[r]);
+}
+{
+  const gridEl = document.getElementById('grid');
+  if (gridEl) {
+    gridEl.addEventListener('focusout', e => {
+      const td = e.target.closest && e.target.closest('td[contenteditable="true"]');
+      if (td) arabicizeTextP2(td);
+    });
+    new MutationObserver(arabicizeGridTotalsP2).observe(gridEl, { childList: true, characterData: true, subtree: true });
+  }
+  ['paperSummary', 'reportNaqfa', 'reportTamin'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) new MutationObserver(() => arabicizeCellsP2(el)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  arabicizeGridTotalsP2();
+  ['paperSummary', 'reportNaqfa', 'reportTamin'].forEach(id => arabicizeCellsP2(document.getElementById(id)));
+}
 
 // Input handlers
 document.querySelectorAll('.disb-field[contenteditable="true"]').forEach(el => {
