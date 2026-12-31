@@ -482,7 +482,7 @@ function formatReportBreakdown3() {
     const cell = tr?.querySelector('.report-name') || tr?.children[1];
     if (!cell) return;
     const parts = def.pairs.map(p => { const c = reportPairCol3(p); return c >= 0 ? readGridTotal(c) : 0; });
-    const text = `${def.label} {${parts.join('+')}}`;
+    const text = `${fmtArabic(def.label)} {${fmtArabic(parts.join('+'))}}`;
     if (cell.textContent !== text) cell.textContent = text;
   });
 }
