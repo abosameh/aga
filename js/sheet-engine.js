@@ -593,7 +593,37 @@ const SheetApp = (() => {
     return data;
   }
 
-  function applyData(raw) {
+  /* Positional shape fingerprint (dept spans + final-sum columns + rows)
+   * and dept-name fingerprint, stored in _meta at save time. Shape mismatch
+   * blocks loading (columns would scramble); name-only mismatch (rename or
+   * equal-span reorder) warns but still applies positionally. */
+  function configSignature() {
+    const s = sheet.depts.map(d => `${d.span}${d.finalSum ? 'F' : ''}`).join('-') + '|' + sheet.rows;
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'v' + h.toString(36);
+  }
+
+  function configNameSig() {
+    const s = sheet.depts.map(d => d.name).join('-');
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'n' + h.toString(36);
+  }
+
+  function sigOk(rec) {
+    return !rec || !rec._meta || !rec._meta.configSig || rec._meta.configSig === configSignature();
+  }
+
+  function applyData(raw, meta) {
+    if (meta && meta.configSig && meta.configSig !== configSignature()) {
+      setStatusEl(`⚠️ توجد بيانات محفوظة بتقسيم جدول مختلف (${meta.configSig}) — لم يتم تحميلها؛ احفظ البيانات الحالية أولاً للتحديث`);
+      return false;
+    }
+    if (meta && meta.configName && meta.configName !== configNameSig()) {
+      setStatusEl('⚠️ تحميل بيانات بأسماء/ترتيب أقسام مختلفة — تحقق من الأعمدة قبل الحفظ');
+      var __nameWarn = true;
+    }
     const ROWS = sheet.rows;
     const dataRows = ROWS - 3;
     const finalSumCol = sheet.depts.some(d => d.finalSum) ? totalCols - 1 : -1;
@@ -623,6 +653,7 @@ const SheetApp = (() => {
     calculateTotals();
     currentPeriod = detectPeriodFromDates();
     updateHeader();
+    return __nameWarn ? 'warn' : undefined;
   }
 
   /* ---------- permissions ---------- */
@@ -669,16 +700,16 @@ const SheetApp = (() => {
     if (!can('save')) { setStatusEl('غير مسموح لك بحفظ هذه الصفحة'); return; }
     const data = serialize();
     const key = periodKey();
-    Storage.saveRecord(sheet.id, key, { cells: data, _meta: { period: currentPeriod, month: getMonth(), year: getYear() } });
+    Storage.saveRecord(sheet.id, key, { cells: data, _meta: { period: currentPeriod, month: getMonth(), year: getYear(), configSig: configSignature(), configName: configNameSig() } });
     dirty = false;
     setStatusEl(`✅ تم الحفظ محلياً للفترة ${key}`);
   }
 
   function load() {
     const key = periodKey();
-    const record = Storage.getRecord(sheet.id, key);
+    const record = dropTombstonedGrid(Storage.getRecord(sheet.id, key), key);
     if (!record) { setStatusEl(`⚠️ لا توجد بيانات محفوظة لهذه الفترة: ${key}`); return; }
-    applyData(record.cells || record);
+    if (applyData(record.cells || record, record._meta) !== undefined) return;
     setStatusEl(`✅ تم التحميل محلياً للفترة ${key}`);
   }
 
@@ -704,6 +735,7 @@ const SheetApp = (() => {
       }
     }
     calculateTotals();
+    Storage.deleteRecord(sheet.id, periodKey());
     setStatusEl('تم المسح');
   }
 
@@ -731,7 +763,7 @@ const SheetApp = (() => {
     if (!can('save')) { setStatusEl('غير مسموح لك بحفظ هذه الصفحة'); return; }
     const data = serialize();
     const key = periodKey();
-    const meta = { period: currentPeriod, month: getMonth(), year: getYear() };
+    const meta = { period: currentPeriod, month: getMonth(), year: getYear(), configSig: configSignature(), configName: configNameSig() };
 
     /* always keep the local mirror (offline fallback) */
     Storage.saveRecord(sheet.id, key, { cells: data, _meta: meta });
@@ -748,20 +780,26 @@ const SheetApp = (() => {
 
   function recordTs(r) {
     if (!r) return 0;
-    const u = r.updatedAt;
-    if (u) {
-      if (typeof u.toDate === 'function') return u.toDate().getTime();
-      if (u.seconds) return u.seconds * 1000;
-      const t = Date.parse(u);
-      if (!Number.isNaN(t)) return t;
-    }
-    return r.savedAt ? Date.parse(r.savedAt) || 0 : 0;
+    return Math.max(timestampOf(r.updatedAt), timestampOf(r.savedAt));
   }
 
   function pickRecord(cloudRec, localRec) {
     if (!cloudRec) return localRec;
     if (!localRec) return cloudRec;
     return recordTs(localRec) > recordTs(cloudRec) + 30000 ? localRec : cloudRec;
+  }
+
+  /* Prefer the newest record whose config shape matches the current sheet;
+   * fall back to the other source before giving up to the mismatch warning. */
+  function pickUsableRecord(cloudRec, localRec) {
+    const rec = pickRecord(cloudRec, localRec);
+    if (sigOk(rec)) return rec;
+    const other = rec === cloudRec ? localRec : cloudRec;
+    return sigOk(other) ? other : rec;
+  }
+
+  function dropTombstonedGrid(rec, key) {
+    return rec && typeof isTombstoned === 'function' && isTombstoned('grids', key, recordTs(rec)) ? null : rec;
   }
 
   async function loadOnline() {
@@ -771,10 +809,11 @@ const SheetApp = (() => {
       setStatusEl('جاري التحميل أونلاين...');
       cloudRec = await Cloud.getGrid(sheet.id, key);
     }
-    const localRec = Storage.getRecord(sheet.id, key);
-    const rec = pickRecord(cloudRec, localRec);
+    const localRec = dropTombstonedGrid(Storage.getRecord(sheet.id, key), key);
+    cloudRec = dropTombstonedGrid(cloudRec, key);
+    const rec = pickUsableRecord(cloudRec, localRec);
     if (rec) {
-      applyData(rec.cells || rec);
+      if (applyData(rec.cells || rec, rec._meta) !== undefined) return;
       setStatusEl(rec === cloudRec ? `✅ تم التحميل أونلاين للفترة ${key}` : `✅ تم التحميل محلياً للفترة ${key}`);
     } else {
       setStatusEl(`⚠️ لا توجد بيانات محفوظة للفترة ${key}`);
@@ -784,8 +823,8 @@ const SheetApp = (() => {
   async function loadOnlineSilent() {
     let cloudRec = null;
     if (FirebaseInit.isConfigured()) cloudRec = await Cloud.getGrid(sheet.id, periodKey());
-    const rec = pickRecord(cloudRec, Storage.getRecord(sheet.id, periodKey()));
-    if (rec) applyData(rec.cells || rec);
+    const rec = pickUsableRecord(dropTombstonedGrid(cloudRec, periodKey()), dropTombstonedGrid(Storage.getRecord(sheet.id, periodKey()), periodKey()));
+    if (rec) applyData(rec.cells || rec, rec._meta);
   }
 
   /* ---------- cloud reports (saved invoices) ---------- */
@@ -797,7 +836,7 @@ const SheetApp = (() => {
       wrap.innerHTML = '<div class="empty">الوضع المحلي — الفاتورات السحابية غير متاحة</div>';
       return;
     }
-    savedReports = await Cloud.listReports();
+    savedReports = await Cloud.listReports(200, sheet.id);
     renderSavedReports();
   }
 
@@ -844,7 +883,7 @@ const SheetApp = (() => {
           <button class="btn btn-sm btn-danger" data-del="${esc(rep.id)}">🗑️</button>
         </div>`;
       li.querySelector('[data-dl]').onclick = () => downloadSavedReport(rep);
-      li.querySelector('[data-del]').onclick = () => deleteSavedReport(rep.id);
+      li.querySelector('[data-del]').onclick = () => deleteSavedReport(rep.id, rep);
       list.appendChild(li);
     });
     wrap.replaceChildren(list);
@@ -909,10 +948,10 @@ const SheetApp = (() => {
     URL.revokeObjectURL(a.href);
   }
 
-  async function deleteSavedReport(id) {
+  async function deleteSavedReport(id, meta) {
     if (!can('delete')) { setStatusEl('غير مسموح لك بحذف الفاتورات'); return; }
     if (!confirm('حذف هذه الفاتوره؟')) return;
-    const ok = await Cloud.deleteReport(id);
+    const ok = await Cloud.deleteReport(id, meta);
     setStatusEl(ok ? '✅ تم حذف الفاتوره' : '❌ فشل حذف الفاتوره');
     await refreshSavedReports();
   }

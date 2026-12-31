@@ -235,12 +235,16 @@ function page8CleanCell(val) {
   return normalizeDigits(String(val ?? '')).replace(/[^\d.\-]/g, '');
 }
 
+function page8ArabicDigits(val) {
+  return String(val ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+}
+
 function page8RenderCell(td, val) {
   const clean = page8CleanCell(val);
   td.dataset.val = clean;
   if (!clean) { td.innerHTML = ''; return; }
   const word = page8ArabicWord(clean);
-  td.innerHTML = `<span class="cell-val">${clean}</span>` + (word ? `<span class="cell-word">${word}</span>` : '');
+  td.innerHTML = `<span class="cell-val">${page8ArabicDigits(clean)}</span>` + (word ? `<span class="cell-word">${word}</span>` : '');
 }
 
 const editableCells = document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)');
@@ -400,7 +404,7 @@ initPage9Auth();
     const dt = new Date(selYear, selMonth - 1, selDay);
     const valid = dt.getFullYear() === selYear && dt.getMonth() === selMonth - 1 && dt.getDate() === selDay;
     document.getElementById('formWeekday').textContent = valid ? WEEKDAYS[dt.getDay()] : '';
-    document.getElementById('formDateText').textContent = `${selDay} / ${selMonth} / ${selYear}`;
+    document.getElementById('formDateText').textContent = page8ArabicDigits(`${selDay} / ${selMonth} / ${selYear}`);
   }
 
   populateSelect(monthSel, Array.from({ length: 12 }, (_, i) => i + 1), selMonth);

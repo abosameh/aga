@@ -65,13 +65,13 @@ const Storage = (() => {
 
     deleteRecord(sheetId, periodKey) {
       const all = readAll();
-      if (all[sheetId]) {
+      if (all[sheetId] && all[sheetId][periodKey]) {
         delete all[sheetId][periodKey];
         if (Object.keys(all[sheetId]).length === 0) delete all[sheetId];
         writeAll(all);
-        return true;
       }
-      return false;
+      if (typeof addTombstone === 'function') addTombstone('grids', periodKey);
+      return true;
     }
   };
 })();

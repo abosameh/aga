@@ -1067,7 +1067,8 @@ const admin = (() => {
         const payload = JSON.parse(await file.text());
         const res = await Cloud.importAll(payload);
         if (!res.ok) { setDataStatus('فشل الاستيراد: ' + (res.error || '')); return; }
-        const summary = Object.entries(res.counts).map(([k, v]) => `${k}: ${v}`).join('، ');
+        let summary = Object.entries(res.counts).map(([k, v]) => `${k}: ${v}`).join('، ');
+        if (res.skipped) summary += ` — تم تخطي ${res.skipped} سجل غير صالح`;
         setDataStatus('✅ تم الاستيراد — ' + summary);
       } catch (e) {
         setDataStatus('فشل الاستيراد: ' + e.message);

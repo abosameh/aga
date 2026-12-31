@@ -63,11 +63,13 @@ const FirebaseInit = (() => {
       addDoc: (colRef, data) => colRef.add(data),
       query: (colRef, ...conds) => {
         conds.forEach(c => {
+          if (c.__where) colRef.where(c.__where[0], c.__where[1], c.__where[2]);
           if (c.__orderBy) colRef.orderBy(c.__orderBy[0], c.__orderBy[1]);
           if (c.__limit !== undefined) colRef.limit(c.__limit);
         });
         return colRef;
       },
+      where: (field, op, value) => ({ __where: [field, op, value] }),
       orderBy: (field, dir) => ({ __orderBy: [field, dir] }),
       limit: n => ({ __limit: n }),
       getDocs: async q => {

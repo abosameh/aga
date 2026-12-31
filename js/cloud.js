@@ -31,7 +31,7 @@ const Cloud = (() => {
     if (!sdk) return null;
     try {
       const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'users', uid));
-      return snap.exists() ? { uid, ...normalizeProfile(snap.data()) } : null;
+      return snap.exists() ? { uid, ...normalizeProfile(withIsoTs(snap.data())) } : null;
     } catch (e) {
       return null;
     }
@@ -42,7 +42,7 @@ const Cloud = (() => {
     if (!sdk) return [];
     try {
       const snap = await sdk.F.getDocs(sdk.F.collection(sdk.db, 'users'));
-      return snap.docs.map(d => ({ uid: d.id, ...normalizeProfile(d.data()) }));
+      return snap.docs.map(d => ({ uid: d.id, ...normalizeProfile(withIsoTs(d.data())) }));
     } catch (e) {
       return [];
     }
@@ -90,7 +90,7 @@ const Cloud = (() => {
     try {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'grids'), sdk.F.orderBy('updatedAt', 'desc'));
       const snap = await sdk.F.getDocs(q);
-      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) }));
     } catch (e) {
       return [];
     }
@@ -103,7 +103,7 @@ const Cloud = (() => {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'grids'), sdk.F.orderBy('updatedAt', 'desc'));
       const fetchDocs = sdk.F.getDocsServer || sdk.F.getDocsFromServer || sdk.F.getDocs;
       const snap = await fetchDocs(q);
-      return { docs: snap.docs.map(d => ({ id: d.id, ...d.data() })), fetched: true };
+      return { docs: snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) })), fetched: true };
     } catch (e) {
       return { docs: [], fetched: false };
     }
@@ -115,7 +115,7 @@ const Cloud = (() => {
     try {
       const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
       const snap = await fetchDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)));
-      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      return snap.exists() ? { id: snap.id, ...withIsoTs(snap.data()) } : null;
     } catch (e) {
       return null;
     }
@@ -127,7 +127,7 @@ const Cloud = (() => {
     try {
       const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
       const snap = await fetchDoc(sdk.F.doc(sdk.db, 'grids', docId(periodKey)));
-      return { rec: snap.exists() ? { id: snap.id, ...snap.data() } : null, fetched: true };
+      return { rec: snap.exists() ? { id: snap.id, ...withIsoTs(snap.data()) } : null, fetched: true };
     } catch (e) {
       return { rec: null, fetched: false };
     }
@@ -176,6 +176,7 @@ const Cloud = (() => {
     if (!sdk) return false;
     try {
       await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'grids', id));
+      if (typeof addTombstone === 'function') addTombstone('grids', id);
       return true;
     } catch (e) {
       return false;
@@ -194,13 +195,36 @@ const Cloud = (() => {
 
   /* ---------------- reports ---------------- */
 
-  async function listReports(limit = 200) {
+  /* Normalize timestamp fields to ISO strings at the read boundary.
+   * Web reads yield Firestore Timestamps, Electron reads yield shim
+   * {seconds, __iso, toDate} objects; consumers then see one format. */
+  function withIsoTs(data) {
+    if (!data || typeof data !== 'object') return data;
+    const out = { ...data };
+    for (const f of ['createdAt', 'updatedAt', 'savedAt']) {
+      const v = out[f];
+      if (v && typeof v === 'object') {
+        if (typeof v.toDate === 'function') out[f] = v.toDate().toISOString();
+        else if (typeof v.toISOString === 'function') out[f] = v.toISOString();
+        else if (v.seconds) out[f] = new Date(v.seconds * 1000).toISOString();
+        else if (typeof v.__iso === 'string') out[f] = v.__iso;
+      }
+    }
+    return out;
+  }
+
+  async function listReports(limit = 200, sheetId = null) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return [];
     try {
-      const q = sdk.F.query(sdk.F.collection(sdk.db, 'reports'), sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
+      const coll = sdk.F.collection(sdk.db, 'reports');
+      const q = sheetId
+        ? sdk.F.query(coll, sdk.F.where('sheetId', '==', sheetId), sdk.F.limit(limit))
+        : sdk.F.query(coll, sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
       const snap = await sdk.F.getDocs(q);
-      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const docs = snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) }));
+      if (sheetId) docs.sort((a, b) => timestampOf(b.createdAt) - timestampOf(a.createdAt));
+      return docs;
     } catch (e) {
       return [];
     }
@@ -213,7 +237,7 @@ const Cloud = (() => {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'reports'), sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
       const fetchDocs = sdk.F.getDocsServer || sdk.F.getDocsFromServer || sdk.F.getDocs;
       const snap = await fetchDocs(q);
-      return { docs: snap.docs.map(d => ({ id: d.id, ...d.data() })), fetched: true };
+      return { docs: snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) })), fetched: true };
     } catch (e) {
       return { docs: [], fetched: false };
     }
@@ -225,7 +249,7 @@ const Cloud = (() => {
     try {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'messages'), sdk.F.orderBy('createdAt', 'desc'), sdk.F.limit(limit));
       const snap = await sdk.F.getDocs(q);
-      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) }));
     } catch (e) {
       return [];
     }
@@ -251,7 +275,7 @@ const Cloud = (() => {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'dailyForms'), sdk.F.orderBy('dateKey', 'desc'));
       const fetchDocs = sdk.F.getDocsServer || sdk.F.getDocsFromServer || sdk.F.getDocs;
       const snap = await fetchDocs(q);
-      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) }));
     } catch (e) {
       return [];
     }
@@ -263,7 +287,7 @@ const Cloud = (() => {
     try {
       const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
       const snap = await fetchDoc(sdk.F.doc(sdk.db, 'dailyForms', id));
-      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      return snap.exists() ? { id: snap.id, ...withIsoTs(snap.data()) } : null;
     } catch (e) {
       return null;
     }
@@ -329,7 +353,7 @@ const Cloud = (() => {
     try {
       const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
       const snap = await withTimeout(fetchDoc(sdk.F.doc(sdk.db, 'system', 'publicReport')), 10000);
-      return snap.exists() ? snap.data() : null;
+      return snap.exists() ? withIsoTs(snap.data()) : null;
     } catch (e) {
       return null;
     }
@@ -377,7 +401,7 @@ const Cloud = (() => {
     try {
       const fetchDoc = sdk.F.getDocServer || sdk.F.getDocFromServer || sdk.F.getDoc;
       const snap = await withTimeout(fetchDoc(sdk.F.doc(sdk.db, 'system', 'deepReport')), 10000);
-      return snap.exists() ? snap.data() : null;
+      return snap.exists() ? withIsoTs(snap.data()) : null;
     } catch (e) {
       return null;
     }
@@ -427,7 +451,7 @@ const Cloud = (() => {
     try {
       const q = sdk.F.query(sdk.F.collection(sdk.db, 'dailyFormRequests'), sdk.F.orderBy('dateKey', 'desc'), sdk.F.limit(limit));
       const snap = await sdk.F.getDocs(q);
-      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return snap.docs.map(d => ({ id: d.id, ...withIsoTs(d.data()) }));
     } catch (e) {
       return [];
     }
@@ -438,7 +462,7 @@ const Cloud = (() => {
     if (!sdk) return null;
     try {
       const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'dailyFormRequests', id));
-      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      return snap.exists() ? { id: snap.id, ...withIsoTs(snap.data()) } : null;
     } catch (e) {
       return null;
     }
@@ -539,44 +563,112 @@ const Cloud = (() => {
     };
   }
 
+  const BACKUP_SUPPORTED_VERSION = 1;
+
+  function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function numOk(v) { return Number.isFinite(Number(v)); }
+
+  /* Returns a short reason string when the doc shape is invalid, else null. */
+  function validateBackupDoc(name, data) {
+    if (!isPlainObj(data)) return 'not-object';
+    if (name === 'grids') {
+      if (!isPlainObj(data.cells)) return 'cells-not-object';
+      for (const k of Object.keys(data.cells)) {
+        if (!/^(_v|price|date\d+|C\d+(_\d+)?)$/.test(k)) return 'bad-cell-key:' + k;
+      }
+      if (data.cells.price !== undefined && !Array.isArray(data.cells.price)) return 'price-not-array';
+      if (data._meta !== undefined && !isPlainObj(data._meta)) return 'meta-not-object';
+    } else if (name === 'reports') {
+      if (!Array.isArray(data.rows)) return 'rows-not-array';
+      for (const r of data.rows) {
+        if (!isPlainObj(r) || typeof r.label !== 'string' || !numOk(r.qty) || !numOk(r.price) || !numOk(r.total)) return 'bad-row';
+      }
+      if (data.grandTotal !== undefined && !numOk(data.grandTotal)) return 'bad-grandTotal';
+    } else if (name === 'users') {
+      if (typeof data.email !== 'string' || !data.email.includes('@')) return 'bad-email';
+      if (data.role !== undefined && data.role !== 'admin' && data.role !== 'user') return 'bad-role';
+      if (data.permissions !== undefined && !isPlainObj(data.permissions)) return 'bad-permissions';
+    } else if (name === 'messages') {
+      if (data.name !== undefined && typeof data.name !== 'string') return 'bad-name';
+      if (data.message !== undefined && typeof data.message !== 'string') return 'bad-message';
+    }
+    return null;
+  }
+
   async function importAll(payload) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return { ok: false, error: 'الوضع المحلي' };
     if (!payload || !payload.collections) return { ok: false, error: 'ملف نسخة احتياطية غير صالح' };
+    const meta = payload.meta || {};
+    if (meta.app !== 'aga-meal') return { ok: false, error: 'ملف نسخة احتياطية غير تابع للتطبيق' };
+    const version = Number(meta.version) || 0;
+    if (version > BACKUP_SUPPORTED_VERSION) return { ok: false, error: `إصدار نسخة احتياطية غير مدعوم (${version})` };
     const counts = {};
+    const errors = [];
     for (const [name, docs] of Object.entries(payload.collections)) {
       if (!ALLOWED_IMPORT_COLLECTIONS.has(name) || !Array.isArray(docs)) continue;
       let n = 0;
       for (const entry of docs) {
-        const data = mapData(entry.data || {}, v => unpackValue(sdk, v));
+        const raw = entry.data || {};
+        const bad = validateBackupDoc(name, raw);
+        if (bad) { errors.push(`${name}/${entry.id || '?'}:${bad}`); continue; }
+        const data = mapData(raw, v => unpackValue(sdk, v));
+        if (version) data._backupVersion = version;
         if (entry.id) await sdk.F.setDoc(sdk.F.doc(sdk.db, name, entry.id), data, { merge: true });
         else await sdk.F.addDoc(sdk.F.collection(sdk.db, name), data);
         n++;
       }
       counts[name] = n;
     }
-    return { ok: true, counts };
+    return { ok: true, counts, skipped: errors.length, errors };
+  }
+
+  /* periodKey already encodes sheet+year+month+period (page1_2026_12_P1);
+   * _invType (page10/work/summary) splits one period into two invoices. */
+  function reportDocId(payload) {
+    if (!payload || !payload.periodKey) return null;
+    const base = String(payload.periodKey);
+    return payload._invType ? `${base}_${payload._invType}` : base;
   }
 
   async function saveReport(payload) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return null;
     try {
-      const ref = await sdk.F.addDoc(sdk.F.collection(sdk.db, 'reports'), {
+      const id = reportDocId(payload);
+      if (!id) {
+        const ref = await sdk.F.addDoc(sdk.F.collection(sdk.db, 'reports'), {
+          ...payload,
+          createdAt: sdk.F.serverTimestamp()
+        });
+        return ref.id;
+      }
+      let createdAt = sdk.F.serverTimestamp();
+      try {
+        const snap = await sdk.F.getDoc(sdk.F.doc(sdk.db, 'reports', id));
+        if (snap.exists() && snap.data().createdAt) createdAt = snap.data().createdAt;
+      } catch (_) { /* first save for this period */ }
+      await sdk.F.setDoc(sdk.F.doc(sdk.db, 'reports', id), {
         ...payload,
-        createdAt: sdk.F.serverTimestamp()
+        createdAt,
+        updatedAt: sdk.F.serverTimestamp()
       });
-      return ref.id;
+      return id;
     } catch (e) {
       return null;
     }
   }
 
-  async function deleteReport(id) {
+  async function deleteReport(id, meta) {
     const sdk = await FirebaseInit.ready();
     if (!sdk) return false;
     try {
       await sdk.F.deleteDoc(sdk.F.doc(sdk.db, 'reports', id));
+      if (typeof addTombstone === 'function') {
+        addTombstone('reports', 'id:' + id);
+        const k = meta && typeof reportTombstoneKeyOf === 'function' ? reportTombstoneKeyOf(meta) : null;
+        if (k) addTombstone('reports', k);
+      }
       return true;
     } catch (e) {
       return false;

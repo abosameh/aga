@@ -372,8 +372,9 @@ const SummaryApp = (() => {
     const entries = [];
     const seenPeriod = new Set(); // normalized y-m-p; newest record per period wins
     try {
-      const reports = await Cloud.listReports(500);
+      const reports = await Cloud.listReports(500, type);
       reports.filter(r => r.sheetId === type).forEach(r => {
+        if (typeof isReportTombstoned === 'function' && isReportTombstoned(r)) return;
         const p = periodOfRecord(r);
         const pk = p ? `${p.year}-${p.month}-${p.period}` : (r.periodKey || r.id || '');
         if (pk && seenPeriod.has(pk)) return;
@@ -387,6 +388,7 @@ const SummaryApp = (() => {
     try {
       const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
       Object.entries(local[type] || {}).forEach(([key, rec]) => {
+        if (typeof isReportTombstoned === 'function' && isReportTombstoned({ ...rec, periodKey: rec.periodKey || key })) return;
         if (!key) return;
         const p = periodOfRecord(rec, key);
         const pk = p ? `${p.year}-${p.month}-${p.period}` : key;
@@ -415,7 +417,7 @@ const SummaryApp = (() => {
     let rec = savedByValue[value] || null;
     if (!rec) {
       try {
-        const reports = await Cloud.listReports(500);
+        const reports = await Cloud.listReports(500, type);
         rec = reports.find(r => r.id === value) ||
           reports.find(r => r.sheetId === type && r.periodKey === value);
       } catch (_) { /* fall through to local */ }

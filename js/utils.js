@@ -93,6 +93,42 @@ function periodOfReport(r) {
     : { year: 0, month: 0, period: 0 };
 }
 
+/* ---------- delete tombstones (localStorage: aga_v2_tombstones) ----------
+ * A tombstone records when a grid/report was deleted on this device so the
+ * surviving copy in the other store (cloud vs local mirror) does not
+ * resurrect it on load. A record re-saved after the tombstone wins by ts. */
+function readTombstones() {
+  try { return JSON.parse(localStorage.getItem('aga_v2_tombstones') || '{}'); } catch (_) { return {}; }
+}
+function addTombstone(kind, key) {
+  if (!key) return;
+  try {
+    const all = readTombstones();
+    all[kind] = all[kind] || {};
+    all[kind][key] = new Date().toISOString();
+    localStorage.setItem('aga_v2_tombstones', JSON.stringify(all));
+  } catch (_) { /* storage unavailable */ }
+}
+function tombstoneTs(kind, key) {
+  if (!key) return 0;
+  const all = readTombstones();
+  return timestampOf(all[kind] && all[kind][key]);
+}
+function isTombstoned(kind, key, recTs) {
+  const t = tombstoneTs(kind, key);
+  return t > 0 && t >= (recTs || 0);
+}
+function reportTombstoneKeyOf(rec) {
+  if (!rec || !rec.periodKey) return null;
+  return rec._invType ? `${rec.periodKey}_${rec._invType}` : String(rec.periodKey);
+}
+function isReportTombstoned(rec) {
+  if (!rec) return false;
+  const ts = timestampOf(rec.createdAt || rec.updatedAt || rec.savedAt);
+  if (isTombstoned('reports', reportTombstoneKeyOf(rec), ts)) return true;
+  return rec.id ? isTombstoned('reports', 'id:' + rec.id, ts) : false;
+}
+
 function timestampOf(v) {
   if (!v) return 0;
   if (typeof v.toDate === 'function') return v.toDate().getTime();

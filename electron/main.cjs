@@ -88,7 +88,7 @@ app.whenReady().then(() => {
   ipcMain.handle('db:update', (e, { coll, id, patch }) => db.update(coll, id, patch));
   ipcMain.handle('db:delete', (e, { coll, id }) => db.remove(coll, id));
   ipcMain.handle('db:add', (e, { coll, data }) => db.add(coll, data));
-  ipcMain.handle('db:list', (e, { coll, orderBy, dir, limit }) => db.list(coll, orderBy, dir, limit));
+  ipcMain.handle('db:list', (e, { coll, orderBy, dir, limit, whereField, whereOp, whereValue }) => db.list(coll, orderBy, dir, limit, whereField, whereOp, whereValue));
 
   /* ---------------- IPC: key/value ---------------- */
   ipcMain.handle('kv:get', (e, k) => db.getKv(k));

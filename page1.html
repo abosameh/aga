@@ -1121,8 +1121,9 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     if (typeof Cloud !== 'undefined' && FirebaseInit.isConfigured()) {
       try {
         await FirebaseInit.ready();
-        const reports = await Cloud.listReports(500);
+        const reports = await Cloud.listReports(500, SHEET_ID);
         reports.filter(r => r.sheetId === SHEET_ID).forEach(r => {
+          if (typeof isReportTombstoned === 'function' && isReportTombstoned(r)) return;
           const p = periodOfRecord(r, r.id);
           const pk = periodId(p) || r.periodKey || r.id || '';
           if (!pk || seenPeriod.has(pk)) return;
@@ -1141,6 +1142,7 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     try {
       const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
       Object.entries(local[SHEET_ID] || {}).forEach(([key, rec]) => {
+        if (typeof isReportTombstoned === 'function' && isReportTombstoned({ ...rec, periodKey: rec.periodKey || key })) return;
         const p = periodOfRecord(rec, key);
         const pk = periodId(p) || key;
         if (!pk || seenPeriod.has(pk)) return;
@@ -1255,7 +1257,7 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     let rec = savedByValue.get(value) || null;
     if (!rec && typeof Cloud !== 'undefined' && FirebaseInit.isConfigured()) {
       try {
-        const reports = await Cloud.listReports(500);
+        const reports = await Cloud.listReports(500, SHEET_ID);
         rec = reports.find(r => r.id === value) ||
               reports.find(r => r.sheetId === SHEET_ID && r.periodKey === value) || null;
       } catch (_) { /* fall through to local */ }

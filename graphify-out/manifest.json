@@ -5,18 +5,18 @@
     "semantic_hash": ""
   },
   "electron/db.cjs": {
-    "mtime": 1797701720.2591877,
-    "ast_hash": "49ee83683355d86fba531ffb04794085",
+    "mtime": 1798728962.3630831,
+    "ast_hash": "4cc4b589107cda31044bf4e4ee2211fe",
     "semantic_hash": ""
   },
   "electron/main.cjs": {
-    "mtime": 1797717732.2129223,
-    "ast_hash": "32cae293fe80b014b8c055ccf442f2b7",
+    "mtime": 1798728517.3510764,
+    "ast_hash": "64cf799a4a610e6fe306da00b2fffa9c",
     "semantic_hash": ""
   },
   "electron/preload.cjs": {
-    "mtime": 1797701720.2596824,
-    "ast_hash": "308b371049aa7e1cfe8f778a02dd65a7",
+    "mtime": 1798728517.3510764,
+    "ast_hash": "530ba4557e274d66cf30fcb06b2950ad",
     "semantic_hash": ""
   },
   "firebase.json": {
@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "js/cloud.js": {
-    "mtime": 1798074845.3217907,
-    "ast_hash": "5898d8c57d48761f7009a395bd47e8d3",
+    "mtime": 1798728915.0470824,
+    "ast_hash": "438213103f54977f28d01d4aebe2179f",
     "semantic_hash": ""
   },
   "js/config.js": {
@@ -50,8 +50,8 @@
     "semantic_hash": ""
   },
   "js/firebase-init.js": {
-    "mtime": 1797710901.2130175,
-    "ast_hash": "86fabe07939fa2d694e8e78c2179f7ef",
+    "mtime": 1798728517.3510764,
+    "ast_hash": "21446edff8063f86d72e85cf21a44d17",
     "semantic_hash": ""
   },
   "js/ocr-parser.js": {
@@ -60,28 +60,28 @@
     "semantic_hash": ""
   },
   "js/sheet-engine.js": {
-    "mtime": 1797957198.1655884,
-    "ast_hash": "571e63ba6b951abf7d1930a31bcade2e",
+    "mtime": 1798728847.8270812,
+    "ast_hash": "950f10842e112a0c9032a51edc3589c1",
     "semantic_hash": ""
   },
   "js/storage.js": {
-    "mtime": 1797701720.2623332,
-    "ast_hash": "54bc7ecef436846a10138f2814d065b0",
+    "mtime": 1798728816.5630808,
+    "ast_hash": "c6296aa49fdb3f6835bfef84bb836025",
     "semantic_hash": ""
   },
   "js/summary-engine.js": {
-    "mtime": 1798071745.5538337,
-    "ast_hash": "762645c90c5eeb24e23e9252af8eea10",
+    "mtime": 1798728862.6043336,
+    "ast_hash": "33537613dbcd7f87ff49990051e01c1a",
     "semantic_hash": ""
   },
   "js/utils.js": {
-    "mtime": 1797956726.117595,
-    "ast_hash": "1e0270a5b1c5356c14068b348183caa5",
+    "mtime": 1798728809.3830807,
+    "ast_hash": "15fcc6afa91b1f8bd940d7b1048a39dd",
     "semantic_hash": ""
   },
   "js/work-engine.js": {
-    "mtime": 1798071783.6898332,
-    "ast_hash": "a274cfd106eae4253791fc58fa1e7d3e",
+    "mtime": 1798728862.6038787,
+    "ast_hash": "da9bb8ee8eaa25ec9b29170e7895be00",
     "semantic_hash": ""
   },
   "package.json": {
@@ -140,8 +140,8 @@
     "semantic_hash": ""
   },
   "admin.html": {
-    "mtime": 1797962442.8455155,
-    "ast_hash": "f5e538364950067e5654bfa0ab06c1a9",
+    "mtime": 1798728915.0710824,
+    "ast_hash": "a0b8d877bba9719493268ead335ed8b6",
     "semantic_hash": ""
   },
   "auth.html": {
@@ -175,8 +175,8 @@
     "semantic_hash": ""
   },
   "page1.html": {
-    "mtime": 1798727601.7858357,
-    "ast_hash": "f8870312e428dc0fdb7410af928bc720",
+    "mtime": 1798728862.6001902,
+    "ast_hash": "6fbbea638e7108ad452c4e1dff53c288",
     "semantic_hash": ""
   },
   "page2.html": {
@@ -210,8 +210,8 @@
     "semantic_hash": ""
   },
   "page8.html": {
-    "mtime": 1797893543.6744747,
-    "ast_hash": "a12f49927707d34a58b14f8448fd2bb8",
+    "mtime": 1798729268.8430877,
+    "ast_hash": "be838b7db405f2b8b3f849a4ebde1547",
     "semantic_hash": ""
   },
   "pages/template-summary.html": {
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   "js/page10-engine.js": {
-    "mtime": 1798072346.9818254,
-    "ast_hash": "6b042dbe932936f10f72f4a6a16ed438",
+    "mtime": 1798728862.6034005,
+    "ast_hash": "3e028e800d3894933803177468fd518e",
     "semantic_hash": ""
   },
   "artifact.html": {
@@ -440,8 +440,8 @@
     "semantic_hash": ""
   },
   "page9.html": {
-    "mtime": 1797962459.0735152,
-    "ast_hash": "b6b58fe8d3486bb5644eaa82dd145c64",
+    "mtime": 1798729474.9350908,
+    "ast_hash": "b38b31d8a1cef30ea98b3978cb035ed5",
     "semantic_hash": ""
   },
   "pics/10.jpg": {

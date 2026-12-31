@@ -60,16 +60,17 @@ function docRef(coll, id) {
 }
 
 function colRef(coll) {
-  const q = { orderBy: null, dir: 'asc', limit: null };
+  const q = { orderBy: null, dir: 'asc', limit: null, whereField: null, whereOp: null, whereValue: undefined };
   const api = {
     doc: (id) => docRef(coll, id),
     async get() {
-      const rows = await invoke('db:list', { coll, orderBy: q.orderBy, dir: q.dir, limit: q.limit });
+      const rows = await invoke('db:list', { coll, orderBy: q.orderBy, dir: q.dir, limit: q.limit, whereField: q.whereField, whereOp: q.whereOp, whereValue: q.whereValue });
       return { docs: rows.map(r => ({ id: r.id, data: () => hydrate(r.data) })), size: rows.length };
     },
     async add(data) { const id = await invoke('db:add', { coll, data: dehydrate(data) }); return { id }; },
     orderBy(field, dir) { q.orderBy = field; q.dir = dir || 'asc'; return api; },
-    limit(n) { q.limit = n; return api; }
+    limit(n) { q.limit = n; return api; },
+    where(field, op, value) { q.whereField = field; q.whereOp = op; q.whereValue = value; return api; }
   };
   return api;
 }

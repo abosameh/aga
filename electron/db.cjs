@@ -23,6 +23,7 @@ function init(dir) {
   db.pragma('journal_mode = WAL');
   db.exec(`
     CREATE TABLE IF NOT EXISTS docs (coll TEXT, id TEXT, json TEXT, updatedAt TEXT, PRIMARY KEY (coll, id));
+    CREATE INDEX IF NOT EXISTS idx_docs_coll_updated ON docs(coll, updatedAt);
     CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
     CREATE TABLE IF NOT EXISTS creds (uid TEXT PRIMARY KEY, email TEXT UNIQUE, displayName TEXT, hash TEXT);
   `);
@@ -57,22 +58,22 @@ function add(coll, data) {
   return id;
 }
 
-function list(coll, orderBy, dir, limit) {
-  const rows = db.prepare('SELECT id, json FROM docs WHERE coll=?').all(coll)
-    .map(r => ({ id: r.id, data: JSON.parse(r.json) }));
-  if (orderBy) {
-    rows.sort((a, b) => {
-      const av = a.data[orderBy];
-      const bv = b.data[orderBy];
-      if (av === bv) return 0;
-      let cmp;
-      if (av === undefined || av === null) cmp = -1;
-      else if (bv === undefined || bv === null) cmp = 1;
-      else cmp = av > bv ? 1 : -1;
-      return dir === 'desc' ? -cmp : cmp;
-    });
+const JSON_FIELD_RE = /^[A-Za-z0-9_]+$/;
+
+function list(coll, orderBy, dir, limit, whereField, whereOp, whereValue) {
+  const clauses = ['coll = ?'];
+  const params = [coll];
+  if (whereField && whereOp === '==' && JSON_FIELD_RE.test(whereField)) {
+    clauses.push('json_extract(json, ?) = ?');
+    params.push('$.' + whereField, whereValue);
   }
-  return limit ? rows.slice(0, limit) : rows;
+  let sql = `SELECT id, json FROM docs WHERE ${clauses.join(' AND ')}`;
+  if (orderBy && JSON_FIELD_RE.test(orderBy)) {
+    const expr = orderBy === 'updatedAt' ? 'updatedAt' : `json_extract(json, '$.${orderBy}')`;
+    sql += ` ORDER BY ${expr} ${dir === 'desc' ? 'DESC' : 'ASC'}`;
+  }
+  if (limit) { sql += ' LIMIT ?'; params.push(limit); }
+  return db.prepare(sql).all(...params).map(r => ({ id: r.id, data: JSON.parse(r.json) }));
 }
 
 /* ---------------- key/value (system flag, session) ---------------- */
