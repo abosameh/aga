@@ -1,16 +1,16 @@
-# Graph Report - aga-v2  (2026-12-21)
+# Graph Report - aga-v2  (2026-12-30)
 
 ## Corpus Check
-- 38 files · ~146,903 words
+- 39 files · ~1,446,193 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 309 nodes · 363 edges · 38 communities (22 shown, 16 thin omitted)
+- 315 nodes · 373 edges · 39 communities (22 shown, 17 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ebb7b5b8`
+- Built from commit: `ee40c172`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,6 +24,7 @@
 - utils.js
 - backup.js
 - Modular Firebase SDK migration plan
+- files
 - generate-pages.js
 - نظام إدارة الوجبات — مستشفى أجا النموذجي
 - test-config.js
@@ -60,7 +61,7 @@
 7. `Deployment` - 6 edges
 8. `get()` - 5 edges
 9. `Camera Upload APK` - 5 edges
-10. `linux` - 4 edges
+10. `normalizeDigits()` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -68,7 +69,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 16 thin omitted)
+## Communities (39 total, 17 thin omitted)
 
 ### Community 0 - "db.cjs"
 Cohesion: 0.12
@@ -95,8 +96,8 @@ Cohesion: 0.15
 Nodes (8): configSrc, __dirname, REPORTS, ROOT, SHEETS, shiftIndex, { toNum, fmt, buildPeriodKey, periodRangeLabel, daysInMonth }, utilsSrc
 
 ### Community 6 - "utils.js"
-Cohesion: 0.20
-Nodes (4): daysInMonth(), normalizeDigits(), periodRangeLabel(), toNum()
+Cohesion: 0.18
+Nodes (8): compareReportsByPeriod(), daysInMonth(), normalizeDigits(), parsePeriodKey(), periodOfReport(), periodRangeLabel(), timestampOf(), toNum()
 
 ### Community 7 - "backup.js"
 Cohesion: 0.22
@@ -143,21 +144,21 @@ Cohesion: 0.83
 Nodes (3): gradlew script, die(), warn()
 
 ## Knowledge Gaps
-- **132 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+127 more)
+- **133 isolated node(s):** `path`, `fs`, `crypto`, `Database`, `{ app, BrowserWindow, Menu, shell, ipcMain, session }` (+128 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `files` connect `files` to `build`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **Why does `electron/**/*` connect `files` to `preload.cjs`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Why does `build` connect `build` to `files`, `package.json`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **What connects `path`, `fs`, `crypto` to the rest of the system?**
-  _132 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _133 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `db.cjs` be split into smaller, more focused modules?**
   _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
 - **Should `files` be split into smaller, more focused modules?**

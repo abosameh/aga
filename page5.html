@@ -16,6 +16,10 @@
 <link rel="stylesheet" href="css/sheet.css">
 <style>
   #printBar .btn { background:#1565c0; color:#fff; border-color:#1565c0; }
+  #report .report-body table { border: 2.5px solid #1565c0; }
+  #report thead th { border: 2px solid #1565c0; border-bottom: 3px solid #1565c0; }
+  #report tbody td { border: 2px solid #7fa3cf; }
+  #report tfoot td { border: 2px solid #0d47a1; }
 </style>
 
 <style id="disbStyles">
@@ -65,23 +69,24 @@
 </style>
 
 <style id="tasmeehStyles">
-  .tasmeeh-form { font-family:'Amiri','Traditional Arabic',serif; font-size:16px; line-height:2.2; text-align:center; background:#fff; color:#000; padding:24px; }
+  .tasmeeh-form { font-family:'Amiri','Traditional Arabic',serif; font-size:18px; line-height:2.2; text-align:center; background:#fff; color:#000; padding:24px; }
   .tasmeeh-head { margin-bottom:18px; }
-  .tasmeeh-head .org-line { font-weight:700; font-size:18px; }
-  .tasmeeh-to { margin:22px 0; font-weight:700; font-size:16px; }
-  .tasmeeh-greeting { margin-top:10px; font-weight:400; font-size:15px; color:#333; }
+  .tasmeeh-head .org-line { font-weight:700; font-size:20px; }
+  .tasmeeh-to { margin:22px 0; font-weight:700; font-size:18px; }
+  .tasmeeh-greeting { margin-top:10px; font-weight:400; font-size:17px; color:#333; }
   .tasmeeh-body { margin:22px 0; text-align:center; }
   .tasmeeh-dates { display:inline-flex; align-items:center; gap:10px; margin:10px 0; font-weight:700; }
   .tasmeeh-until { color:#0a3a8a; font-weight:800; }
-  .tasmeeh-closing { margin-top:28px; font-weight:600; font-size:15px; }
-  .tasmeeh-sigs { display:flex; justify-content:space-between; margin-top:48px; text-align:center; font-weight:700; font-size:15px; }
+  .tasmeeh-closing { margin-top:28px; font-weight:600; font-size:17px; }
+  .tasmeeh-sigs { display:flex; justify-content:space-between; margin-top:48px; text-align:center; font-weight:700; font-size:17px; }
   .tasmeeh-sigs .sig-col { flex:1; min-width:200px; padding:0 8px; }
-  .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:15px; }
+  .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:17px; }
   .tasmeeh-form .blank:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
+  .tasmeeh-form .tasmeeh-amount { font-size:1.5em; font-weight:800; color:#0a3a8a; }
   @media print {
-    .tasmeeh-form { font-size:20px; line-height:2.4; }
-    .tasmeeh-form .blank { border-bottom:2px solid #000; font-size:19px; }
-    .tasmeeh-form .tasmeeh-amount { font-size:26px; font-weight:800; color:#0a3a8a; min-width:220px; }
+    .tasmeeh-form { font-size:22px; line-height:2.4; }
+    .tasmeeh-form .blank { border-bottom:2px solid #000; font-size:21px; }
+    .tasmeeh-form .tasmeeh-amount { font-size:34px !important; font-weight:800; color:#0a3a8a; min-width:220px; }
     @page { size: A4 portrait; margin: 20mm; }
   }
 </style>
@@ -380,7 +385,7 @@ function syncDisbSection(bodyId, qtyId, valId, genihId, qirshId) {
     const qirshText = qirshNum ? String(qirshNum) : '';
     const arabicQirsh = qirshText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
     gEl.textContent = arabicDigits;
-    gEl.style.fontSize = genihText.length <= 4 ? '1.8cqw' : genihText.length <= 6 ? '1.45cqw' : '1.15cqw';
+    gEl.style.fontSize = genihText.length <= 4 ? '2.25cqw' : genihText.length <= 6 ? '1.8cqw' : '1.45cqw';
     rEl.textContent = arabicQirsh;
   }
 }
@@ -405,7 +410,7 @@ const syncTasmeeh = () => {
   const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
   const arabicWords = numberToArabicWords(genihNum);
   tasmeehGenih.textContent = arabicDigits + ' ' + arabicWords;
-  tasmeehGenih.style.fontSize = genihText.length <= 4 ? '1.6cqw' : genihText.length <= 6 ? '1.3cqw' : '1.05cqw';
+  tasmeehGenih.style.fontSize = genihText.length <= 4 ? '2cqw' : genihText.length <= 6 ? '1.65cqw' : '1.35cqw';
 };
 if (grandVal && tasmeehGenih) {
   syncTasmeeh();
@@ -577,24 +582,154 @@ if (grandVal) {
   }
 }
 
+// ===== Report label breakdown: append {deptA+deptB+...} beside the label; qty stays summed =====
+let REPORT_DEFS_PAGE5 = (typeof REPORTS !== 'undefined' && REPORTS.page5) || [];
+if (typeof REPORT_DEFS_PAGE5 === 'string') REPORT_DEFS_PAGE5 = REPORTS[REPORT_DEFS_PAGE5] || [];
+const SHEET_PAGE5 = (typeof SHEETS !== 'undefined' && SHEETS.find(s => s.id === 'page5')) || null;
+function reportPairCol5(pair) {
+  if (!SHEET_PAGE5) return -1;
+  const shiftIndex = { shift1: 0, shift2: 1, shift3: 2, breakfast: 0, lunch: 1, dinner: 2 };
+  let offset = 0;
+  for (const d of SHEET_PAGE5.depts) {
+    if (d.name === pair.dept) return offset + (shiftIndex[pair.shift] ?? 0);
+    offset += d.span;
+  }
+  return -1;
+}
+function formatReportBreakdown5() {
+  const body = document.getElementById('reportBody');
+  if (!body || !REPORT_DEFS_PAGE5.length) return;
+  REPORT_DEFS_PAGE5.forEach((def, i) => {
+    if (!def.pairs || def.pairs.length < 2) return;
+    const tr = body.children[i];
+    const cell = tr?.querySelector('.report-name') || tr?.children[1];
+    if (!cell) return;
+    const parts = def.pairs.map(p => { const c = reportPairCol5(p); return c >= 0 ? readGridTotalNafaqa(c) : 0; });
+    const text = `${def.label} {${parts.join('+')}}`;
+    if (cell.textContent !== text) cell.textContent = text;
+  });
+}
+{
+  const rb = document.getElementById('reportBody');
+  if (rb) new MutationObserver(formatReportBreakdown5).observe(rb, { childList: true, characterData: true, subtree: true });
+}
+
 // Input handlers
 document.querySelectorAll('.disb-field[contenteditable="true"]').forEach(el => {
   el.spellcheck = false;
   el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
 });
 
-// Print forms - use iframe like page3/page4
+function printNodesInPage(nodes, cssText, landscape, onDone) {
+  const container = document.createElement('div');
+  container.id = 'tempPrintContainer';
+  container.style.cssText = 'background:#fff;padding:20px;';
+  if (cssText) {
+    const style = document.createElement('style');
+    style.textContent = cssText;
+    container.appendChild(style);
+  }
+  (nodes || []).forEach(n => { if (n) container.appendChild(n); });
+  document.body.appendChild(container);
+
+  const mainApp = document.querySelector('.app');
+  const prevDisplay = mainApp ? mainApp.style.display : '';
+  if (mainApp) mainApp.style.display = 'none';
+
+  let finished = false;
+  const done = () => {
+    if (finished) return;
+    finished = true;
+    if (mainApp) mainApp.style.display = prevDisplay;
+    container.remove();
+    if (onDone) onDone();
+  };
+
+  if (window.electronAPI?.print) {
+    Promise.resolve(window.electronAPI.print({ silent: false, printBackground: true, header: false, footer: false, landscape: !!landscape }))
+      .then(() => setTimeout(done, 300))
+      .catch(done);
+    setTimeout(done, 10000);
+  } else {
+    window.addEventListener('afterprint', done, { once: true });
+    window.print();
+    setTimeout(done, 1000);
+  }
+}
+
+const PRINT_REPORT_CSS = `
+  @page { size: A4 portrait; margin: 12mm; }
+  #tempPrintContainer { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  #tempPrintContainer * { box-sizing: border-box; }
+  #tempPrintContainer .head { text-align: center; margin-bottom: 10px; }
+  #tempPrintContainer .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  #tempPrintContainer h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  #tempPrintContainer table { border-collapse: collapse; width: 100%; }
+  #tempPrintContainer th, #tempPrintContainer td { border: 2px solid #000; padding: 5px 8px; text-align: center; }
+  #tempPrintContainer th { background: #e3ecf7; color: #0d47a1; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #tempPrintContainer td.report-name { text-align: right; font-weight: bold; }
+  #tempPrintContainer td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  #tempPrintContainer tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
+  #tempPrintContainer .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  #tempPrintContainer .signatures div { font-size: 10pt; }
+  #tempPrintContainer .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }`;
+
+const PRINT_PAPER_CSS = `
+  @page { size: A4 landscape; margin: 12mm; }
+  #tempPrintContainer { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  #tempPrintContainer * { box-sizing: border-box; }
+  #tempPrintContainer .head { text-align: center; margin-bottom: 10px; }
+  #tempPrintContainer .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  #tempPrintContainer h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  #tempPrintContainer table { border-collapse: collapse; width: 100%; }
+  #tempPrintContainer th, #tempPrintContainer td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  #tempPrintContainer th { background: #e3ecf7; color: #0d47a1; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #tempPrintContainer .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  #tempPrintContainer .signatures div { font-size: 10pt; }
+  #tempPrintContainer .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }`;
+
+function buildSummaryNodes(title, table) {
+  const head = document.createElement('div');
+  head.className = 'head';
+  const org = document.createElement('div');
+  org.className = 'org-name';
+  org.textContent = APP_CONFIG.invoiceOrgName;
+  head.appendChild(org);
+
+  const h2 = document.createElement('h2');
+  h2.textContent = title;
+
+  const sigs = document.createElement('div');
+  sigs.className = 'signatures';
+  ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+    const d = document.createElement('div');
+    d.innerHTML = `<strong>${role}</strong>: ____________`;
+    sigs.appendChild(d);
+  });
+
+  const note = document.createElement('div');
+  note.className = 'note';
+  note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
+
+  return [head, h2, table, sigs, note];
+}
+
+function currentPeriodLabel() {
+  const titleText = document.getElementById('sheetTitle')?.textContent || '';
+  const periodText = titleText.split(' — ').pop().trim();
+  const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
+  const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
+  return /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
+}
+
+// Print forms
 function printFormSection(sectionId, cssId) {
   const css = document.getElementById(cssId)?.textContent || '';
   const isInvoice = sectionId === 'disbursementFormSectionNafaqa';
   const selector = isInvoice ? '.invoice-form' : '.disb-sheet';
   const sheet = document.querySelector('#' + sectionId + ' ' + selector)?.cloneNode(true);
   if (!sheet) return;
-  const frame = document.createElement('iframe');
-  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-  document.body.appendChild(frame);
-  frame.srcdoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' + css + 'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' + sheet.outerHTML + '</body></html>';
-  frame.onload = () => { frame.contentWindow.focus(); frame.contentWindow.print(); setTimeout(() => frame.remove(), 1500); };
+  printNodesInPage([sheet], css + '\nbody{background:#fff}@page{size:A4 portrait;margin:20mm}', false);
 }
 
 document.querySelectorAll('[data-print-disb]').forEach(btn => {
@@ -608,124 +743,32 @@ document.querySelectorAll('[data-print-disb]').forEach(btn => {
 
 // Print report
 document.querySelectorAll('[data-action="printReport"]').forEach(btn => {
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
     const sec = document.getElementById('report');
     if (!sec) return;
-    const table = sec.querySelector('.report-body table').cloneNode(true);
-    const printTitle = 'فاتوره وجبات النفقة';
-    const titleText = document.getElementById('sheetTitle')?.textContent || '';
-    const periodText = titleText.split(' — ').pop().trim();
-    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة التقرير</title>
-<style>
-  @page { size: A4 portrait; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  td.report-name { text-align: right; font-weight: bold; }
-  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
-  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style></head><body></body></html>`);
-    const head = w.document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
-    w.document.body.appendChild(head);
-    const h2 = w.document.createElement('h2');
-    h2.textContent = `${printTitle} — ${periodLabel}`;
-    w.document.body.appendChild(h2);
-    w.document.body.appendChild(table);
-    const sigs = w.document.createElement('div');
-    sigs.className = 'signatures';
-    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
-      const d = w.document.createElement('div');
-      d.innerHTML = `<strong>${role}</strong>: ____________`;
-      sigs.appendChild(d);
-    });
-    w.document.body.appendChild(sigs);
-    const note = w.document.createElement('div');
-    note.className = 'note';
-    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
-    w.document.body.appendChild(note);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+    const table = sec.querySelector('.report-body table')?.cloneNode(true);
+    if (!table) return;
+    printNodesInPage(buildSummaryNodes(`فاتوره وجبات النفقة — ${currentPeriodLabel()}`, table), PRINT_REPORT_CSS, false);
   });
 });
 
 // Print paper summary
 document.querySelectorAll('[data-action="printPaperSummary"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const sec = document.getElementById('paperSummarySection');
-    if (!sec) return;
+  btn.addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
     const wrap = document.getElementById('paperSummary');
     const table = wrap?.querySelector('table')?.cloneNode(true);
     if (!table) return;
-    const titleText = document.getElementById('sheetTitle')?.textContent || '';
-    const periodText = titleText.split(' — ').pop().trim();
-    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة البيان</title>
-<style>
-  @page { size: A4 landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style></head><body></body></html>`);
-    const head = w.document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
-    w.document.body.appendChild(head);
-    const h2 = w.document.createElement('h2');
-    h2.textContent = `بيان بإجمالي عدد الوجبات للنفقة — ${periodLabel}`;
-    w.document.body.appendChild(h2);
-    w.document.body.appendChild(table);
-    const sigs = w.document.createElement('div');
-    sigs.className = 'signatures';
-    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
-      const d = w.document.createElement('div');
-      d.innerHTML = `<strong>${role}</strong>: ____________`;
-      sigs.appendChild(d);
-    });
-    w.document.body.appendChild(sigs);
-    const note = w.document.createElement('div');
-    note.className = 'note';
-    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
-    w.document.body.appendChild(note);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+    printNodesInPage(buildSummaryNodes(`بيان بإجمالي عدد الوجبات للنفقة — ${currentPeriodLabel()}`, table), PRINT_PAPER_CSS, true);
   });
 });
 
 // Print sheet
 document.querySelectorAll('[data-action="printSheet"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (window.electronAPI?.print) window.electronAPI.print({ silent: false, printBackground: true });
+  btn.addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
+    if (window.electronAPI?.print) window.electronAPI.print({ silent: false, printBackground: true, header: false, footer: false, landscape: true });
     else window.print();
   });
 });
@@ -742,7 +785,7 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
   let index = 0;
   const mainApp = document.querySelector('.app');
 
-  function printContent(contentHtml, onDone) {
+  function printContent(contentHtml, onDone, landscape) {
     // Create temporary print container
     const printContainer = document.createElement('div');
     printContainer.id = 'tempPrintContainer';
@@ -763,18 +806,24 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
     printContainer.style.padding = '20px';
     
     // Print
-    if (window.electronAPI?.print) {
-      window.electronAPI.print({ silent: false, printBackground: true, header: false, footer: false });
-    } else {
-      window.print();
-    }
-    
-    // Restore after print
-    setTimeout(() => {
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
       if (mainApp) mainApp.style.display = wasAppHidden ? 'none' : '';
       printContainer.remove();
       onDone && onDone();
-    }, 1500);
+    };
+    if (window.electronAPI?.print) {
+      Promise.resolve(window.electronAPI.print({ silent: false, printBackground: true, header: false, footer: false, landscape: !!landscape }))
+        .then(() => setTimeout(done, 300))
+        .catch(done);
+      setTimeout(done, 10000);
+    } else {
+      window.addEventListener('afterprint', done, { once: true });
+      window.print();
+      setTimeout(done, 1000);
+    }
   }
 
   function next() {
@@ -799,7 +848,7 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
   .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
   h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  th, td { border: 2px solid #000; padding: 5px 8px; text-align: center; }
   th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
   td.report-name { text-align: right; font-weight: bold; }
   td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
@@ -862,7 +911,7 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
       printContent(`<style>${paperCss}</style>${content}`, () => {
         index++;
         setTimeout(next, 500);
-      });
+      }, true);
       return;
     }
     

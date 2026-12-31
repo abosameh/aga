@@ -928,6 +928,28 @@
       "norm_label": "ocr"
     },
     {
+      "label": "page10-engine.js",
+      "file_type": "code",
+      "source_file": "js/page10-engine.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "js_page10_engine",
+      "community": 9,
+      "community_name": "files",
+      "norm_label": "page10-engine.js"
+    },
+    {
+      "label": "Page10App",
+      "file_type": "code",
+      "source_file": "js/page10-engine.js",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "js_page10_engine_page10app",
+      "community": 9,
+      "community_name": "files",
+      "norm_label": "page10app"
+    },
+    {
       "label": "sheet-engine.js",
       "file_type": "code",
       "source_file": "js/sheet-engine.js",
@@ -1124,6 +1146,50 @@
       "community": 6,
       "community_name": "utils.js",
       "norm_label": "periodrangelabel()"
+    },
+    {
+      "label": "parsePeriodKey()",
+      "file_type": "code",
+      "source_file": "js/utils.js",
+      "source_location": "L83",
+      "_origin": "ast",
+      "id": "js_utils_parseperiodkey",
+      "community": 6,
+      "community_name": "utils.js",
+      "norm_label": "parseperiodkey()"
+    },
+    {
+      "label": "periodOfReport()",
+      "file_type": "code",
+      "source_file": "js/utils.js",
+      "source_location": "L88",
+      "_origin": "ast",
+      "id": "js_utils_periodofreport",
+      "community": 6,
+      "community_name": "utils.js",
+      "norm_label": "periodofreport()"
+    },
+    {
+      "label": "timestampOf()",
+      "file_type": "code",
+      "source_file": "js/utils.js",
+      "source_location": "L96",
+      "_origin": "ast",
+      "id": "js_utils_timestampof",
+      "community": 6,
+      "community_name": "utils.js",
+      "norm_label": "timestampof()"
+    },
+    {
+      "label": "compareReportsByPeriod()",
+      "file_type": "code",
+      "source_file": "js/utils.js",
+      "source_location": "L105",
+      "_origin": "ast",
+      "id": "js_utils_comparereportsbyperiod",
+      "community": 6,
+      "community_name": "utils.js",
+      "norm_label": "comparereportsbyperiod()"
     },
     {
       "label": "work-engine.js",
@@ -4437,6 +4503,17 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "js/page10-engine.js",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_page10_engine",
+      "target": "js_page10_engine_page10app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "js/sheet-engine.js",
       "source_location": "L13",
       "weight": 1.0,
@@ -4476,6 +4553,17 @@
       "_origin": "ast",
       "source": "js_utils",
       "target": "js_utils_buildperiodkey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
+      "source_location": "L105",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils",
+      "target": "js_utils_comparereportsbyperiod",
       "confidence_score": 1.0
     },
     {
@@ -4537,6 +4625,28 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "js/utils.js",
+      "source_location": "L83",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils",
+      "target": "js_utils_parseperiodkey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
+      "source_location": "L88",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils",
+      "target": "js_utils_periodofreport",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
       "source_location": "L76",
       "weight": 1.0,
       "_origin": "ast",
@@ -4581,6 +4691,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "js/utils.js",
+      "source_location": "L96",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils",
+      "target": "js_utils_timestampof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
@@ -4605,11 +4726,71 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "js/utils.js",
+      "source_location": "L84",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils_parseperiodkey",
+      "target": "js_utils_normalizedigits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
+      "source_location": "L91",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils_periodofreport",
+      "target": "js_utils_normalizedigits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
       "source_location": "L78",
       "weight": 1.0,
       "_origin": "ast",
       "source": "js_utils_periodrangelabel",
       "target": "js_utils_daysinmonth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
+      "source_location": "L89",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils_periodofreport",
+      "target": "js_utils_parseperiodkey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
+      "source_location": "L106",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils_comparereportsbyperiod",
+      "target": "js_utils_periodofreport",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "js/utils.js",
+      "source_location": "L108",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "js_utils_comparereportsbyperiod",
+      "target": "js_utils_timestampof",
       "confidence_score": 1.0
     },
     {
@@ -7554,5 +7735,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ebb7b5b8fb1a646f75ad8994b296180a5b82f5c4"
+  "built_at_commit": "ee40c172e1d08c1a54061f8b84a78eb8593027ec"
 }

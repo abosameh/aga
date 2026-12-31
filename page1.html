@@ -16,6 +16,10 @@
 <link rel="stylesheet" href="css/sheet.css">
 <style>
   #printBar .btn { background:#1565c0; color:#fff; border-color:#1565c0; }
+  #report .report-body table { border: 2.5px solid #1565c0; }
+  #report thead th { border: 2px solid #1565c0; border-bottom: 3px solid #1565c0; }
+  #report tbody td { border: 2px solid #7fa3cf; }
+  #report tfoot td { border: 2px solid #0d47a1; }
 </style>
 
 <style id="disbStyles">
@@ -53,23 +57,24 @@
 </style>
 
 <style id="tasmeehStyles">
-  .tasmeeh-form { font-family:'Amiri','Traditional Arabic',serif; font-size:16px; line-height:2.2; text-align:center; background:#fff; color:#000; padding:24px; }
+  .tasmeeh-form { font-family:'Amiri','Traditional Arabic',serif; font-size:18px; line-height:2.2; text-align:center; background:#fff; color:#000; padding:24px; }
   .tasmeeh-head { margin-bottom:18px; }
-  .tasmeeh-head .org-line { font-weight:700; font-size:18px; }
-  .tasmeeh-to { margin:22px 0; font-weight:700; font-size:16px; }
-  .tasmeeh-greeting { margin-top:10px; font-weight:400; font-size:15px; color:#333; }
+  .tasmeeh-head .org-line { font-weight:700; font-size:20px; }
+  .tasmeeh-to { margin:22px 0; font-weight:700; font-size:18px; }
+  .tasmeeh-greeting { margin-top:10px; font-weight:400; font-size:17px; color:#333; }
   .tasmeeh-body { margin:22px 0; text-align:center; }
   .tasmeeh-dates { display:inline-flex; align-items:center; gap:10px; margin:10px 0; font-weight:700; }
   .tasmeeh-until { color:#0a3a8a; font-weight:800; }
-  .tasmeeh-closing { margin-top:28px; font-weight:600; font-size:15px; }
-  .tasmeeh-sigs { display:flex; justify-content:space-between; margin-top:48px; text-align:center; font-weight:700; font-size:15px; }
+  .tasmeeh-closing { margin-top:28px; font-weight:600; font-size:17px; }
+  .tasmeeh-sigs { display:flex; justify-content:space-between; margin-top:48px; text-align:center; font-weight:700; font-size:17px; }
   .tasmeeh-sigs .sig-col { flex:1; min-width:200px; padding:0 8px; }
-  .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:15px; }
+  .tasmeeh-form .blank { border-bottom:2px solid #000; display:inline-block; text-align:center; min-width:100px; padding:0 6px; font-size:17px; }
   .tasmeeh-form .blank:focus { outline:1.5px solid #1565c0; background:rgba(240,246,255,.85); }
+  .tasmeeh-form .tasmeeh-amount { font-size:1.5em; font-weight:800; color:#0a3a8a; }
   @media print {
-    .tasmeeh-form { font-size:20px; line-height:2.4; }
-    .tasmeeh-form .blank { border-bottom:2px solid #000; font-size:19px; }
-    .tasmeeh-form .tasmeeh-amount { font-size:26px; font-weight:800; color:#0a3a8a; min-width:220px; }
+    .tasmeeh-form { font-size:22px; line-height:2.4; }
+    .tasmeeh-form .blank { border-bottom:2px solid #000; font-size:21px; }
+    .tasmeeh-form .tasmeeh-amount { font-size:34px !important; font-weight:800; color:#0a3a8a; min-width:220px; }
     @page { size: A4 portrait; margin: 20mm; }
   }
 </style>
@@ -526,6 +531,7 @@ function fmtArabic(n) {
 
 function syncInvoiceForm() {
   if (!grandVal) return;
+  if (window.__savedInvoiceRows && window.__fillInvoiceFromSaved) { window.__fillInvoiceFromSaved(); return; }
 
   // Sync period subtitle
   const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
@@ -601,6 +607,38 @@ if (grandVal) {
   }
 }
 
+// ===== Report label breakdown: append {deptA+deptB+...} beside the label; qty stays summed =====
+const REPORT_DEFS_PAGE1 = (typeof REPORTS !== 'undefined' && REPORTS.page1) || [];
+const SHEET_PAGE1 = (typeof SHEETS !== 'undefined' && SHEETS.find(s => s.id === 'page1')) || null;
+function reportPairCol(pair) {
+  if (!SHEET_PAGE1) return -1;
+  const shiftIndex = { shift1: 0, shift2: 1, shift3: 2, breakfast: 0, lunch: 1, dinner: 2 };
+  let offset = 0;
+  for (const d of SHEET_PAGE1.depts) {
+    if (d.name === pair.dept) return offset + (shiftIndex[pair.shift] ?? 0);
+    offset += d.span;
+  }
+  return -1;
+}
+function formatReportBreakdown() {
+  if (window.__savedInvoiceRows) return;
+  const body = document.getElementById('reportBody');
+  if (!body || !REPORT_DEFS_PAGE1.length) return;
+  REPORT_DEFS_PAGE1.forEach((def, i) => {
+    if (!def.pairs || def.pairs.length < 2) return;
+    const tr = body.children[i];
+    const cell = tr?.querySelector('.report-name') || tr?.children[1];
+    if (!cell) return;
+    const parts = def.pairs.map(p => { const c = reportPairCol(p); return c >= 0 ? readGridTotal(c) : 0; });
+    const text = `${def.label} {${parts.join('+')}}`;
+    if (cell.textContent !== text) cell.textContent = text;
+  });
+}
+{
+  const rb = document.getElementById('reportBody');
+  if (rb) new MutationObserver(formatReportBreakdown).observe(rb, { childList: true, characterData: true, subtree: true });
+}
+
 // ===== Sync to tasmeeh form (amount with Arabic words) =====
 const tasmeehGenih = document.getElementById('tasmeehTotalGenih');
 const syncTasmeeh = () => {
@@ -614,7 +652,7 @@ const syncTasmeeh = () => {
   const arabicDigits = genihText.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + Number(d)));
   const arabicWords = numberToArabicWords(genihNum);
   tasmeehGenih.textContent = arabicDigits + ' ' + arabicWords;
-  tasmeehGenih.style.fontSize = genihText.length <= 4 ? '1.6cqw' : genihText.length <= 6 ? '1.3cqw' : '1.05cqw';
+  tasmeehGenih.style.fontSize = genihText.length <= 4 ? '2cqw' : genihText.length <= 6 ? '1.65cqw' : '1.35cqw';
 };
 
 // Arabic number to words (Egyptian format)
@@ -768,7 +806,7 @@ document.querySelectorAll('[data-action="printReport"]').forEach(btn => {
   .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
   h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  th, td { border: 2px solid #000; padding: 5px 8px; text-align: center; }
   th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
   td.report-name { text-align: right; font-weight: bold; }
   td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
@@ -803,59 +841,96 @@ document.querySelectorAll('[data-action="printReport"]').forEach(btn => {
   });
 });
 
-document.querySelectorAll('[data-action="printPaperSummary"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const sec = document.getElementById('paperSummarySection');
-    if (!sec) return;
-    const wrap = document.getElementById('paperSummary');
-    const table = wrap?.querySelector('table')?.cloneNode(true);
-    if (!table) return;
-    const titleText = document.getElementById('sheetTitle')?.textContent || '';
-    const periodText = titleText.split(' — ').pop().trim();
-    const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-    const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-    const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طباعة البيان</title>
-<style>
+function printNodesInPage(nodes, cssText, landscape, onDone) {
+  const container = document.createElement('div');
+  container.id = 'tempPrintContainer';
+  container.style.cssText = 'background:#fff;padding:20px;';
+  if (cssText) {
+    const style = document.createElement('style');
+    style.textContent = cssText;
+    container.appendChild(style);
+  }
+  (nodes || []).forEach(n => { if (n) container.appendChild(n); });
+  document.body.appendChild(container);
+
+  const mainApp = document.querySelector('.app');
+  const prevDisplay = mainApp ? mainApp.style.display : '';
+  if (mainApp) mainApp.style.display = 'none';
+
+  let finished = false;
+  const done = () => {
+    if (finished) return;
+    finished = true;
+    if (mainApp) mainApp.style.display = prevDisplay;
+    container.remove();
+    if (onDone) onDone();
+  };
+
+  if (window.electronAPI?.print) {
+    Promise.resolve(window.electronAPI.print({ silent: false, printBackground: true, header: false, footer: false, landscape: !!landscape }))
+      .then(() => setTimeout(done, 300))
+      .catch(done);
+    setTimeout(done, 10000);
+  } else {
+    window.addEventListener('afterprint', done, { once: true });
+    window.print();
+    setTimeout(done, 1000);
+  }
+}
+
+function printPaperSummaryNow(onDone) {
+  const wrap = document.getElementById('paperSummary');
+  const table = wrap?.querySelector('table')?.cloneNode(true);
+  if (!table) { if (onDone) onDone(); return; }
+  const titleText = document.getElementById('sheetTitle')?.textContent || '';
+  const periodText = titleText.split(' — ').pop().trim();
+  const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
+  const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
+  const periodLabel = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
+
+  const cssText = `
   @page { size: A4 landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style></head><body></body></html>`);
-    const head = w.document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = `<div class="org-name">${APP_CONFIG.invoiceOrgName}</div>`;
-    w.document.body.appendChild(head);
-    const h2 = w.document.createElement('h2');
-    h2.textContent = `بيان بإجمالي عدد الوجبات للعاملين — ${periodLabel}`;
-    w.document.body.appendChild(h2);
-    w.document.body.appendChild(table);
-    const sigs = w.document.createElement('div');
-    sigs.className = 'signatures';
-    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
-      const d = w.document.createElement('div');
-      d.innerHTML = `<strong>${role}</strong>: ____________`;
-      sigs.appendChild(d);
-    });
-    w.document.body.appendChild(sigs);
-    const note = w.document.createElement('div');
-    note.className = 'note';
-    note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
-    w.document.body.appendChild(note);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+  #tempPrintContainer { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  #tempPrintContainer * { box-sizing: border-box; }
+  #tempPrintContainer .head { text-align: center; margin-bottom: 10px; }
+  #tempPrintContainer .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  #tempPrintContainer h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  #tempPrintContainer table { border-collapse: collapse; width: 100%; }
+  #tempPrintContainer th, #tempPrintContainer td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+  #tempPrintContainer th { background: #e3ecf7; color: #0d47a1; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #tempPrintContainer .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  #tempPrintContainer .signatures div { font-size: 10pt; }
+  #tempPrintContainer .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }`;
+
+  const head = document.createElement('div');
+  head.className = 'head';
+  const org = document.createElement('div');
+  org.className = 'org-name';
+  org.textContent = APP_CONFIG.invoiceOrgName;
+  head.appendChild(org);
+
+  const h2 = document.createElement('h2');
+  h2.textContent = `بيان بإجمالي عدد الوجبات للعاملين — ${periodLabel}`;
+
+  const sigs = document.createElement('div');
+  sigs.className = 'signatures';
+  ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+    const d = document.createElement('div');
+    d.innerHTML = `<strong>${role}</strong>: ____________`;
+    sigs.appendChild(d);
+  });
+
+  const note = document.createElement('div');
+  note.className = 'note';
+  note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
+
+  printNodesInPage([head, h2, table, sigs, note], cssText, true, onDone);
+}
+
+document.querySelectorAll('[data-action="printPaperSummary"]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
+    printPaperSummaryNow();
   });
 });
 
@@ -877,27 +952,10 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
 
     if (form.css === 'disb') {
       const css = document.getElementById('disbStyles')?.textContent || '';
-      // Use .invoice-form selector for the new form
       const sheet = document.querySelector('#disbursementFormSection .invoice-form')?.cloneNode(true);
       if (!sheet) { index++; printNext(); return; }
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-      document.body.appendChild(frame);
-      frame.srcdoc =
-        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
-        css +
-        'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
-        sheet.outerHTML +
-        '</body></html>';
-      frame.onload = () => {
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
-        setTimeout(() => {
-          frame.remove();
-          index++;
-          setTimeout(printNext, 500);
-        }, 1500);
-      };
+      printNodesInPage([sheet], css + '\nbody{background:#fff}@page{size:A4 portrait;margin:20mm}', false,
+        () => { index++; setTimeout(printNext, 500); });
       return;
     }
 
@@ -905,29 +963,15 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
       const css = document.getElementById('tasmeehStyles')?.textContent || '';
       const sheet = document.querySelector('#tasmeehFormSection .disb-sheet')?.cloneNode(true);
       if (!sheet) { index++; printNext(); return; }
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-      document.body.appendChild(frame);
-      frame.srcdoc =
-        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
-        css +
-        'body{margin:0;background:#fff}@page{size:A4 portrait;margin:20mm}</style></head><body>' +
-        sheet.outerHTML +
-        '</body></html>';
-      frame.onload = () => {
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
-        setTimeout(() => {
-          frame.remove();
-          index++;
-          setTimeout(printNext, 500);
-        }, 1500);
-      };
+      printNodesInPage([sheet], css + '\nbody{background:#fff}@page{size:A4 portrait;margin:20mm}', false,
+        () => { index++; setTimeout(printNext, 500); });
       return;
     }
 
-    let css = '';
-    let content = '';
+    if (form.css === 'paper') {
+      printPaperSummaryNow(() => { index++; setTimeout(printNext, 500); });
+      return;
+    }
 
     if (form.css === 'report') {
       const titleText = document.getElementById('sheetTitle')?.textContent || '';
@@ -935,266 +979,315 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
       const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
       const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
       const periodLabel1 = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
-
-      css = `<style>
-  @page { size: A4 portrait; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  td.report-name { text-align: right; font-weight: bold; }
-  td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
-  tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style>`;
       const tbl = document.querySelector('#report .report-body table')?.cloneNode(true);
       if (!tbl) { index++; printNext(); return; }
-      content = `<div class="head"><div class="org-name">${APP_CONFIG.invoiceOrgName}</div></div>
-<h2>فاتوره وجبات العاملين — ${periodLabel1}</h2>` + tbl.outerHTML +
-`<div class="signatures" style="display:flex;justify-content:space-between;margin-top:40px;">
-<div><strong>مسؤول التغذية - محمد الثلث</strong>: ____________</div>
-<div><strong>المدير المالي</strong>: ____________</div>
-<div><strong>مدير المستشفى</strong>: ____________</div>
-</div>
-<div class="note" style="text-align:center;font-size:8pt;color:#666;margin-top:14px;">هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط</div>`;
-    } else if (form.css === 'paper') {
-      const wrap = document.getElementById('paperSummary');
-      const tbl = wrap?.querySelector('table')?.cloneNode(true);
-      if (!tbl) { index++; printNext(); return; }
-      const titleText = document.getElementById('sheetTitle')?.textContent || '';
-      const periodText = titleText.split(' — ').pop().trim();
-      const month = Number(document.getElementById('monthPicker')?.value || new Date().getMonth() + 1);
-      const year = Number(document.getElementById('yearPicker')?.value || new Date().getFullYear());
-      const periodLabel2 = /^من \d/.test(periodText) ? periodText : periodRangeLabel(year, month, periodText.includes('١٦') ? 2 : 1);
 
-      css = `<style>
-  @page { size: A4 landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
-  .head { text-align: center; margin-bottom: 10px; }
-  .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
-  h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
-  th { background: #e3ecf7; color: #0d47a1; font-weight: bold; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .signatures div { font-size: 10pt; }
-  .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }
-</style>`;
-      content = `<div class="head"><div class="org-name">${APP_CONFIG.invoiceOrgName}</div></div>
-<h2>بيان بإجمالي عدد الوجبات للعاملين — ${periodLabel2}</h2>` + tbl.outerHTML +
-`<div class="signatures" style="display:flex;justify-content:space-between;margin-top:40px;">
-<div><strong>مسؤول التغذية - محمد الثلث</strong>: ____________</div>
-<div><strong>المدير المالي</strong>: ____________</div>
-<div><strong>مدير المستشفى</strong>: ____________</div>
-</div>
-<div class="note" style="text-align:center;font-size:8pt;color:#666;margin-top:14px;">هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط</div>`;
+      const cssText = `
+  @page { size: A4 portrait; margin: 12mm; }
+  #tempPrintContainer { font-family: Arial; direction: rtl; margin: 0; padding: 0; color: #000; font-size: 10pt; }
+  #tempPrintContainer * { box-sizing: border-box; }
+  #tempPrintContainer .head { text-align: center; margin-bottom: 10px; }
+  #tempPrintContainer .head .org-name { font-size: 15pt; font-weight: 800; color: #0d47a1; }
+  #tempPrintContainer h2 { text-align: center; font-size: 12pt; margin: 0 0 12px; color: #0d47a1; }
+  #tempPrintContainer table { border-collapse: collapse; width: 100%; }
+  #tempPrintContainer th, #tempPrintContainer td { border: 2px solid #000; padding: 5px 8px; text-align: center; }
+  #tempPrintContainer th { background: #e3ecf7; color: #0d47a1; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #tempPrintContainer td.report-name { text-align: right; font-weight: bold; }
+  #tempPrintContainer td.report-total { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
+  #tempPrintContainer tfoot td { background: #d9e2f3; font-weight: bold; font-size: 11pt; }
+  #tempPrintContainer .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+  #tempPrintContainer .signatures div { font-size: 10pt; }
+  #tempPrintContainer .note { text-align: center; font-size: 8pt; color: #666; margin-top: 14px; }`;
+
+      const head = document.createElement('div');
+      head.className = 'head';
+      const org = document.createElement('div');
+      org.className = 'org-name';
+      org.textContent = APP_CONFIG.invoiceOrgName;
+      head.appendChild(org);
+
+      const h2 = document.createElement('h2');
+      h2.textContent = `فاتوره وجبات العاملين — ${periodLabel1}`;
+
+      const sigs = document.createElement('div');
+      sigs.className = 'signatures';
+      ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+        const d = document.createElement('div');
+        d.innerHTML = `<strong>${role}</strong>: ____________`;
+        sigs.appendChild(d);
+      });
+
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = 'هذا التقرير صادر آلياً من نظام إدارة الوجبات — للاستخدام الداخلي فقط';
+
+      printNodesInPage([head, h2, tbl, sigs, note], cssText, false,
+        () => { index++; setTimeout(printNext, 500); });
+      return;
     }
-
-    const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:0;height:0;border:0';
-    document.body.appendChild(frame);
-    frame.srcdoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' + css + 'body{margin:0;background:#fff}</style></head><body>' + content + '</body></html>';
-    frame.onload = () => {
-      frame.contentWindow.focus();
-      frame.contentWindow.print();
-      setTimeout(() => {
-        frame.remove();
-        index++;
-        setTimeout(printNext, 500);
-      }, 1500);
-    };
   }
   printNext();
 });
 
-// ===== Saved Invoices Dropdown (following page7 pattern) =====
-// Shows both cloud (☁️) and local (📄) saved invoices for this sheet
+// ===== Saved Invoices Dropdown =====
+// Cloud (☁️) + local (📄) invoices saved for page1, one entry per period.
+// Loading an invoice restores that period's grid when a grid was saved;
+// otherwise it renders the saved invoice rows (بيان فقط).
 (function() {
   const select = document.getElementById('savedInvoicesSelect');
   const refreshBtn = document.getElementById('refreshSavedInvoicesBtn');
-  
-  // Sheet ID from config (page1 = 'page1')
   const SHEET_ID = 'page1';
-  
-  // Format date for display
-  function formatDate(ts) {
-    if (!ts) return '';
-    const d = ts.seconds ? new Date(ts.seconds * 1000) : (ts.toDate ? ts.toDate() : new Date(ts));
-    return d.toLocaleString('ar-EG');
+  const savedByValue = new Map();
+  let populating = false;
+
+  function setStatus(msg) {
+    const el = document.getElementById('status');
+    if (el) el.textContent = msg;
   }
-  
-  // Get period key from a report record
+
   function periodOfRecord(rec, key) {
-    const pk = rec.periodKey || rec.id || key;
-    if (!pk) return null;
-    const m = String(pk).match(/(\d{4})_(\d{1,2})_P([12])/);
-    if (m) return { year: +m[1], month: +m[2], period: +m[3] };
-    const d = String(pk).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if (d) return { year: +d[3], month: +d[2], period: d[1] >= 16 ? 2 : 1 };
+    const p = (typeof parsePeriodKey === 'function' && parsePeriodKey(rec.periodKey || rec.id || key)) || null;
+    if (p) return p;
+    const src = rec.periodLabel || key || '';
+    const m = (typeof normalizeDigits === 'function' ? normalizeDigits(String(src)) : String(src))
+      .match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return { year: +m[3], month: +m[2], period: +m[1] >= 16 ? 2 : 1 };
+    if (rec.year && rec.month && rec.period) return { year: +rec.year, month: +rec.month, period: +rec.period };
     return null;
   }
-  
-  // Populate dropdown with saved invoices (cloud + local), filtered by sheetId
+
+  function periodId(p) { return p ? `${p.year}_${p.month}_P${p.period}` : ''; }
+
+  function createdMs(r) {
+    const v = r && r.createdAt;
+    if (!v) return 0;
+    if (typeof v.toDate === 'function') return v.toDate().getTime();
+    return v.seconds ? v.seconds * 1000 : (Date.parse(v) || 0);
+  }
+
   async function populateInvoicePeriodSel() {
-    if (!select) return;
+    if (!select || populating) return;
+    populating = true;
     select.disabled = true;
-    select.innerHTML = '<option value="">جاري التحميل...</option>';
-    
-    let entries = []; // { value, p, source, data }
-    
-    // Load local reports from localStorage
-    try {
-      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
-      // page1 stores under SHEET_ID key
-      const localSheet = local[SHEET_ID] || {};
-      Object.entries(localSheet).forEach(([key, rec]) => {
-        const p = periodOfRecord(rec, key);
-        const pk = p ? `${p.year}-${p.month}-${p.period}` : key;
-        if (!pk) return;
-        entries.push({ value: key, p, source: 'local', data: rec });
-      });
-    } catch (_) { /* ignore */ }
-    
-    // Load cloud reports, filtered by sheetId
-    if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
+    select.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = 'جاري التحميل...';
+    select.appendChild(ph);
+
+    const entries = [];
+    const seenPeriod = new Set();
+    savedByValue.clear();
+    let fetchFailed = false;
+
+    if (typeof Cloud !== 'undefined' && FirebaseInit.isConfigured()) {
       try {
-        // Wait for Firebase SDK to be fully loaded
-        await window.FirebaseInit.ready();
-        const allCloud = await window.Cloud.listReports(500);
-        allCloud.forEach(r => {
-          // Only include reports for this sheet (page1)
-          if (r.sheetId === SHEET_ID || r.sheetId === SHEET_ID.replace('page', '')) {
-            const p = periodOfRecord(r, r.id);
-            if (p) {
-              entries.push({ value: r.id || r.periodKey, p, source: 'cloud', data: r });
-            }
-          }
+        await FirebaseInit.ready();
+        const reports = await Cloud.listReports(500);
+        reports.filter(r => r.sheetId === SHEET_ID).forEach(r => {
+          const p = periodOfRecord(r, r.id);
+          const pk = periodId(p) || r.periodKey || r.id || '';
+          if (!pk || seenPeriod.has(pk)) return;
+          seenPeriod.add(pk);
+          const value = r.id || r.periodKey;
+          if (!value) return;
+          savedByValue.set(value, r);
+          entries.push({ value, p, source: 'cloud', data: r });
         });
       } catch (e) {
+        fetchFailed = true;
         console.error('Failed to load cloud reports:', e);
       }
     }
-    
-    // Sort by date (newest first)
+
+    try {
+      const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
+      Object.entries(local[SHEET_ID] || {}).forEach(([key, rec]) => {
+        const p = periodOfRecord(rec, key);
+        const pk = periodId(p) || key;
+        if (!pk || seenPeriod.has(pk)) return;
+        seenPeriod.add(pk);
+        const value = 'local:' + key;
+        savedByValue.set(value, rec);
+        entries.push({ value, p, source: 'local', data: rec });
+      });
+    } catch (_) { /* ignore */ }
+
     entries.sort((a, b) => {
       const pa = a.p || { year: 0, month: 0, period: 0 };
       const pb = b.p || { year: 0, month: 0, period: 0 };
-      return (pb.year - pa.year) || (pb.month - pa.month) || (pb.period - pa.period);
+      return (pb.year - pa.year) || (pb.month - pa.month) || (pb.period - pa.period) ||
+        (createdMs(b.data) - createdMs(a.data));
     });
-    
-    // Build dropdown options
-    const seen = new Set();
-    let optionsHtml = '';
+
+    select.replaceChildren();
+    const head = document.createElement('option');
+    head.value = '';
+    head.textContent = entries.length ? '— اختر فاتوره محفوظه —'
+      : fetchFailed ? 'تعذر تحميل الفواتير — اضغط 🔄' : 'لا توجد فاتورات محفوظة';
+    select.appendChild(head);
     entries.forEach(e => {
-      if (e.value && !seen.has(e.value)) {
-        seen.add(e.value);
-        const label = e.p ? `${e.p.year}/${e.p.month} — الفترة ${e.p.period}` : (e.data?.periodLabel || e.value);
-        const icon = e.source === 'cloud' ? '☁️' : '📄';
-        optionsHtml += `<option value="${e.value}">${label} ${icon}</option>`;
-      }
+      const opt = document.createElement('option');
+      opt.value = e.value;
+      const label = e.data.periodLabel ||
+        (e.p && typeof periodRangeLabel === 'function' ? periodRangeLabel(e.p.year, e.p.month, e.p.period) : e.value);
+      opt.textContent = `${label} ${e.source === 'cloud' ? '☁️' : '📄'}`;
+      select.appendChild(opt);
     });
-    
-    if (!optionsHtml) {
-      select.innerHTML = '<option value="">لا توجد فاتورات محفوظة</option>';
-    } else {
-      select.innerHTML = '<option value="">— اختر فاتوره محفوظه —</option>' + optionsHtml;
-    }
-    
     select.disabled = false;
+    populating = false;
   }
-  
-  // Load a selected invoice period into the report grid
+
+  window.__fillInvoiceFromSaved = function() {
+    const rows = window.__savedInvoiceRows || [];
+    const norm = s => (typeof normalizeDigits === 'function' ? normalizeDigits(String(s || '')) : String(s || '')).trim();
+    const byLabel = {};
+    rows.forEach(r => { byLabel[norm(r.label)] = r; });
+    document.querySelectorAll('#invoiceForm tbody tr:not(.total-row)').forEach(row => {
+      row.querySelectorAll('.invoice-qty,.invoice-price,.invoice-total').forEach(cell => {
+        const src = byLabel[norm(cell.dataset.reportLabel)];
+        const v = !src ? '' : cell.classList.contains('invoice-qty') ? src.qty
+          : cell.classList.contains('invoice-price') ? src.price : src.total;
+        cell.textContent = v === '' || v == null || Number(v) === 0 ? '' : fmtArabic(Math.round(Number(v) || 0));
+      });
+    });
+    if (invoiceGrandTotal && grandVal) {
+      invoiceGrandTotal.textContent = grandVal.textContent || '0';
+    }
+  };
+
+  function applyGridCells(rawCells) {
+    const sheet = (typeof SheetApp !== 'undefined' && SheetApp.sheet) || SHEETS.find(s => s.id === SHEET_ID);
+    if (!sheet || typeof CellCodec === 'undefined') return false;
+    const data = CellCodec.upgrade(rawCells, sheet);
+    const rows = document.querySelectorAll('#grid table.waffle tbody tr');
+    const dataRows = sheet.rows - 3;
+    const totalCols = sheet.depts.reduce((s, d) => s + d.span, 0);
+    const finalCol = sheet.depts.some(d => d.finalSum) ? totalCols : -1;
+    for (let ri = 0; ri < dataRows; ri++) {
+      const row = rows[ri];
+      if (!row) return false;
+      row.children[0].textContent = data[`date${ri + 1}`] || '';
+      for (let c = 0; c < totalCols; c++) {
+        if (c + 1 === finalCol) continue;
+        row.children[c + 1].textContent = CellCodec.get(data, c + 1, ri + 1);
+      }
+    }
+    const priceRow = rows[sheet.rows - 2];
+    if (priceRow) {
+      for (let c = 0; c < totalCols; c++) {
+        if (c + 1 === finalCol) continue;
+        const v = (Array.isArray(data.price) && data.price[c]) || '';
+        priceRow.children[c + 1].textContent = v || (sheet.prices && sheet.prices[c] !== undefined ? String(sheet.prices[c]) : '');
+      }
+    }
+    const first = document.querySelector('#grid td[contenteditable="true"]');
+    if (first) first.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
+  function renderSavedRows(rec) {
+    const body = document.getElementById('reportBody');
+    if (!body) return;
+    window.__savedInvoiceRows = rec.rows;
+    body.replaceChildren();
+    let grandQty = 0, grandTotal = 0;
+    rec.rows.forEach((r, i) => {
+      const qty = Number(r.qty) || 0, price = Number(r.price) || 0;
+      const total = r.total != null ? Number(r.total) || 0 : qty * price;
+      grandQty += qty; grandTotal += total;
+      const tr = document.createElement('tr');
+      if (i < 3 && /عمال غاز/.test(r.label || '')) tr.className = 'report-gas';
+      [[`report-num`, i + 1], [`report-name`, r.label || ''], [`report-qty`, qty],
+       [`report-price`, price], [`report-total`, total]].forEach(([cls, val]) => {
+        const td = document.createElement('td');
+        td.className = cls;
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    const total = rec.grandTotal != null ? Number(rec.grandTotal) || 0 : grandTotal;
+    const qEl = document.getElementById('reportGrandQty');
+    if (qEl) qEl.textContent = typeof fmt === 'function' ? fmt(grandQty) : grandQty;
+    if (grandVal) grandVal.textContent = typeof fmt === 'function' ? fmt(total) : total;
+  }
+
   async function loadInvoicePeriod(value) {
-    let rec = null;
-    
-    // Try cloud first
-    if (window.Cloud && window.FirebaseInit && window.FirebaseInit.isConfigured()) {
+    let rec = savedByValue.get(value) || null;
+    if (!rec && typeof Cloud !== 'undefined' && FirebaseInit.isConfigured()) {
       try {
-        await window.FirebaseInit.ready();
-        const reports = await window.Cloud.listReports(500);
+        const reports = await Cloud.listReports(500);
         rec = reports.find(r => r.id === value) ||
-              reports.find(r => r.sheetId === SHEET_ID && r.periodKey === value);
+              reports.find(r => r.sheetId === SHEET_ID && r.periodKey === value) || null;
       } catch (_) { /* fall through to local */ }
     }
-    
-    // Try local if not found in cloud
     if (!rec) {
       try {
         const local = JSON.parse(localStorage.getItem('aga_v2_reports') || '{}');
         const key = String(value).startsWith('local:') ? String(value).slice(6) : value;
-        rec = (local[SHEET_ID] || {})[key];
+        rec = (local[SHEET_ID] || {})[key] || null;
       } catch (_) { rec = null; }
     }
-    
     if (!rec || !Array.isArray(rec.rows)) {
-      setStatus('تعذر تحميل الفاتورة المحفوظة');
+      setStatus('❌ تعذر تحميل الفاتورة المحفوظة');
+      select.value = '';
       return;
     }
-    
-    // Map report rows to grid cells
-    if (window.reportRows) {
-      const byLabel = {};
-      rec.rows.forEach(r => { byLabel[String(r.label || '').trim()] = r; });
-      const foundAny = document.querySelectorAll('#grid table.waffle tbody tr').some(r => 
-        byLabel[String(r.cells[1]?.textContent || '').trim()]
-      );
-      
-      document.querySelectorAll('#grid table.waffle tbody tr').forEach((r, i) => {
-        const label = r.cells[1]?.textContent || '';
-        const src = byLabel[String(label).trim()] || (foundAny ? null : rec.rows[i]);
-        if (src) {
-          // Set quantity in the first shift pair
-          const firstPair = rec.rows.find(r2 => r2.label && r2.label === label);
-          if (firstPair) {
-            const cell = document.querySelector(`#grid table.waffle tbody tr:nth-child(${i+1}) input[data-r="${firstPair.r}"][data-c="${firstPair.c}"]`);
-            if (cell) {
-              cell.value = src.qty;
-              cell.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-          }
-        }
-      });
+
+    const p = periodOfRecord(rec, value);
+    if (p) {
+      const mp = document.getElementById('monthPicker');
+      const yp = document.getElementById('yearPicker');
+      if (mp) mp.value = String(p.month);
+      if (yp) yp.value = String(p.year);
+      window.currentPeriod = p.period;
     }
-    
-    // Update invoice form and tasmeeh
-    if (window.syncInvoiceForm) window.syncInvoiceForm();
-    if (window.syncTasmeehDates) window.syncTasmeehDates();
-    
-    setStatus('✅ تم تحميل الفاتورة');
-    
-    // Reset dropdown selection
+    const pk = rec.periodKey || (p && typeof buildPeriodKey === 'function'
+      ? buildPeriodKey(SHEET_ID, p.year, p.month, p.period) : null);
+
+    let rawCells = null;
+    if (pk && typeof Cloud !== 'undefined' && FirebaseInit.isConfigured()) {
+      const cloudRec = await Cloud.getGrid(SHEET_ID, pk);
+      if (cloudRec) rawCells = cloudRec.cells || cloudRec;
+    }
+    if (!rawCells && pk && typeof Storage !== 'undefined') {
+      const localRec = Storage.getRecord(SHEET_ID, pk);
+      if (localRec) rawCells = localRec.cells || localRec;
+    }
+
+    window.__savedInvoiceRows = null;
+    let loadedGrid = false;
+    if (rawCells && Object.keys(rawCells).some(k => k.startsWith('C'))) {
+      loadedGrid = applyGridCells(rawCells);
+    }
+    if (!loadedGrid) renderSavedRows(rec);
+
+    syncInvoiceForm();
+    syncTasmeehDates();
+    setStatus(loadedGrid
+      ? '✅ تم تحميل الفاتورة — ' + (rec.periodLabel || (p ? periodRangeLabel(p.year, p.month, p.period) : ''))
+      : '✅ تم تحميل الفاتورة (بيان فقط — لا يوجد جدول محفوظ لهذه الفترة)');
     select.value = '';
   }
-  
-  // Event listeners
+
+  document.getElementById('grid')?.addEventListener('input', () => { window.__savedInvoiceRows = null; });
+
   if (select) {
-    select.addEventListener('change', async (e) => {
-      const value = select.value;
-      if (value) {
-        await loadInvoicePeriod(value);
-      }
+    select.addEventListener('change', async () => {
+      if (select.value) await loadInvoicePeriod(select.value);
     });
   }
-  
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', populateInvoicePeriodSel);
-  }
-  
-  // Initial load - wait for Firebase if configured, then load
+  if (refreshBtn) refreshBtn.addEventListener('click', populateInvoicePeriodSel);
+
   populateInvoicePeriodSel();
-  
-  // Also refresh after saving a new report
+  setTimeout(() => { if (!savedByValue.size) populateInvoicePeriodSel(); }, 2500);
+
   const saveBtn = document.getElementById('saveReportCloudBtn');
   if (saveBtn) {
     saveBtn.addEventListener('click', () => {
-      setTimeout(populateInvoicePeriodSel, 1000);
+      setTimeout(populateInvoicePeriodSel, 1200);
+      setTimeout(populateInvoicePeriodSel, 3500);
     });
   }
 })();
