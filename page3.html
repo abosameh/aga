@@ -297,8 +297,7 @@
           </div>
           <div class="tasmeeh-sigs" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:30px;">
             <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
-              <strong>كاتب الأغذية</strong><br>
-              <strong style="color:#0a3a8a;">محمد الثلث</strong><br>
+              <strong>المختص</strong><br>
               <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
             </div>
             <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
@@ -665,7 +664,7 @@ function buildSummaryNodes(title, table) {
 
   const sigs = document.createElement('div');
   sigs.className = 'signatures';
-  ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+  ['المختص', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
     const d = document.createElement('div');
     d.innerHTML = `<strong>${role}</strong>: ____________`;
     sigs.appendChild(d);

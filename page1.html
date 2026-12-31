@@ -372,8 +372,7 @@
           </div>
           <div class="tasmeeh-sigs" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:30px;">
             <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
-              <strong>كاتب الأغذية</strong><br>
-              <strong style="color:#0a3a8a; display:block; margin-bottom:0; line-height:1.2; font-size:1.2em; text-decoration:underline;">محمد الثلث</strong>
+              <strong>المختص</strong><br>
               <span class="blank" contenteditable="true" style="min-width:120px; display:inline-block; border-bottom:1px solid #000;"></span>
             </div>
             <div class="sig-col" style="text-align:center; flex:1; min-width:180px;">
@@ -625,12 +624,16 @@ function formatReportBreakdown() {
   const body = document.getElementById('reportBody');
   if (!body || !REPORT_DEFS_PAGE1.length) return;
   REPORT_DEFS_PAGE1.forEach((def, i) => {
-    if (!def.pairs || def.pairs.length < 2) return;
     const tr = body.children[i];
+    if (!tr) return;
     const cell = tr?.querySelector('.report-name') || tr?.children[1];
     if (!cell) return;
-    const parts = def.pairs.map(p => { const c = reportPairCol(p); return c >= 0 ? readGridTotal(c) : 0; });
-    const text = `${fmtArabic(def.label)} {${fmtArabic(parts.join('+'))}}`;
+    const label = i > 0 ? def.label.replace('فطار', 'غداء') : def.label;
+    let text = fmtArabic(label);
+    if (def.pairs && def.pairs.length >= 2) {
+      const parts = def.pairs.map(p => { const c = reportPairCol(p); return c >= 0 ? readGridTotal(c) : 0; });
+      text += ` {${fmtArabic(parts.join('+'))}}`;
+    }
     if (cell.textContent !== text) cell.textContent = text;
   });
 }
@@ -863,7 +866,7 @@ document.querySelectorAll('[data-action="printReport"]').forEach(btn => {
     w.document.body.appendChild(table);
     const sigs = w.document.createElement('div');
     sigs.className = 'signatures';
-    ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+    ['المختص', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
       const d = w.document.createElement('div');
       d.innerHTML = `<strong>${role}</strong>: ____________`;
       sigs.appendChild(d);
@@ -952,7 +955,7 @@ function printPaperSummaryNow(onDone) {
 
   const sigs = document.createElement('div');
   sigs.className = 'signatures';
-  ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+  ['المختص', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
     const d = document.createElement('div');
     d.innerHTML = `<strong>${role}</strong>: ____________`;
     sigs.appendChild(d);
@@ -1049,7 +1052,7 @@ document.getElementById('printAllPeriod')?.addEventListener('click', () => {
 
       const sigs = document.createElement('div');
       sigs.className = 'signatures';
-      ['مسؤول التغذية - محمد الثلث', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
+      ['المختص', 'المدير المالي', 'مدير المستشفى'].forEach(role => {
         const d = document.createElement('div');
         d.innerHTML = `<strong>${role}</strong>: ____________`;
         sigs.appendChild(d);
