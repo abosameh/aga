@@ -648,6 +648,22 @@ initPage8Auth();
     if (el) el.textContent = msg;
   }
 
+  /* Same fingerprints sheet-engine.js stamps on save (shape blocks load
+   * on mismatch, names only warn) — page8 must stamp the CURRENT ones,
+   * never preserve a previous record's, or the sheet page refuses the grid. */
+  function configSignature(sheet) {
+    const s = sheet.depts.map(d => `${d.span}${d.finalSum ? 'F' : ''}`).join('-') + '|' + sheet.rows;
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'v' + h.toString(36);
+  }
+  function configNameSig(sheet) {
+    const s = sheet.depts.map(d => d.name).join('-');
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'n' + h.toString(36);
+  }
+
   async function saveToGrids() {
     const y = Number(document.getElementById('fdYear').value);
     const m = Number(document.getElementById('fdMonth').value);
@@ -679,19 +695,39 @@ initPage8Auth();
           const k = CellCodec.key(e.col + 1, row);
           if (e.value === null) delete cells[k]; else cells[k] = String(e.value);
         });
-        prepared.push({ sheetId, periodKey, cells, _meta: { ...meta, period, month: m, year: y } });
+        /* Fill the period's date cells (like تطبيق الفترة on the sheet
+         * pages): records created here previously had none, so loading
+         * them blanked the whole date column. */
+        const sheet = sheetDef(sheetId);
+        const startDay = period === 1 ? 1 : 16;
+        const endDay = period === 1 ? 15 : daysInMonth(y, m);
+        for (let ri = 1; ri <= sheet.rows - 3; ri++) {
+          const day = startDay + ri - 1;
+          cells[`date${ri}`] = day <= endDay ? `${day}/${m}/${y}` : '';
+        }
+        prepared.push({
+          sheetId, periodKey, cells,
+          _meta: { ...meta, period, month: m, year: y, configSig: configSignature(sheet), configName: configNameSig(sheet) }
+        });
       } catch (e) {
         failed.push(sheetId);
       }
     }
 
-    let cloudOk = false;
-    if (sdk && prepared.length) cloudOk = await Cloud.saveGridsBatch(prepared);
+    /* Save cloud per sheet (same path as the sheet pages' حفظ أونلاين)
+     * instead of one atomic batch: a single sheet failing the rules —
+     * or the Electron shim lacking batch() — must not sink the other
+     * four, and the status can name exactly which sheets are cloud-safe. */
+    const cloudFailed = [];
+    for (const p of prepared) {
+      if (!sdk) break;
+      if (!(await Cloud.saveGrid(p.sheetId, p.periodKey, { cells: p.cells, _meta: p._meta }))) cloudFailed.push(p.sheetId);
+    }
     prepared.forEach(p => Storage.saveRecord(p.sheetId, p.periodKey, { cells: p.cells, _meta: p._meta }));
-    const done = prepared.map(p => p.sheetId + (sdk && cloudOk ? ' ☁️' : ' 📴'));
+    const done = prepared.map(p => p.sheetId + (sdk && !cloudFailed.includes(p.sheetId) ? ' ☁️' : ' 📴'));
     setStatus(`تم الحفظ ليوم ${d} / ${m} / ${y}: ${done.join('، ')}` +
       (failed.length ? ` — تعذّر: ${failed.join('، ')}` : '') +
-      (sdk && prepared.length && !cloudOk ? ' — ⚠️ تعذّر الحفظ السحابي، حُفظت محلياً فقط' : '') +
+      (cloudFailed.length ? ` — ⚠️ تعذّر الحفظ السحابي لـ ${cloudFailed.join('، ')}، حُفظت محلياً فقط` : '') +
       (dropped.length ? ` — ⚠️ لم تُنقل (لا عمود لها في الجداول): ${dropped.join('، ')}` : ''));
   }
 

@@ -75,7 +75,19 @@ function colRef(coll) {
   return api;
 }
 
-const firestoreInstance = () => ({ collection: (c) => colRef(c), FieldValue, Timestamp });
+const firestoreInstance = () => ({
+  collection: (c) => colRef(c),
+  batch: () => {
+    const ops = [];
+    return {
+      set: (ref, data, opts) => ops.push(() => ref.set(data, opts)),
+      update: (ref, patch) => ops.push(() => ref.update(patch)),
+      delete: (ref) => ops.push(() => ref.delete()),
+      commit: async () => { for (const op of ops) await op(); return true; }
+    };
+  },
+  FieldValue, Timestamp
+});
 
 /* ---------------- auth shim ---------------- */
 
