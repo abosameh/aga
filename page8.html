@@ -59,7 +59,6 @@
   .daily-form .penalties-table td { border:1.5px solid #445; padding:4px 6px; text-align:center; font-size:12.5px; height:30px; }
   .daily-form .penalties-table td[contenteditable="true"] { cursor:text; }
   .daily-form .penalties-table td[contenteditable="true"]:focus { outline:2px solid #0d47a1; outline-offset:-2px; background:#fffbe6; }
-  .daily-form .penalties-table td:nth-child(3) { text-align:center; }
   @media print {
     .daily-form .penalties-table { margin-bottom:7px; }
     .daily-form .penalties-table th, .daily-form .penalties-table td { height:21px; padding:1px 4px; font-size:10.5px; }
@@ -218,16 +217,14 @@
     <table class="penalties-table" style="margin-top:14px;">
       <thead>
         <tr>
-          <th style="width:22%">المورد</th>
-          <th style="width:28%">نوع المخالفة</th>
-          <th style="width:14%">القيمة (جنيه)</th>
-          <th style="width:36%">ملاحظات</th>
+          <th style="width:70%">نوع المخالفة</th>
+          <th style="width:30%">القيمة (جنيه)</th>
         </tr>
       </thead>
       <tbody id="penaltiesBody">
-        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
-        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
-        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
+        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
+        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
+        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
       </tbody>
     </table>
 
