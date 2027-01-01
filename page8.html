@@ -54,6 +54,17 @@
     .daily-form .print-header { display:block !important; text-align:right; font-size:11px; font-weight:700; line-height:1.5; margin-bottom:4px; color:#000; }
   }
   @page { size: A4 landscape; margin: 12mm 6mm; }
+  .daily-form .penalties-table { border-collapse:collapse; width:100%; table-layout:fixed; margin-bottom:14px; }
+  .daily-form .penalties-table th { background:#fef3c7; font-weight:700; color:#92400e; }
+  .daily-form .penalties-table td { border:1.5px solid #445; padding:4px 6px; text-align:center; font-size:12.5px; height:30px; }
+  .daily-form .penalties-table td[contenteditable="true"] { cursor:text; }
+  .daily-form .penalties-table td[contenteditable="true"]:focus { outline:2px solid #0d47a1; outline-offset:-2px; background:#fffbe6; }
+  .daily-form .penalties-table td:nth-child(3) { text-align:center; }
+  @media print {
+    .daily-form .penalties-table { margin-bottom:7px; }
+    .daily-form .penalties-table th, .daily-form .penalties-table td { height:21px; padding:1px 4px; font-size:10.5px; }
+    .daily-form .penalties-table th { background:#fef3c7 !important; color:#92400e !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
 </style>
 </head>
 <body>
@@ -203,6 +214,23 @@
       </table>
     </div>
 
+    <!-- غرامات الموردين -->
+    <table class="penalties-table" style="margin-top:14px;">
+      <thead>
+        <tr>
+          <th style="width:22%">المورد</th>
+          <th style="width:28%">نوع المخالفة</th>
+          <th style="width:14%">القيمة (جنيه)</th>
+          <th style="width:36%">ملاحظات</th>
+        </tr>
+      </thead>
+      <tbody id="penaltiesBody">
+        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
+        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
+        <tr><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td><td contenteditable="true" spellcheck="false"></td></tr>
+      </tbody>
+    </table>
+
     <p class="receipt">محضر إستلام : تم إستلام أصناف الأغذية الموردة لتجهيز الوجبات المطلوب إعدادها بمعرفة اللجنة</p>
 
     <div class="sigs">
@@ -276,7 +304,10 @@ function page8RenderCell(td, val) {
 }
 
 const editableCells = document.querySelectorAll('.daily-form tbody td:not(.grp):not(.lbl)');
-editableCells.forEach((td, i) => {
+const penaltyCells = document.querySelectorAll('.penalties-table tbody td[contenteditable="true"]');
+const allEditableCells = [...editableCells, ...penaltyCells];
+
+allEditableCells.forEach((td, i) => {
   td.contentEditable = 'true';
   td.spellcheck = false;
   td.dataset.cellKey = 'c' + i;
@@ -293,7 +324,13 @@ editableCells.forEach((td, i) => {
     }
   });
   td.addEventListener('blur', () => {
-    page8RenderCell(td, td.textContent);
+    if (td.closest('.penalties-table')) {
+      const clean = normalizeDigits(td.textContent || '').replace(/[^\d.\-]/g, '');
+      td.dataset.val = clean;
+      td.innerHTML = clean ? page8ArabicDigits(clean) : '';
+    } else {
+      page8RenderCell(td, td.textContent);
+    }
   });
 });
 
@@ -345,6 +382,7 @@ function moveCell(dir, current) {
 function clearDailyForm() {
   if (!confirm('هل تريد مسح جميع البيانات في الإستمارة؟')) return;
   editableCells.forEach(td => page8RenderCell(td, ''));
+  penaltyCells.forEach(td => { td.dataset.val = ''; td.innerHTML = ''; });
   const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
   if (milkRow) page8RenderCell(milkRow.children[3], '');
   const statusEl = document.getElementById('saveStatus');
@@ -356,9 +394,10 @@ document.getElementById('clearBtn').addEventListener('click', clearDailyForm);
 /* Start a blank form: clear all quantities, reset the date to today and
  * deselect any loaded saved form (saved forms themselves are untouched). */
 function newDailyForm() {
-  const hasData = Array.from(editableCells).some(td => td.dataset.val);
+  const hasData = Array.from(editableCells).some(td => td.dataset.val) || Array.from(penaltyCells).some(td => td.dataset.val);
   if (hasData && !confirm('بدء إستمارة جديدة؟ سيتم مسح البيانات الحالية في النموذج (لن تُحذف الإستمارات المحفوظة).')) return;
   editableCells.forEach(td => page8RenderCell(td, ''));
+  penaltyCells.forEach(td => { td.dataset.val = ''; td.innerHTML = ''; });
   const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
   if (milkRow) page8RenderCell(milkRow.children[3], '');
   const today = new Date();
@@ -767,6 +806,7 @@ initPage8Auth();
   const setStatus = msg => { if (statusEl) statusEl.textContent = msg; };
   const pad = n => String(n).padStart(2, '0');
   const editableCells = () => Array.from(document.querySelectorAll('.daily-form tbody td[contenteditable="true"]'));
+  const penaltyCellsArr = () => Array.from(document.querySelectorAll('.penalties-table tbody td[contenteditable="true"]'));
 
   function readDate() {
     return {
@@ -782,11 +822,21 @@ initPage8Auth();
       const v = page8CleanCell(td.textContent || '');
       if (v) cells[td.dataset.cellKey] = v;
     });
+    /* penalties: use fixed keys p0..p11 (4 cols x 3 rows) */
+    penaltyCellsArr().forEach((td, i) => {
+      const v = normalizeDigits(td.textContent || '').replace(/[^\d.\-]/g, '');
+      if (v || td.textContent?.trim()) cells['p' + i] = td.textContent.trim();
+    });
     return cells;
   }
 
   function applyCells(cells) {
     editableCells().forEach(td => page8RenderCell(td, (cells && cells[td.dataset.cellKey]) || ''));
+    penaltyCellsArr().forEach((td, i) => {
+      const v = cells && cells['p' + i];
+      td.dataset.val = v || '';
+      td.innerHTML = v ? (normalizeDigits(v).replace(/[^\d.\-]/g, '') ? page8ArabicDigits(normalizeDigits(v).replace(/[^\d.\-]/g, '')) : v) : '';
+    });
     /* refresh the لبن تعقيم الإجمالي live-sum */
     const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
     if (milkRow) milkRow.children[2].dispatchEvent(new Event('input', { bubbles: true }));
