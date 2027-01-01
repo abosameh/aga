@@ -81,6 +81,7 @@
 
       <button type="button" class="btn cloud" id="saveOnlineBtn" data-action="saveOnline">☁️ حفظ الإستمارة</button>
       <button type="button" class="btn primary" id="saveGridsBtn">💾 حفظ في الجداول</button>
+      <button type="button" class="btn" id="newFormBtn">📄 إستمارة جديدة</button>
       <span class="status" id="saveStatus" role="status" aria-live="polite"></span>
       <a href="admin.html" id="adminLink">⚙️ لوحة المسؤول</a>
       <span id="userChip" class="user-chip"></span>
@@ -352,6 +353,28 @@ function clearDailyForm() {
 
 document.getElementById('clearBtn').addEventListener('click', clearDailyForm);
 
+/* Start a blank form: clear all quantities, reset the date to today and
+ * deselect any loaded saved form (saved forms themselves are untouched). */
+function newDailyForm() {
+  const hasData = Array.from(editableCells).some(td => td.dataset.val);
+  if (hasData && !confirm('بدء إستمارة جديدة؟ سيتم مسح البيانات الحالية في النموذج (لن تُحذف الإستمارات المحفوظة).')) return;
+  editableCells.forEach(td => page8RenderCell(td, ''));
+  const milkRow = document.querySelectorAll('.daily-form table')[4]?.querySelector('tbody tr');
+  if (milkRow) page8RenderCell(milkRow.children[3], '');
+  const today = new Date();
+  [['fdDay', today.getDate()], ['fdMonth', today.getMonth() + 1], ['fdYear', today.getFullYear()]].forEach(([id, v]) => {
+    const el = document.getElementById(id);
+    if (el) { el.value = String(v); el.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+  const sel = document.getElementById('savedFormsSelect');
+  if (sel) sel.value = '';
+  const statusEl = document.getElementById('saveStatus');
+  if (statusEl) statusEl.textContent = 'إستمارة جديدة';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('newFormBtn').addEventListener('click', newDailyForm);
+
 /* Page8 auth/profile init (simplified - not using SheetApp grid logic) */
 window.__page8Profile = null;
 
@@ -394,6 +417,8 @@ async function initPage8Auth() {
     );
     saveGridsBtn.disabled = !canAnyGrid;
   }
+  const newFormBtn = document.getElementById('newFormBtn');
+  if (newFormBtn) newFormBtn.disabled = !Auth.can(profile, 'page3', 'update');
 
   /* Update user chip */
   const userChipEl = document.getElementById('userChip');
