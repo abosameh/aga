@@ -322,9 +322,18 @@ allEditableCells.forEach((td, i) => {
   });
   td.addEventListener('blur', () => {
     if (td.closest('.penalties-table')) {
-      const clean = normalizeDigits(td.textContent || '').replace(/[^\d.\-]/g, '');
-      td.dataset.val = clean;
-      td.innerHTML = clean ? page8ArabicDigits(clean) : '';
+      const rowCells = Array.from(td.closest('tr').querySelectorAll('td[contenteditable="true"]'));
+      const cellIdx = rowCells.indexOf(td);
+      const isValueCol = cellIdx % 2 === 1; // 1,3,5 = القيمة column
+      const raw = td.textContent || '';
+      if (isValueCol) {
+        const clean = normalizeDigits(raw).replace(/[^\d.\-]/g, '');
+        td.dataset.val = clean;
+        td.innerHTML = clean ? page8ArabicDigits(clean) : '';
+      } else {
+        td.dataset.val = raw.trim();
+        td.innerHTML = raw;
+      }
     } else {
       page8RenderCell(td, td.textContent);
     }
